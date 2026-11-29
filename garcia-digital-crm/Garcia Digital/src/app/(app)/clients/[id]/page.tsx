@@ -1,0 +1,100 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Pencil } from "lucide-react";
+import { requireProfile } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { Card, Badge } from "@/components/ui/card";
+import { linkButtonClass } from "@/components/ui/button";
+import { RatingCard } from "@/modules/clients/rating-card";
+import { formatBRL, formatDate, formatDocument } from "@/lib/utils";
+import type { Client, ClientRating } from "@/types/database";
+
+function Row({ label, value }: { label: string; value?: string | null }) {
+  return (
+    <div>
+      <dt className="text-xs text-ink-mute">{label}</dt>
+      <dd className="text-sm">{value || "—"}</dd>
+    </div>
+  );
+}
+
+export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
+  const profile = await requireProfile();
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const { data } = await supabase.from("clients").select("*").eq("id", id).single();
+  if (!data) notFound();
+  const client = data as Client;
+
+  // A avaliação só é consultada para administradores (o banco também bloqueia os demais).
+  const isAdmin = profile.role === "admin";
+  const [{ data: contracts }, { data: tickets }, ratingRes] = await Promise.all([
+    supabase.from("contracts").select("id, title, status, monthly_value").eq("client_id", id).order("created_at", { ascending: false }).limit(5),
+    supabase.from("tickets").select("id, protocol, title, status, created_at").eq("client_id", id).order("created_at", { ascending: false }).limit(5),
+    isAdmin ? supabase.from("client_ratings").select("*").eq("client_id", id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+
+  const address = [client.street, client.number, client.complement, client.district, client.city, client.state]
+    .filter(Boolean).join(", ");
+
+  return (
+    <div className="max-w-5xl">
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">{client.name}</h1>
+          <p className="text-sm text-ink-soft">
+            {client.type === "pj" ? "Pessoa jurídica" : "Pessoa física"} · cliente desde {formatDate(client.created_at)}
+          </p>
+        </div>
+        <Link href={`/clients/${id}/edit`} className={linkButtonClass("outline")}><Pencil size={15} /> Editar</Link>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-6">
+          <Card className="p-6">
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <Row label="CPF ou CNPJ" value={formatDocument(client.document)} />
+              <Row label="Situação" value={client.status === "active" ? "Ativo" : "Inativo"} />
+              <Row label="E-mail" value={client.email} />
+              <Row label="Telefone" value={client.phone} />
+              <div className="sm:col-span-2"><Row label="Endereço" value={address ? `${address} · CEP ${client.zip ?? "—"}` : null} /></div>
+              <div className="sm:col-span-2"><Row label="Observações" value={client.notes} /></div>
+            </dl>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="mb-3 font-semibold">Contratos</h2>
+            {(contracts ?? []).length === 0 && <p className="text-sm text-ink-soft">Nenhum contrato vinculado.</p>}
+            <ul className="divide-y divide-line">
+              {(contracts ?? []).map((c) => (
+                <li key={c.id} className="flex items-center justify-between py-2 text-sm">
+                  <span>{c.title}</span>
+                  <span className="flex items-center gap-3">
+                    <span className="text-ink-soft">{formatBRL(c.monthly_value)}/mês</span>
+                    <Badge tone={c.status === "active" ? "accent" : "neutral"}>{c.status}</Badge>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="mb-3 font-semibold">Chamados</h2>
+            {(tickets ?? []).length === 0 && <p className="text-sm text-ink-soft">Nenhum chamado registrado.</p>}
+            <ul className="divide-y divide-line">
+              {(tickets ?? []).map((t) => (
+                <li key={t.id} className="flex items-center justify-between py-2 text-sm">
+                  <span>{t.protocol} · {t.title}</span>
+                  <Badge>{t.status}</Badge>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+
+        {isAdmin && <RatingCard clientId={id} rating={(ratingRes.data as ClientRating | null) ?? null} />}
+      </div>
+    </div>
+  );
+}

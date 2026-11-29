@@ -1,0 +1,88 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdmin, requireProfile } from "@/lib/auth";
+import { onlyDigits } from "@/lib/utils";
+
+export type FormState = { error?: string; ok?: string } | undefined;
+
+const text = (fd: FormData, key: string) => {
+  const v = String(fd.get(key) ?? "").trim();
+  return v === "" ? null : v;
+};
+
+export async function saveClient(id: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
+  const profile = await requireProfile();
+  if (profile.role === "client") return { error: "Sem permissão." };
+
+  const name = text(fd, "name");
+  if (!name) return { error: "Informe o nome ou a razão social." };
+
+  const document = text(fd, "document") ? onlyDigits(text(fd, "document")!) : null;
+  if (document && document.length !== 11 && document.length !== 14) {
+    return { error: "CPF deve ter 11 dígitos e CNPJ, 14." };
+  }
+
+  const payload = {
+    type: fd.get("type") === "pf" ? "pf" : "pj",
+    name,
+    document,
+    email: text(fd, "email"),
+    phone: text(fd, "phone"),
+    zip: text(fd, "zip"),
+    street: text(fd, "street"),
+    number: text(fd, "number"),
+    complement: text(fd, "complement"),
+    district: text(fd, "district"),
+    city: text(fd, "city"),
+    state: text(fd, "state")?.toUpperCase() ?? null,
+    notes: text(fd, "notes"),
+    status: fd.get("status") === "inactive" ? "inactive" : "active",
+  };
+
+  const supabase = await createClient();
+  let clientId = id;
+
+  if (id) {
+    const { error } = await supabase.from("clients").update(payload).eq("id", id);
+    if (error) return { error: friendly(error.code) };
+  } else {
+    const { data, error } = await supabase
+      .from("clients")
+      .insert({ ...payload, created_by: profile.id })
+      .select("id")
+      .single();
+    if (error) return { error: friendly(error.code) };
+    clientId = data.id;
+  }
+
+  revalidatePath("/clients");
+  redirect(`/clients/${clientId}`);
+}
+
+function friendly(code?: string) {
+  if (code === "23505") return "Já existe um cliente com este CPF/CNPJ.";
+  return "Não foi possível salvar. Tente novamente.";
+}
+
+/** Avaliação interna — somente administradores (e também bloqueada pelo RLS no banco). */
+export async function saveRating(clientId: string, _prev: FormState, fd: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+
+  const score = Number(fd.get("score"));
+  const stars = Number(fd.get("stars"));
+  if (!Number.isInteger(score) || score < 0 || score > 100) return { error: "A pontuação deve ficar entre 0 e 100." };
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { error: "Escolha de 1 a 5 estrelas." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("client_ratings").upsert(
+    { client_id: clientId, score, stars, notes: text(fd, "notes"), updated_by: admin.id },
+    { onConflict: "client_id" },
+  );
+  if (error) return { error: "Não foi possível salvar a avaliação." };
+
+  revalidatePath(`/clients/${clientId}`);
+  return { ok: "Avaliação salva." };
+}

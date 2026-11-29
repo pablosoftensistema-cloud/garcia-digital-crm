@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-paper text-ink antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
+}
+
+/* Logo como marca d'água de fundo */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/logo-watermark.png") calc(50% + 120px) center / min(55vw, 560px) no-repeat;
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+@media print {
+  body::before { display: none; }
+  body { background: #fff; }
+}
+
+.print-exact { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@page { size: A4; margin: 14mm; }
