@@ -33,16 +33,50 @@ export async function importContacts(_prev: FormState, fd: FormData): Promise<Fo
   });
   if (fresh.length === 0) return { ok: "Todos os contatos selecionados já estavam cadastrados." };
 
-  const rows = destination === "clients"
-    ? fresh.map((c) => ({
-        type: c.org ? "pj" : "pf", name: (c.org || c.name).trim(),
-        phone: c.phone || null, email: c.email || null,
-        notes: c.org ? `Contato: ${c.name.trim()}` : null, created_by: profile.id,
-      }))
-    : fresh.map((c) => ({
-        name: c.name.trim(), company: c.org || null, phone: c.phone || null, email: c.email || null,
-        source: "Contatos do celular", owner_id: profile.id,
-      }));
+
+if (destination === "clients") {
+  const rows = fresh.map((c) => ({
+    type: c.org ? "pj" : "pf",
+    name: (c.org || c.name).trim(),
+    phone: c.phone || null,
+    email: c.email || null,
+    notes: c.org ? `Contato: ${c.name.trim()}` : null,
+    created_by: profile.id,
+  }));
+
+  for (let i = 0; i < rows.length; i += 200) {
+    const { error } = await supabase
+      .from("clients")
+      .insert(rows.slice(i, i + 200));
+
+    if (error) {
+      return {
+        error: `Falhou ao importar clientes (lote ${i / 200 + 1}). Os lotes anteriores foram salvos.`,
+      };
+    }
+  }
+} else {
+  const rows = fresh.map((c) => ({
+    name: c.name.trim(),
+    company: c.org || null,
+    phone: c.phone || null,
+    email: c.email || null,
+    source: "Contatos do celular",
+    owner_id: profile.id,
+  }));
+
+  for (let i = 0; i < rows.length; i += 200) {
+    const { error } = await supabase
+      .from("leads")
+      .insert(rows.slice(i, i + 200));
+
+    if (error) {
+      return {
+        error: `Falhou ao importar leads (lote ${i / 200 + 1}). Os lotes anteriores foram salvos.`,
+      };
+    }
+  }
+}
 
   for (let i = 0; i < rows.length; i += 200) {
     const { error } = await supabase.from(destination).insert(rows.slice(i, i + 200));
