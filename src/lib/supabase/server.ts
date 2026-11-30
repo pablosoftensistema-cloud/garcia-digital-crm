@@ -9,14 +9,18 @@ export async function createClient() {
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll(list) {
-          try {
-            list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-          } catch {
-            // chamado de um Server Component: o middleware renova a sessão
-          }
-        },
-      },
-    },
-  );
-}
+setAll(
+  list: {
+    name: string;
+    value: string;
+    options?: Parameters<typeof cookieStore.set>[2];
+  }[],
+) {
+  try {
+    list.forEach(({ name, value, options }) => {
+      cookieStore.set(name, value, options);
+    });
+  } catch {
+    // Os cookies podem não poder ser alterados durante a renderização.
+  }
+},
