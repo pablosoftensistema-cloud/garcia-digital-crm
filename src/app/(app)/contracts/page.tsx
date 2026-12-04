@@ -19,7 +19,7 @@ export default async function ContractsPage() {
 
   return (
     <div className="max-w-6xl">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Contratos</h1>
           <p className="text-sm text-ink-soft">Serviços contratados, valores e vigência.</p>

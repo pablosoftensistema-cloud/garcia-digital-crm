@@ -25,3 +25,31 @@ body::before {
 
 .print-exact { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 @page { size: A4; margin: 14mm; }
+
+/* ---------- Visual de app no celular (PWA) ---------- */
+@layer utilities {
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  /* espaço para a barra de abas fixa embaixo (só some a partir de md/sm, via md:pb-8 / sm:pb-8) */
+  .pb-nav { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; }
+button, [role="button"], a, summary, label { touch-action: manipulation; }
+
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+.sheet-in { animation: sheet-in 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .sheet-in { animation: none; } }
+
+@media (max-width: 767px) {
+  /* iPhone dá zoom automático em campos com letra menor que 16px */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  /* marca d'água centralizada (no computador ela é deslocada por causa do menu lateral) */
+  body::before { background-position: center; background-size: min(80vw, 420px); }
+}
+
+/* Só quando instalado como app: sem "elástico" que puxa a tela toda */
+@media (display-mode: standalone) {
+  body { overscroll-behavior-y: none; }
+}

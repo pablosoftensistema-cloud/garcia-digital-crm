@@ -29,7 +29,7 @@ export default async function TicketsPage({
 
   return (
     <div className="max-w-6xl">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Chamados</h1>
           <p className="text-sm text-ink-soft">Solicitações abertas pela equipe e pelos clientes.</p>

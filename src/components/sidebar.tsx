@@ -2,27 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard, Users, Target, FileSignature, LifeBuoy, FolderOpen, Wallet, CalendarDays,
-  LogOut, ReceiptText, Package, MessageCircle, Building2, UserCog, Megaphone,
-} from "lucide-react";
+import { Users, LogOut, Building2, UserCog } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/auth-actions";
-
-const items = [
-  { href: "/dashboard", label: "Painel", icon: LayoutDashboard },
-  { href: "/clients", label: "Clientes", icon: Users },
-  { href: "/leads", label: "Leads", icon: Target },
-  { href: "/quotes", label: "Orçamentos", icon: ReceiptText },
-  { href: "/contracts", label: "Contratos", icon: FileSignature },
-  { href: "/tickets", label: "Chamados", icon: LifeBuoy },
-  { href: "/documents", label: "Documentos", icon: FolderOpen },
-  { href: "/products", label: "Produtos", icon: Package },
-  { href: "/messages", label: "Mensagens", icon: MessageCircle },
-  { href: "/marketing", label: "Marketing", icon: Megaphone },
-  { href: "/finance", label: "Financeiro", icon: Wallet, adminOnly: true },
-  { href: "/agenda", label: "Agenda e relatórios", icon: CalendarDays },
-];
+import { NAV_ITEMS as items } from "./nav-items";
 
 export function Sidebar({
   name, cargo, initials, role,
@@ -45,7 +28,7 @@ export function Sidebar({
   };
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col bg-[#0B0F14] text-white print:hidden">
+    <aside className="hidden w-60 shrink-0 flex-col bg-[#0B0F14] text-white md:flex print:hidden">
       <Link href="/dashboard" className="block px-5 pb-3 pt-5" aria-label="Garcia Digital — início">
         <img src="/logo.png" alt="Garcia Digital" className="h-auto w-36" />
       </Link>

@@ -48,7 +48,7 @@ export default async function FinancePage({
 
   return (
     <div className="max-w-6xl">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Financeiro</h1>
           <p className="text-sm text-ink-soft">Cobranças, pagamentos e vencimentos. Visível somente para administradores.</p>

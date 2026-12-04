@@ -16,7 +16,7 @@ export function Button({ className, variant = "primary", ...props }: Props) {
   return (
     <button
       className={cn(
-        "inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-11 items-center md:h-9 justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         variants[variant],
         className,
       )}
@@ -27,6 +27,6 @@ export function Button({ className, variant = "primary", ...props }: Props) {
 
 export const linkButtonClass = (variant: keyof typeof variants = "primary") =>
   cn(
-    "inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors",
+    "inline-flex h-11 items-center md:h-9 justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors",
     variants[variant],
   );
