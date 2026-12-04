@@ -23,9 +23,9 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="max-w-5xl">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Clientes</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link href="/clients/import" className={linkButtonClass("outline")}><Upload size={15} /> Importar contatos</Link>
           <Link href="/clients/new" className={linkButtonClass()}><Plus size={16} /> Novo cliente</Link>
         </div>

@@ -28,7 +28,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="max-w-5xl">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Orçamentos</h1>
           <p className="text-sm text-ink-soft">Monte, envie e acompanhe as propostas para clientes e leads.</p>
