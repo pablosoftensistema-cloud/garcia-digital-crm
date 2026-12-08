@@ -1,0 +1,22 @@
+import {
+  LayoutDashboard, Users, Target, FileSignature, LifeBuoy, FolderOpen, Wallet, CalendarDays,
+  ReceiptText, Package, MessageCircle, Megaphone, type LucideIcon,
+} from "lucide-react";
+
+export type NavItem = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean };
+
+/** Menu principal do CRM (usado no menu lateral do computador e no menu "Mais" do celular). */
+export const NAV_ITEMS: NavItem[] = [
+  { href: "/dashboard", label: "Painel", icon: LayoutDashboard },
+  { href: "/clients", label: "Clientes", icon: Users },
+  { href: "/leads", label: "Leads", icon: Target },
+  { href: "/quotes", label: "Orçamentos", icon: ReceiptText },
+  { href: "/contracts", label: "Contratos", icon: FileSignature },
+  { href: "/tickets", label: "Chamados", icon: LifeBuoy },
+  { href: "/documents", label: "Documentos", icon: FolderOpen },
+  { href: "/products", label: "Produtos", icon: Package },
+  { href: "/messages", label: "Mensagens", icon: MessageCircle },
+  { href: "/marketing", label: "Marketing", icon: Megaphone },
+  { href: "/finance", label: "Financeiro", icon: Wallet, adminOnly: true },
+  { href: "/agenda", label: "Agenda e relatórios", icon: CalendarDays },
+];

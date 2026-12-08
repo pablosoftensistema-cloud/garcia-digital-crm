@@ -8,10 +8,10 @@ import { signOut } from "@/lib/auth-actions";
 import { NAV_ITEMS as items } from "./nav-items";
 
 export function Sidebar({
-  name, cargo, initials, role,
-}: { name: string; cargo: string; initials: string; role: "admin" | "employee" }) {
+  name, cargo, initials, role, newLeads = 0,
+}: { name: string; cargo: string; initials: string; role: "admin" | "employee"; newLeads?: number }) {
   const pathname = usePathname();
-  const link = (href: string, label: string, Icon: typeof Users) => {
+  const link = (href: string, label: string, Icon: typeof Users, badge = 0) => {
     const active = pathname === href || pathname.startsWith(href + "/");
     return (
       <Link
@@ -23,6 +23,11 @@ export function Sidebar({
         )}
       >
         <Icon size={17} /> {label}
+        {badge > 0 && (
+          <span className="ml-auto grid min-w-5 place-items-center rounded-full bg-[#F5B301] px-1.5 text-[11px] font-bold text-black">
+            {badge}
+          </span>
+        )}
       </Link>
     );
   };
@@ -33,7 +38,7 @@ export function Sidebar({
         <img src="/logo.png" alt="Garcia Digital" className="h-auto w-36" />
       </Link>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pt-2">
-        {items.filter((i) => !i.adminOnly || role === "admin").map((i) => link(i.href, i.label, i.icon))}
+        {items.filter((i) => !i.adminOnly || role === "admin").map((i) => link(i.href, i.label, i.icon, i.href === "/leads" ? newLeads : 0))}
       </nav>
       <div className="space-y-0.5 border-t border-white/10 px-3 pt-3">
         {link("/profile", "Meu perfil", UserCog)}

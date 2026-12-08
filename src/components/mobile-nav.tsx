@@ -9,7 +9,7 @@ import { signOut } from "@/lib/auth-actions";
 import { NAV_ITEMS } from "./nav-items";
 import { InstallPrompt } from "./pwa/install-prompt";
 
-type Props = { name: string; cargo: string; initials: string; role: "admin" | "employee" };
+type Props = { name: string; cargo: string; initials: string; role: "admin" | "employee"; newLeads?: number };
 
 // Abas fixas da barra de baixo (as demais ficam no menu "Mais")
 const TABS = ["/dashboard", "/clients", "/leads", "/agenda"];
@@ -19,7 +19,7 @@ const EXTRA_TITLES: Record<string, string> = { "/profile": "Meu perfil", "/setti
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 
 /** Celular: cabeçalho no topo + barra de abas embaixo + folha "Mais". Escondido no computador. */
-export function MobileNav({ name, cargo, initials, role }: Props) {
+export function MobileNav({ name, cargo, initials, role, newLeads = 0 }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -85,7 +85,14 @@ export function MobileNav({ name, cargo, initials, role }: Props) {
                   )}
                 >
                   {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" />}
-                  <Icon size={21} strokeWidth={active ? 2.4 : 1.8} />
+                  <span className="relative">
+                    <Icon size={21} strokeWidth={active ? 2.4 : 1.8} />
+                    {t.href === "/leads" && newLeads > 0 && (
+                      <span className="absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-[#F5B301] px-1 text-[10px] font-bold leading-4 text-black">
+                        {newLeads}
+                      </span>
+                    )}
+                  </span>
                   {TAB_LABEL[t.href] ?? t.label}
                 </Link>
               </li>

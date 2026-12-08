@@ -1,0 +1,31 @@
+import { requireStaff } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { getOrigin } from "@/lib/origin";
+import { MessageComposer, type Recipient } from "@/modules/messages/composer";
+
+export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ texto?: string }> }) {
+  await requireStaff();
+  const { texto } = await searchParams;
+  const origin = await getOrigin();
+  const supabase = await createClient();
+  const [{ data: clients }, { data: leads }] = await Promise.all([
+    supabase.from("clients").select("id, name, phone").eq("status", "active").not("phone", "is", null).order("name").limit(2000),
+    supabase.from("leads").select("id, name, company, proprietor_name, phone").not("stage", "in", "(won,lost)").not("phone", "is", null).order("name").limit(2000),
+  ]);
+
+  const recipients: Recipient[] = [
+    ...(clients ?? []).map((c) => ({ key: `c:${c.id}`, kind: "client" as const, id: c.id, name: c.name, phone: c.phone as string })),
+    ...(leads ?? []).map((l) => ({
+      key: `l:${l.id}`, kind: "lead" as const, id: l.id, name: l.company ?? l.name, phone: l.phone as string,
+      greet: l.proprietor_name || l.name,
+    })),
+  ];
+
+  return (
+    <div className="max-w-6xl">
+      <h1 className="text-2xl font-semibold">Mensagens</h1>
+      <p className="mb-6 text-sm text-ink-soft">Escolha os contatos e o texto. O WhatsApp abre com a mensagem pronta e cada envio fica no histórico.</p>
+      <MessageComposer recipients={recipients} origin={origin} initialMessage={texto?.slice(0, 1500)} />
+    </div>
+  );
+}
