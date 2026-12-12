@@ -174,6 +174,14 @@ export function FabrisiaChat({
       if (!res.ok || !data?.text) throw new Error(data?.error ?? "erro");
       const bot: Msg = { id: `a${++seq.current}`, role: "assistant", text: data.text };
       setMsgs((m) => [...m, bot]);
+      if (publico) {
+        const event = data.text.includes(PROMPT_START) ? "prompt_montado" : "conversa";
+        void fetch("/api/fabrisia/publico/evento", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event }),
+        }).catch(() => {});
+      }
       if (voiceOn) void speak(bot.id, spokenText(bot.text));
     } catch (err) {
       setError(
