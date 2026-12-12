@@ -4,6 +4,7 @@ import { cargoLabel, initials } from "@/lib/profile-label";
 import { Sidebar } from "@/components/sidebar";
 import { MobileNav } from "@/components/mobile-nav";
 import { createClient } from "@/lib/supabase/server";
+import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
@@ -37,6 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         />
         <main className="pb-nav min-w-0 flex-1 px-4 pt-5 md:px-8 md:py-8 print:p-0">{children}</main>
       </div>
+      <FabrisiaChat />
     </div>
   );
 }
