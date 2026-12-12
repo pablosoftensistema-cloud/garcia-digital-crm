@@ -1,23 +1,18 @@
 import Link from "next/link";
-import { MessageCircle, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
-import { STAGES } from "@/modules/leads/constants";
-import { formatBRL } from "@/lib/utils";
+import { LeadsBoard } from "@/modules/leads/leads-board";
 import type { Lead } from "@/types/database";
-import { waNumber } from "@/lib/contacts";
 
-function ageLabel(iso: string): string {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (days <= 0) return "hoje";
-  if (days === 1) return "há 1 dia";
-  return `há ${days} dias`;
-}
-
-export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
+export default async function LeadsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; origem?: string; responsavel?: string; parados?: string }>;
+}) {
+  const { q = "", origem = "", responsavel = "", parados = "" } = await searchParams;
   await requireProfile();
   const supabase = await createClient();
 
@@ -26,28 +21,52 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     supabase.from("profiles").select("id, full_name").in("role", ["admin", "employee"]),
   ]);
   const allLeads = (data ?? []) as Lead[];
+  const owners = Object.fromEntries((staff ?? []).map((p) => [p.id, p.full_name]));
+  const sources = [...new Set(allLeads.map((l) => l.source).filter(Boolean) as string[])].sort();
+
+  const phoneCount = new Map<string, number>();
+  for (const l of allLeads) {
+    const digits = (l.phone ?? "").replace(/\D/g, "");
+    if (digits.length >= 10) phoneCount.set(digits, (phoneCount.get(digits) ?? 0) + 1);
+  }
+  const duplicatePhones = [...phoneCount.entries()].filter(([, n]) => n > 1).map(([d]) => d);
+
   const term = q.trim().toLowerCase();
-  const leads = term
-    ? allLeads.filter((l) =>
-        [l.name, l.company, l.phone, l.email, l.source, l.business_segment]
-          .filter(Boolean)
-          .some((v) => String(v).toLowerCase().includes(term)),
-      )
-    : allLeads;
-  const owners = new Map((staff ?? []).map((p) => [p.id, p.full_name]));
+  const weekAgo = Date.now() - 7 * 86400000;
+  const leads = allLeads.filter((l) => {
+    if (
+      term &&
+      ![l.name, l.company, l.phone, l.email, l.source, l.business_segment]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(term))
+    )
+      return false;
+    if (origem && l.source !== origem) return false;
+    if (responsavel === "sem" && l.owner_id) return false;
+    if (responsavel && responsavel !== "sem" && l.owner_id !== responsavel) return false;
+    if (parados === "1" && (new Date(l.updated_at).getTime() >= weekAgo || ["won", "lost"].includes(l.stage)))
+      return false;
+    return true;
+  });
+  const filtered = Boolean(term || origem || responsavel || parados);
+
+  const selectClass =
+    "h-10 rounded-md border border-line bg-white px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
 
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Leads</h1>
-          <p className="text-sm text-ink-soft">Acompanhe cada oportunidade do primeiro contato ao fechamento.</p>
+          <p className="text-sm text-ink-soft">
+            Acompanhe cada oportunidade do primeiro contato ao fechamento. Arraste os cartões entre as etapas.
+          </p>
         </div>
         <Link href="/leads/new" className={linkButtonClass()}><Plus size={16} /> Novo lead</Link>
       </div>
 
-      <form method="get" className="mb-6 flex max-w-md gap-2" role="search">
-        <label className="relative flex-1">
+      <form method="get" className="mb-6 flex flex-wrap gap-2" role="search">
+        <label className="relative min-w-56 flex-1 sm:max-w-md">
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-mute" aria-hidden />
           <input
             name="q"
@@ -57,18 +76,35 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             className="h-10 w-full rounded-md border border-line bg-white pl-9 pr-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           />
         </label>
+        <select name="origem" defaultValue={origem} aria-label="Filtrar por origem" className={selectClass}>
+          <option value="">Todas as origens</option>
+          {sources.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+        <select name="responsavel" defaultValue={responsavel} aria-label="Filtrar por responsável" className={selectClass}>
+          <option value="">Todos os responsáveis</option>
+          <option value="sem">Sem responsável</option>
+          {(staff ?? []).map((p) => (
+            <option key={p.id} value={p.id}>{p.full_name}</option>
+          ))}
+        </select>
+        <label className="inline-flex h-10 items-center gap-2 rounded-md border border-line bg-white px-3 text-sm">
+          <input type="checkbox" name="parados" value="1" defaultChecked={parados === "1"} className="size-4 accent-accent" />
+          Parados há 7+ dias
+        </label>
         <button type="submit" className="h-10 rounded-md border border-line bg-white px-4 text-sm font-medium hover:bg-paper">
-          Buscar
+          Filtrar
         </button>
-        {term && (
+        {filtered && (
           <Link href="/leads" className="inline-flex h-10 items-center rounded-md px-3 text-sm text-ink-soft hover:text-ink">
             Limpar
           </Link>
         )}
       </form>
-      {term && (
+      {filtered && (
         <p className="mb-4 text-sm text-ink-soft">
-          {leads.length} {leads.length === 1 ? "lead encontrado" : "leads encontrados"} para “{q.trim()}”.
+          {leads.length} {leads.length === 1 ? "lead encontrado" : "leads encontrados"} com esses filtros.
         </p>
       )}
 
@@ -78,57 +114,23 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         </Card>
       )}
 
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {STAGES.map((stage) => {
-          const items = leads.filter((l) => l.stage === stage.value);
-          const total = items.reduce((s, l) => s + Number(l.estimated_value ?? 0), 0);
-          return (
-            <section key={stage.value} className="w-72 shrink-0" aria-label={stage.label}>
-              <div className="mb-2 flex items-baseline justify-between px-1">
-                <h2 className="text-sm font-semibold">{stage.label} <span className="font-normal text-ink-mute">({items.length})</span></h2>
-                {total > 0 && <span className="text-xs text-ink-mute">{formatBRL(total)}</span>}
-              </div>
-              <div className="space-y-2 rounded-lg bg-line/40 p-2">
-                {items.length === 0 && <p className="px-2 py-3 text-xs text-ink-mute">Nenhum lead neste estágio.</p>}
-                {items.map((l) => {
-                  const wa = waNumber(l.phone);
-                  const hasPrompt = (l.notes ?? "").includes("PROMPT DO PROJETO ACEITO");
-                  return (
-                    <Card key={l.id} className="mb-2 p-3 transition-colors hover:border-accent">
-                      <Link href={`/leads/${l.id}`} className="block">
-                        <p className="truncate text-sm font-medium">{l.company ?? l.name}</p>
-                        {l.company && <p className="truncate text-xs text-ink-soft">{l.name}</p>}
-                        {hasPrompt && (
-                          <span className="mt-1 inline-block rounded-full bg-accent-tint px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
-                            Prompt do projeto aceito
-                          </span>
-                        )}
-                        <div className="mt-2 flex items-center justify-between text-xs text-ink-mute">
-                          <span>{l.owner_id ? owners.get(l.owner_id) ?? "—" : "Sem responsável"}</span>
-                          {l.estimated_value != null && <span>{formatBRL(Number(l.estimated_value))}</span>}
-                        </div>
-                        <p className="mt-1 text-xs text-ink-mute">
-                          {l.source ? `${l.source} · ` : ""}atualizado {ageLabel(l.updated_at)}
-                        </p>
-                      </Link>
-                      {wa && (
-                        <a
-                          href={`https://wa.me/${wa}?text=${encodeURIComponent(`Olá, ${(l.proprietor_name || l.name).split(" ")[0]}! Aqui é da Garcia Digital. Vi seu interesse e queria conversar sobre o seu projeto.`)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-3 text-xs font-medium hover:bg-paper"
-                        >
-                          <MessageCircle size={13} aria-hidden /> WhatsApp
-                        </a>
-                      )}
-                    </Card>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+      <LeadsBoard
+        leads={leads.map((l) => ({
+          id: l.id,
+          name: l.name,
+          company: l.company,
+          proprietor_name: l.proprietor_name,
+          phone: l.phone,
+          source: l.source,
+          stage: l.stage,
+          owner_id: l.owner_id,
+          estimated_value: l.estimated_value != null ? Number(l.estimated_value) : null,
+          notes: l.notes,
+          updated_at: l.updated_at,
+        }))}
+        owners={owners}
+        duplicatePhones={duplicatePhones}
+      />
     </div>
   );
 }
