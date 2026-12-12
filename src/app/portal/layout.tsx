@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireProfile } from "@/lib/auth";
 import { signOut } from "@/lib/auth-actions";
 import { PortalNav } from "@/components/portal-nav";
+import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
@@ -24,6 +25,7 @@ export default async function PortalLayout({ children }: { children: React.React
       </header>
       <main className="pb-nav mx-auto max-w-3xl px-4 pt-6 sm:pb-8 sm:pt-8">{children}</main>
       <PortalNav />
+      <FabrisiaChat />
     </div>
   );
 }
