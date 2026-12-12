@@ -53,6 +53,22 @@ export default async function DashboardPage() {
     recurring = (data ?? []).reduce((sum, c) => sum + Number(c.monthly_value), 0);
   }
 
+  let fabrisia: { conversa: number; prompt_montado: number; lead_criado: number } | null = null;
+  if (isAdmin) {
+    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: events } = await supabase
+      .from("fabrisia_events")
+      .select("event")
+      .gte("created_at", monthAgo)
+      .limit(5000);
+    if (events) {
+      fabrisia = { conversa: 0, prompt_montado: 0, lead_criado: 0 };
+      for (const e of events) {
+        if (e.event in fabrisia) fabrisia[e.event as keyof typeof fabrisia]++;
+      }
+    }
+  }
+
   const cards = [
     { label: "Clientes ativos", value: clients.count ?? 0, href: "/clients" },
     { label: "Leads em negociação", value: openLeads.length, href: "/leads" },
@@ -147,6 +163,29 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </div>
+
+      {fabrisia && (
+        <section aria-label="Funil da Fabrisia" className="mt-8">
+          <h2 className="mb-3 text-lg font-semibold">Funil da Fabrisia · últimos 30 dias</h2>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { label: "Conversas na apresentação", value: fabrisia.conversa },
+              { label: "Prompts de projeto montados", value: fabrisia.prompt_montado },
+              { label: "Leads criados pela Fabrisia", value: fabrisia.lead_criado },
+            ].map((m) => (
+              <Card key={m.label} className="p-4">
+                <p className="text-sm text-ink-soft">{m.label}</p>
+                <p className="mt-1 text-3xl font-semibold">{m.value}</p>
+              </Card>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-ink-mute">
+            {fabrisia.conversa + fabrisia.prompt_montado > 0
+              ? `Conversão conversa → lead: ${Math.round((fabrisia.lead_criado / Math.max(1, fabrisia.conversa + fabrisia.prompt_montado)) * 100)}%.`
+              : "As métricas começam a contar a partir de agora."}
+          </p>
+        </section>
+      )}
 
       <footer className="mt-12 flex flex-col items-center gap-2 rounded-lg bg-black px-6 py-6">
         <img src="/logo-dark.png" alt="Garcia Digital" className="h-24 w-auto" />
