@@ -36,15 +36,21 @@ export function cleanPcmTail(pcm: Buffer, sampleRate = 24000): Buffer {
   const windowSize = Math.max(1, Math.round(sampleRate * 0.01)); // 10 ms
   const windows = Math.ceil(samples / windowSize);
   const rms: number[] = new Array(windows).fill(0);
+  const peak: number[] = new Array(windows).fill(0);
+  const crossings: number[] = new Array(windows).fill(0);
 
   let peakRms = 0;
   for (let w = 0; w < windows; w++) {
     const start = w * windowSize;
     const end = Math.min(samples, start + windowSize);
     let sum = 0;
+    let prev = 0;
     for (let i = start; i < end; i++) {
       const v = sample(i);
       sum += v * v;
+      if (Math.abs(v) > peak[w]) peak[w] = Math.abs(v);
+      if (i > start && ((prev < 0 && v >= 0) || (prev >= 0 && v < 0))) crossings[w]++;
+      prev = v;
     }
     rms[w] = Math.sqrt(sum / Math.max(1, end - start));
     if (rms[w] > peakRms) peakRms = rms[w];
@@ -76,9 +82,48 @@ export function cleanPcmTail(pcm: Buffer, sampleRate = 24000): Buffer {
   }
   const lastSpeech = segments.length ? segments[segments.length - 1].end : windows - 1;
 
-  // Mantém 80 ms depois da última fala, para não cortar a respiração final.
-  const keep = Math.min(samples, (lastSpeech + 1) * windowSize + Math.round(sampleRate * 0.08));
+  // Última janela de fala forte. Depois dela só pode existir o decaimento
+  // natural da última palavra; chiado, sopro ou estalo colado no final fica
+  // fora desse trecho e é apagado, sem filtrar a fala em si.
+  const strongThreshold = Math.max(0.04, peakRms * 0.18);
+  let lastStrong = lastSpeech;
+  while (lastStrong > 0 && rms[lastStrong] < strongThreshold) lastStrong--;
+
+  // Se depois da fala forte ainda houver voz de verdade (trecho suave e
+  // grave, como o fim de uma palavra), preserva até o fim dela. Se só
+  // houver chiado agudo, sopro ou estalo, corta logo após o decaimento.
+  let tailHasVoice = false;
+  for (let w = lastStrong + 15; w <= lastSpeech; w++) {
+    const zcr = crossings[w] / 0.01;
+    const click = peak[w] > 0.2 && peak[w] / Math.max(rms[w], 0.0001) > 10;
+    if (rms[w] >= threshold && zcr <= 3500 && !click) tailHasVoice = true;
+  }
+  const keep = Math.min(
+    samples,
+    tailHasVoice
+      ? (lastSpeech + 1) * windowSize + Math.round(sampleRate * 0.08)
+      : (lastStrong + 1) * windowSize + Math.round(sampleRate * 0.14),
+  );
   const out = Buffer.from(pcm.subarray(0, keep * 2));
+
+  // Porta de ruído só no trecho final: janelas fracas e muito agudas
+  // (chiado/sopro) ou com um pico isolado (estalo) depois da fala forte
+  // são zeradas com transição suave entre janelas vizinhas.
+  const gateStart = Math.max(0, Math.floor(keep / windowSize) - 100);
+  for (let w = gateStart; w < windows && w * windowSize < keep; w++) {
+    if (w <= lastStrong + 5) continue;
+    const zcr = crossings[w] / 0.01;
+    const hiss = rms[w] < Math.max(0.012, peakRms * 0.06) && zcr > 3500;
+    const click = peak[w] > 0.2 && peak[w] / Math.max(rms[w], 0.0001) > 10;
+    if (!hiss && !click) continue;
+    const start = w * windowSize;
+    const end = Math.min(keep, start + windowSize);
+    for (let i = start; i < end; i++) {
+      const edge = Math.min(i - start, end - 1 - i, 24) / 24;
+      const gain = Math.max(0, Math.min(1, edge));
+      out.writeInt16LE(Math.round(out.readInt16LE(i * 2) * (1 - gain)), i * 2);
+    }
+  }
 
   // Fade-out curto com curva suave só no trecho final, para não dar clique.
   const fade = Math.min(Math.round(sampleRate * 0.05), keep);

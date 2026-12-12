@@ -1,7 +1,7 @@
 # Fabrisia: assistente com voz
 
 A Fabrisia aparece como um botão no canto da tela (painel da equipe, painel do cliente e link público de apresentação).
-No sistema, ela responde dúvidas sobre o uso do CRM e fala as respostas com voz feminina suave. Na apresentação pública, ela atende o visitante por texto, respondendo sobre os serviços da Garcia Digital, o sistema e os valores do catálogo ativo. Quando o visitante quer contato, ela passa o contato salvo nos dados da empresa, pede nome e telefone com consentimento, salva a pessoa como lead no CRM e deixa a mensagem de WhatsApp pronta para a Garcia Digital.
+No sistema, ela responde dúvidas sobre o uso do CRM e fala as respostas com voz feminina suave. Na apresentação pública, ela atende o visitante por texto e voz, com a mesma voz e o mesmo tom do CRM, respondendo sobre os serviços da Garcia Digital, o sistema e os valores do catálogo ativo. Quando o visitante quer contato, ela passa o contato salvo nos dados da empresa, pede nome e telefone com consentimento, salva a pessoa como lead no CRM e deixa a mensagem de WhatsApp pronta para a Garcia Digital.
 
 ## Como funciona
 - `src/lib/fabrisia/knowledge.ts`: o que ela sabe. Cada bloco diz para quais perfis vale (administrador, funcionário, cliente). O cliente nunca recebe informação da equipe.
@@ -11,6 +11,9 @@ No sistema, ela responde dúvidas sobre o uso do CRM e fala as respostas com voz
 - `src/components/fabrisia/fabrisia-chat.tsx`: o chat, o botão "Ouvir" e o liga/desliga da voz. No modo público, mostra também o botão de deixar nome e telefone.
 - `src/lib/fabrisia/public-prompt.ts`: o que a Fabrisia pública sabe (serviços, sistema, valores do catálogo e contato oficial). Separado da base interna para o visitante nunca receber informação da equipe.
 - `src/app/api/fabrisia/publico`: conversa pública sem login, com limite por IP.
+- `src/app/api/fabrisia/publico/voz`: voz pública sem login, mesma voz e tom do CRM, com limite por IP.
+- `src/lib/fabrisia/voice.ts`: geração da voz compartilhada entre CRM e apresentação.
+- `src/lib/fabrisia/wav.ts`: limpeza do ruído depois que a fala termina, sem filtrar a fala.
 - `src/app/api/fabrisia/publico/contato`: salva o visitante como lead no CRM e devolve o link do WhatsApp com a mensagem pronta.
 - `supabase/migrations/0005_fabrisia_publica.sql`: função `public_products()`, que expõe só nome, descrição, preço e recorrência dos produtos ativos. Precisa ser aplicada no Supabase para os valores aparecerem na conversa pública.
 
