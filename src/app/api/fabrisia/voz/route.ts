@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getFabrisiaUser, rateLimited } from "@/lib/fabrisia/session";
 import { cutAtSentence, plainText } from "@/lib/fabrisia/text";
-import { pcm16ToWav } from "@/lib/fabrisia/wav";
+import { cleanPcmTail, pcm16ToWav } from "@/lib/fabrisia/wav";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   if (!inline?.data) return NextResponse.json({ error: "Voz indisponível." }, { status: 502 });
 
   const rate = Number(/rate=(\d+)/.exec(inline.mimeType ?? "")?.[1]) || 24000;
-  const wav = pcm16ToWav(Buffer.from(inline.data, "base64"), rate, 1);
+  const wav = pcm16ToWav(cleanPcmTail(Buffer.from(inline.data, "base64"), rate), rate, 1);
 
   return new Response(new Uint8Array(wav), {
     headers: { "Content-Type": "audio/wav", "Cache-Control": "no-store" },

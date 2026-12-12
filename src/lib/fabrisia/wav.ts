@@ -16,3 +16,24 @@ export function pcm16ToWav(pcm: Buffer, sampleRate = 24000, channels = 1): Buffe
   header.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([header, pcm]);
 }
+
+/**
+ * Limpa o final do áudio: o modelo de voz às vezes deixa um estalo ou ruído na última fração
+ * de segundo. Corta uma sobra mínima, faz o som sumir suavemente e acrescenta um instante de silêncio.
+ */
+export function cleanPcmTail(pcm: Buffer, sampleRate = 24000): Buffer {
+  const even = pcm.length - (pcm.length % 2);
+  const samples = Math.floor(even / 2);
+  const cut = Math.min(Math.round(sampleRate * 0.03), Math.floor(samples / 4));
+  const keep = samples - cut;
+  const fade = Math.min(Math.round(sampleRate * 0.08), keep);
+
+  const out = Buffer.from(pcm.subarray(0, keep * 2));
+  for (let i = 0; i < fade; i++) {
+    const idx = keep - fade + i;
+    const gain = 1 - (i + 1) / fade;
+    out.writeInt16LE(Math.round(out.readInt16LE(idx * 2) * gain), idx * 2);
+  }
+  const silence = Buffer.alloc(Math.round(sampleRate * 0.12) * 2);
+  return Buffer.concat([out, silence]);
+}
