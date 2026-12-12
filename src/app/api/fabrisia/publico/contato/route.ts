@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { rateLimited } from "@/lib/fabrisia/session";
 import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
+import { estimateFromPrompt, type EstimateProduct } from "@/lib/fabrisia/project-estimate";
 
 export const runtime = "nodejs";
 
@@ -44,16 +45,46 @@ export async function POST(req: Request) {
     : interest
       ? `Contato pela Fabrisia na apresentação. Interesse: ${interest}`
       : "Contato pela Fabrisia na apresentação.";
-  const { data, error } = await supabase.rpc("submit_lead", {
-    p_name: name,
-    p_phone: phone,
-    p_email: null,
-    p_company: null,
-    p_segment: null,
-    p_message: notes,
-    p_source: "Fabrisia - Apresentação",
-    p_hp: honeypot,
-  });
+  let data: unknown = null;
+  let error: unknown = null;
+  if (projectPrompt) {
+    // Valor estimado pelo catálogo ativo e lead já com responsável,
+    // guardando o prompt completo para o projeto começar a partir dele.
+    const { data: products } = await supabase.rpc("public_products");
+    const estimated = estimateFromPrompt(projectPrompt, (products ?? []) as EstimateProduct[]);
+    const res = await supabase.rpc("submit_lead_project", {
+      p_name: name,
+      p_phone: phone,
+      p_message: notes,
+      p_source: "Fabrisia - Apresentação",
+      p_estimated_value: estimated,
+      p_hp: honeypot,
+    });
+    data = res.data;
+    error = res.error;
+    if (error) {
+      // Migration ainda não aplicada: não perde o lead.
+      const fallback = await supabase.rpc("submit_lead", {
+        p_name: name, p_phone: phone, p_email: null, p_company: null, p_segment: null,
+        p_message: notes, p_source: "Fabrisia - Apresentação", p_hp: honeypot,
+      });
+      data = fallback.data;
+      error = fallback.error;
+    }
+  } else {
+    const res = await supabase.rpc("submit_lead", {
+      p_name: name,
+      p_phone: phone,
+      p_email: null,
+      p_company: null,
+      p_segment: null,
+      p_message: notes,
+      p_source: "Fabrisia - Apresentação",
+      p_hp: honeypot,
+    });
+    data = res.data;
+    error = res.error;
+  }
   if (error || data === false) {
     return NextResponse.json({ error: "Não foi possível enviar agora. Tente novamente em instantes." }, { status: 502 });
   }
