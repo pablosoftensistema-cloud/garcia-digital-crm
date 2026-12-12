@@ -1,7 +1,7 @@
 # Fabrisia: assistente com voz
 
 A Fabrisia aparece como um botão no canto da tela (painel da equipe, painel do cliente e link público de apresentação).
-No sistema, ela responde dúvidas sobre o uso do CRM e fala as respostas com voz feminina suave. Na apresentação pública, ela atende o visitante por texto e voz, com a mesma voz e o mesmo tom do CRM, respondendo sobre os serviços da Garcia Digital, o sistema e os valores do catálogo ativo. Quando o visitante quer contato, ela passa o contato salvo nos dados da empresa, pede nome e telefone com consentimento, salva a pessoa como lead no CRM e deixa a mensagem de WhatsApp pronta para a Garcia Digital.
+No sistema, ela responde dúvidas sobre o uso do CRM e fala as respostas com voz feminina suave. Na apresentação pública, ela atende o visitante por texto e voz, com a mesma voz e o mesmo tom do CRM. Quando o visitante conta o que quer fazer, ela entende, pergunta o que faltar, monta o prompt do projeto entre os marcadores `[[PROMPT_DO_PROJETO]]` e `[[/PROMPT_DO_PROJETO]]` e, se ele aceitar e deixar nome e telefone com consentimento, o prompt aceito fica salvo nas observações do lead (com cartão próprio e botão de copiar na página do lead) para o projeto começar exatamente a partir dele, respondendo sobre os serviços da Garcia Digital, o sistema e os valores do catálogo ativo. Quando o visitante quer contato, ela passa o contato salvo nos dados da empresa, pede nome e telefone com consentimento, salva a pessoa como lead no CRM e deixa a mensagem de WhatsApp pronta para a Garcia Digital.
 
 ## Como funciona
 - `src/lib/fabrisia/knowledge.ts`: o que ela sabe. Cada bloco diz para quais perfis vale (administrador, funcionário, cliente). O cliente nunca recebe informação da equipe.
