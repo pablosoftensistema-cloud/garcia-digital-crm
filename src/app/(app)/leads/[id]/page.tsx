@@ -14,12 +14,13 @@ import { SendPresentation } from "@/modules/leads/send-presentation";
 import { getOrigin, isLocalOrigin } from "@/lib/origin";
 import { formatBRL, formatDate } from "@/lib/utils";
 import type { Interaction, Lead } from "@/types/database";
+import { CopyTextButton } from "@/components/copy-text-button";
 
 function Row({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
       <dt className="text-xs text-ink-mute">{label}</dt>
-      <dd className="text-sm">{value || "—"}</dd>
+      <dd className="whitespace-pre-wrap text-sm">{value || "—"}</dd>
     </div>
   );
 }
@@ -48,6 +49,10 @@ export default async function LeadPage({
     `${lead.business_segment ? `Vi que ${lead.company ? `a ${lead.company}` : "você"} atua com ${lead.business_segment}. ` : ""}` +
     `Preparei uma apresentação do que fazemos para negócios como o seu: ${origin}/apresentacao?n=${encodeURIComponent(greet)}`;
   const interactions = (history ?? []) as Interaction[];
+  const promptMarker = "PROMPT DO PROJETO ACEITO PELO CLIENTE — iniciar o projeto exatamente com este prompt:";
+  const projectPrompt = lead.notes?.includes(promptMarker)
+    ? lead.notes.split(promptMarker)[1]?.trim()
+    : null;
 
   return (
     <div className="max-w-5xl">
@@ -85,6 +90,19 @@ export default async function LeadPage({
               <div className="sm:col-span-2"><Row label="Observações" value={lead.notes} /></div>
             </dl>
           </Card>
+
+          {projectPrompt && (
+            <Card className="border-accent/50 p-6">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold">Prompt do projeto aceito pelo cliente</h2>
+                  <p className="text-sm text-ink-soft">Iniciar o projeto exatamente a partir deste prompt.</p>
+                </div>
+                <CopyTextButton text={projectPrompt} label="Copiar prompt" />
+              </div>
+              <p className="whitespace-pre-wrap rounded-md bg-paper p-4 text-sm">{projectPrompt}</p>
+            </Card>
+          )}
 
           <Card className="p-6">
             <h2 className="mb-4 font-semibold">Histórico de conversas</h2>
