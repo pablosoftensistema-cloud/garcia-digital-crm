@@ -103,7 +103,11 @@ export async function generateFabrisiaVoice(rawText: string): Promise<VoiceResul
   } catch {
     /* diagnóstico nunca pode quebrar a voz */
   }
-  const wav = pcm16ToWav(cleanPcmTail(pcm, rate), rate, 1);
+  const cleaned = cleanPcmTail(pcm, rate);
+  console.info(
+    `[fabrisia] audio limpo dur=${(cleaned.length / 2 / rate).toFixed(2)}s (original ${(pcm.length / 2 / rate).toFixed(2)}s)`,
+  );
+  const wav = pcm16ToWav(cleaned, rate, 1);
   if (cache.size >= 50) cache.delete(cache.keys().next().value as string);
   cache.set(text, { wav, at: Date.now() });
   return { ok: true, wav };
