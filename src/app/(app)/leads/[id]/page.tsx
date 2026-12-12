@@ -98,7 +98,12 @@ export default async function LeadPage({
                   <h2 className="font-semibold">Prompt do projeto aceito pelo cliente</h2>
                   <p className="text-sm text-ink-soft">Iniciar o projeto exatamente a partir deste prompt.</p>
                 </div>
-                <CopyTextButton text={projectPrompt} label="Copiar prompt" />
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/quotes/new?lead=${id}&prompt=1`} className={linkButtonClass()}>
+                    Gerar orçamento a partir do prompt
+                  </Link>
+                  <CopyTextButton text={projectPrompt} label="Copiar prompt" />
+                </div>
               </div>
               <p className="whitespace-pre-wrap rounded-md bg-paper p-4 text-sm">{projectPrompt}</p>
             </Card>
