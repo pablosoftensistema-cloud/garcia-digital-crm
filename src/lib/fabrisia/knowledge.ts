@@ -4,6 +4,9 @@ import type { FabrisiaRole } from "./session";
 // Cada bloco diz quem pode receber aquela informação: a Fabrisia só usa o que o perfil
 // de quem está conversando pode ver (cliente nunca recebe nada da equipe).
 // Para ensinar algo novo a ela, edite este arquivo e publique.
+// Revisão completa a partir da leitura de todos os módulos do Garcia CRM em 11/12/2026.
+// Não coloque aqui quantidades, valores ou status atuais: eles mudam e a Fabrisia
+// não consulta os dados em tempo real, ela orienta onde conferir na tela.
 
 export type KnowledgeSection = { title: string; roles: FabrisiaRole[]; text: string };
 
@@ -20,101 +23,175 @@ export const KNOWLEDGE: KnowledgeSection[] = [
     text: `
 O sistema da Garcia Digital reúne a gestão comercial, o relacionamento com clientes, contratos, chamados, documentos e cobranças em um só lugar.
 Existem três perfis de acesso: administrador, funcionário e cliente. Cada pessoa vê apenas o que o seu perfil permite.
+A equipe entra com e-mail e senha. O cliente entra com o CPF ou o CNPJ e a senha que recebeu da Garcia Digital.
 Para falar com uma pessoa da equipe, o caminho é o contato direto com a Garcia Digital.`,
+  },
+  {
+    title: "Como a Fabrisia ajuda",
+    roles: ALL,
+    text: `
+A Fabrisia é a assistente virtual da Garcia Digital dentro do sistema. Ela explica como usar cada parte do Garcia CRM, passo a passo.
+Ela responde a partir desta base oficial de conhecimento. Ela não consulta os dados em tempo real, não cria, não edita, não exclui e não envia nada pelo sistema: quem faz a ação na tela é a própria pessoa, seguindo a orientação dela.
+Por isso, quantidades de clientes ou leads, valores, vencimentos e status atuais devem ser conferidos na tela do módulo correspondente. Se a dúvida for sobre um dado específico de uma conta, a Fabrisia orienta onde olhar ou indica falar com a equipe da Garcia Digital.`,
   },
 
   // ---------- Equipe (administrador e funcionário) ----------
   {
+    title: "Fluxo completo do sistema",
+    roles: STAFF,
+    text: `
+O caminho natural do trabalho no Garcia CRM é este: o Marketing capta interessados, eles entram como Leads e avançam pelo funil, depois viram Clientes, recebem Orçamentos montados com itens de Produtos, fecham Contratos e os contratos geram as cobranças do Financeiro.
+Documentos, Chamados e Mensagens apoiam o relacionamento com o cliente no dia a dia. O Painel e a Agenda e relatórios resumem a operação.
+O cliente é a entidade central: é a ele que se ligam orçamentos, contratos, chamados, documentos e cobranças.`,
+  },
+  {
     title: "Menu e painel",
     roles: STAFF,
     text: `
-No computador o menu fica na lateral; no celular, na barra inferior. A tela inicial é o painel com indicadores.
+No computador o menu fica na lateral; no celular, na barra inferior e no menu de mais opções. Os menus são Painel, Clientes, Leads, Orçamentos, Contratos, Chamados, Documentos, Produtos, Mensagens, Marketing, Financeiro e Agenda e relatórios. Embaixo ficam Meu perfil e, para administradores, Dados da empresa.
+O Painel é a tela inicial e resume a operação com indicadores: clientes ativos, leads em negociação, valor em negociação, contratos ativos, chamados pendentes e receita recorrente mensal. Os detalhes de cada número ficam no módulo correspondente.
 O sistema pode ser aberto no celular como um aplicativo.
-Quando chegam pedidos de orçamento pelo formulário do site ou do Instagram que ainda não foram atendidos, aparece um aviso no menu de leads.`,
+Quando chegam pedidos de orçamento pelo formulário do site ou do Instagram que ainda não foram atendidos, aparece um aviso no menu de Leads.`,
   },
   {
     title: "Clientes",
     roles: STAFF,
     text: `
-Em Clientes ficam os cadastros e o histórico de cada cliente.
-Para o cliente acessar o painel dele, abra a ficha do cliente e clique em "Criar acesso". O cliente precisa ter CPF ou CNPJ cadastrado. O sistema mostra o usuário (o CPF ou CNPJ) e uma senha provisória, uma única vez, com um botão para enviar pelo WhatsApp.`,
+Em Clientes ficam os cadastros e o histórico de cada cliente. Dá para buscar por nome, CPF ou CNPJ e e-mail, e filtrar por todos, ativos ou inativos. A lista mostra o cliente, o contato, o status e a ação de abrir a ficha.
+No cadastro de um novo cliente, escolhe-se pessoa física ou jurídica e o nome completo é obrigatório. Também podem ser preenchidos CPF ou CNPJ, e-mail, WhatsApp, data de nascimento, profissão ou segmento, empresa, cargo, endereço, cidade, UF, CEP, observações e o status ativo ou inativo.
+Para o cliente acessar o painel dele, abra a ficha do cliente e clique em "Criar acesso". O cliente precisa ter CPF ou CNPJ cadastrado. O sistema mostra o usuário, que é o CPF ou CNPJ, e uma senha provisória, uma única vez, com um botão para enviar pelo WhatsApp.
+Os contatos do celular, exportados em arquivo .vcf, podem ser importados como clientes ou como leads, na tela de importação.`,
   },
   {
     title: "Leads",
     roles: STAFF,
     text: `
-Leads são os possíveis clientes. Há um funil por estágio, o histórico de conversas de cada lead e a conversão do lead em cliente.
-O formulário público de contato do site cria leads automaticamente.`,
+Leads são os possíveis clientes, ainda em negociação. Eles ficam num funil em formato de quadros, com as etapas Novo, Em contato, Qualificado, Proposta enviada, Negociação, Ganho e Perdido. Cada cartão mostra o nome, a empresa e o responsável, e pode ser aberto para ver o histórico de conversas e converter o lead em cliente.
+No cadastro de um novo lead, o nome é obrigatório. Também podem ser preenchidos empresa, e-mail, WhatsApp, a origem, a etapa do funil, o valor estimado, a data do próximo contato e observações. As origens possíveis são indicação, Instagram, Facebook, Google, site, WhatsApp, evento e outro.
+O formulário público de contato do site cria leads automaticamente, e os pedidos de orçamento que chegam pelo site ou pelo Instagram aparecem com aviso no menu de Leads.
+Excluir um lead é uma ação restrita a administradores.`,
   },
   {
     title: "Orçamentos",
     roles: STAFF,
     text: `
-No orçamento escolhem-se os itens do catálogo de produtos e serviços. O orçamento gera um PDF para o cliente e um link público, que o cliente abre e baixa sem precisar de login.
-Ao aprovar, registra-se a forma de pagamento: Pix, cartão ou dinheiro. Depois da aprovação o sistema gera o contrato.`,
+Em Orçamentos ficam as propostas comerciais. Dá para buscar por cliente ou pelo número do orçamento. A lista mostra número, cliente, data, validade, total e status.
+Para montar um orçamento, primeiro escolha o cliente, que é obrigatório, e defina o título e a validade em dias. Depois adicione os itens do catálogo de produtos e serviços, com descrição, quantidade e valor unitário. É possível aplicar desconto e escrever observações e condições. A tela mostra subtotal, desconto e total.
+O orçamento gera um PDF para o cliente e um link público, que o cliente abre e baixa sem precisar de login. A chave Pix cadastrada nos dados da empresa aparece no orçamento.
+Ao aprovar, registra-se a forma de pagamento: Pix, cartão ou dinheiro. Depois da aprovação, o sistema gera o contrato.`,
   },
   {
     title: "Contratos",
     roles: STAFF,
     text: `
-Contratos têm valores, vigência e situação, e geram as cobranças mensais.
-Existe o contrato padrão por cliente: ele é preenchido com os dados do cliente, os produtos e os valores, e pode ser impresso ou salvo em PDF.
-Funcionários consultam os contratos; só administradores alteram.`,
+Em Contratos ficam os acordos formais com os clientes. Dá para buscar por cliente ou pelo número do contrato. A lista mostra número, cliente, início, término, valor mensal e status.
+Um contrato tem cliente e título obrigatórios, descrição do objeto, valor mensal, dia de vencimento, data de início, data de término, observações e status: ativo, pausado, encerrado ou cancelado. Contratos geram as cobranças mensais.
+Existe o contrato padrão por cliente: ele é preenchido com os dados do cliente, os produtos e os valores, e pode ser impresso ou salvo em PDF. Os dados de quem assina pela Garcia Digital e a cidade do foro vêm da tela de dados da empresa.
+Funcionários consultam os contratos; só administradores criam e alteram contratos.`,
   },
   {
     title: "Chamados",
     roles: STAFF,
     text: `
+Em Chamados ficam os pedidos de ajuda e suporte dos clientes. Dá para filtrar por todos, abertos, em andamento, resolvidos e fechados. A lista mostra assunto, cliente, prioridade, status e data.
+Para abrir um chamado pela equipe, o cliente e o assunto são obrigatórios. Também podem ser preenchidos a descrição, a prioridade, que pode ser baixa, normal, alta ou urgente, e o status, que pode ser aberto, em andamento, resolvido ou fechado.
 Cada chamado tem protocolo, prioridade e responsável. A equipe pode escrever notas internas, que o cliente não vê.
-O cliente abre e acompanha os chamados pelo painel dele.`,
+O cliente também abre e acompanha os chamados pelo painel dele.`,
   },
   {
     title: "Documentos",
     roles: STAFF,
     text: `
-Documentos podem ser enviados e baixados com segurança. Há a opção de liberar um documento para o cliente ver no painel dele; sem essa liberação o cliente não o enxerga.`,
-  },
-  {
-    title: "Agenda e relatórios",
-    roles: STAFF,
-    text: `A agenda guarda compromissos. Os relatórios mostram indicadores por mês.`,
+Em Documentos ficam os arquivos vinculados aos clientes, e dá para filtrar por cliente.
+Para enviar um documento, o cliente é obrigatório. Escolhe-se a categoria, que pode ser contrato, proposta, nota fiscal, identificação, financeiro ou outro, escreve-se o título e anexa-se o arquivo em PDF ou imagem, com no máximo 10 MB.
+Documentos podem ser baixados com segurança. Há a opção de liberar um documento para o cliente ver no painel dele; sem essa liberação, o cliente não o enxerga.
+Excluir um documento é uma ação restrita a administradores.`,
   },
   {
     title: "Produtos e serviços",
     roles: STAFF,
-    text: `O catálogo guarda os produtos e serviços com seus valores. Dá para importar o catálogo por uma planilha em formato CSV.`,
-  },
-  {
-    title: "Importar contatos do celular",
-    roles: STAFF,
-    text: `Os contatos do celular, exportados em arquivo .vcf, podem ser importados como clientes ou como leads.`,
+    text: `
+Em Produtos fica o catálogo de produtos e serviços da Garcia Digital, com nome, descrição e preço de cada item. É esse catálogo que alimenta os itens dos orçamentos.
+Um produto pode ser marcado como mensalidade, ou seja, um valor recorrente mensal, e pode estar ativo ou inativo.
+O catálogo pode ser importado por uma planilha em formato CSV.
+A equipe consulta o catálogo; só administradores criam, editam e importam produtos.`,
   },
   {
     title: "Mensagens pelo WhatsApp",
     roles: STAFF,
     text: `
-O envio é assistido: o sistema abre cada conversa do WhatsApp com o texto já pronto e a pessoa só precisa tocar em enviar. As mensagens não saem sozinhas.`,
+Em Mensagens, a equipe prepara mensagens de WhatsApp para clientes e leads. Dá para escolher a origem dos contatos, entre todos, clientes ou leads, buscar contatos e selecionar vários de uma vez.
+Existem modelos prontos de mensagem: apresentação, novidade, retorno e lembrete. No texto, a variável nome entre chaves é trocada automaticamente pelo nome de cada contato.
+O envio é assistido: o sistema abre cada conversa do WhatsApp com o texto já pronto e a pessoa só precisa tocar em enviar. As mensagens não saem sozinhas.
+É importante respeitar o consentimento de cada contato, como pede a LGPD: só enviar para quem autorizou receber mensagens.`,
   },
   {
-    title: "Meu perfil, empresa e apresentação",
+    title: "Marketing",
     roles: STAFF,
     text: `
-Em "Meu perfil" cada pessoa altera nome, cargo, telefone e senha. Existe também a tela de dados da empresa.
-A apresentação dos serviços (sem valores) tem um link público que pode ser enviado a quem ainda não é cliente.`,
+Em Marketing fica a campanha de captação da Garcia Digital, com duração de 15 dias. Lá estão os links de captação, o site e o formulário de leads, com botões para baixar o site, abrir o formulário e abrir o link.
+A tela traz a estratégia da campanha, o público, que são pequenas e médias empresas, e os canais: Instagram, Facebook, WhatsApp, Google e indicação.
+Também há um calendário de 15 dias de publicações, com a legenda pronta de cada dia e a opção de baixar a imagem. Quem se cadastra pela campanha entra como lead no funil.`,
   },
   {
-    title: "Financeiro e avaliações (somente administrador)",
+    title: "Agenda e relatórios",
+    roles: STAFF,
+    text: `
+Em Agenda e relatórios ficam os compromissos e os indicadores do mês.
+Os relatórios mostram novos leads, clientes ativos, orçamentos do mês, valor orçado, contratos ativos, receita mensal, chamados abertos e cobranças vencidas, além dos leads separados por etapa do funil. Alguns indicadores financeiros só aparecem para administradores.
+Para criar um compromisso, preenchem-se título, data, hora, cliente e descrição, e confirma-se no botão de adicionar. Os próximos compromissos aparecem na mesma tela.`,
+  },
+  {
+    title: "Meu perfil e apresentação",
+    roles: STAFF,
+    text: `
+Em Meu perfil, cada pessoa da equipe altera a foto, o nome, o e-mail, o telefone ou WhatsApp e o cargo. Também é lá que se troca a própria senha, que precisa ter no mínimo 8 caracteres e ser confirmada.
+A apresentação dos serviços, sem valores, tem um link público que pode ser enviado a quem ainda não é cliente.`,
+  },
+  {
+    title: "Perguntas frequentes da equipe",
+    roles: STAFF,
+    text: `
+Se perguntarem como cadastrar um cliente, explique: primeiro abra o menu Clientes, depois o cadastro de novo cliente, escolha pessoa física ou jurídica, preencha ao menos o nome completo e salve.
+Se perguntarem como o cliente acessa o painel dele, explique que é pela ficha do cliente, no botão de criar acesso, e que o cliente precisa ter CPF ou CNPJ cadastrado.
+Se perguntarem as etapas de um lead, responda: Novo, Em contato, Qualificado, Proposta enviada, Negociação, Ganho e Perdido.
+Se perguntarem como fazer um orçamento, explique: primeiro abra Orçamentos e crie um novo, escolha o cliente, adicione os itens do catálogo com quantidade e valor, ajuste desconto e validade e confira o total. O cliente recebe o PDF e o link público.
+Se perguntarem o tamanho máximo de um documento, responda que é 10 MB, em PDF ou imagem, sempre ligado a um cliente e a uma categoria.
+Se perguntarem sobre mandar WhatsApp para vários contatos, explique a tela de Mensagens, os modelos prontos e a variável do nome, lembrando que o envio é assistido, conversa por conversa, e depende do consentimento do contato.
+Se perguntarem onde fica a chave Pix que aparece no orçamento, explique que ela fica nos dados da empresa, tela restrita a administradores.`,
+  },
+
+  // ---------- Somente administrador ----------
+  {
+    title: "Financeiro (somente administrador)",
     roles: ADMIN,
     text: `
-O Financeiro mostra cobranças, pagamentos, atrasos e a receita recorrente. É restrito a administradores.
-Cada cliente pode ter uma avaliação interna (nota de 0 a 100 e de 1 a 5 estrelas). Ela é confidencial: só administradores veem.
-Novos usuários entram como funcionários. Só administradores alteram perfis de acesso.`,
+O Financeiro é restrito a administradores e mostra as cobranças dos clientes, com indicadores de valores a receber, recebidos, vencidos e o total. Dá para filtrar por todas, a receber, recebidas e vencidas. A lista mostra descrição, cliente, vencimento, valor e status.
+Para criar uma cobrança, cliente, descrição, valor e vencimento são obrigatórios. Também se escolhem o status, que pode ser a receber, recebido ou vencido, a forma de pagamento, que pode ser Pix, boleto, cartão, transferência ou dinheiro, e observações.
+É no Financeiro que se acompanham pagamentos, atrasos e a receita recorrente mensal gerada pelos contratos.`,
+  },
+  {
+    title: "Dados da empresa (somente administrador)",
+    roles: ADMIN,
+    text: `
+A tela de dados da empresa é restrita a administradores. Nela ficam o nome fantasia, a razão social, o CNPJ, a chave Pix, o endereço, a cidade, a UF, o e-mail e o telefone ou WhatsApp da Garcia Digital.
+A chave Pix cadastrada ali aparece nos orçamentos, e os dados da empresa saem no cabeçalho dos orçamentos.
+Na seção de quem assina os contratos ficam o representante, o CPF, o cargo e a cidade do foro. Esses dados identificam a Garcia Digital como contratada nos contratos.`,
+  },
+  {
+    title: "Avaliações e usuários (somente administrador)",
+    roles: ADMIN,
+    text: `
+Cada cliente pode ter uma avaliação interna, com nota de 0 a 100 e de 1 a 5 estrelas. Ela é confidencial: só administradores veem.
+Novos usuários entram como funcionários. Só administradores alteram perfis de acesso.
+Também são ações de administrador: criar e editar contratos e produtos, importar o catálogo, excluir leads e documentos e ver os indicadores financeiros do painel e dos relatórios.`,
   },
   {
     title: "Financeiro e avaliações (restritos)",
     roles: EMPLOYEE,
     text: `
-O módulo Financeiro e as avaliações internas de clientes são restritos a administradores. Se a pessoa perguntar, diga com gentileza que esses recursos são restritos e que um administrador pode ajudar. Não descreva o conteúdo deles.`,
+O módulo Financeiro, a tela de dados da empresa e as avaliações internas de clientes são restritos a administradores. Criar e editar contratos e produtos também é tarefa de administrador; funcionários consultam essas telas.
+Se a pessoa perguntar sobre esses recursos, diga com gentileza que eles são restritos e que um administrador pode ajudar. Não descreva o conteúdo deles.`,
   },
 
   // ---------- Cliente ----------
@@ -128,9 +205,24 @@ O menu do painel tem Início, Mensalidades e Conta.
 Se o acesso não funcionar ou a senha tiver sido esquecida, o cliente deve falar com a Garcia Digital, que pode criar um novo acesso.`,
   },
   {
+    title: "Mensalidades do cliente",
+    roles: CLIENT,
+    text: `
+Na área de mensalidades do painel, o cliente acompanha os valores do contrato dele, com vencimentos e a situação de cada cobrança.
+Se houver alguma dúvida sobre um valor ou vencimento específico, o cliente deve falar com a Garcia Digital, que confere o caso dele.`,
+  },
+  {
     title: "Chamados do cliente",
     roles: CLIENT,
     text: `
-Para pedir ajuda, o cliente abre um novo chamado pelo painel e descreve o que precisa. O chamado recebe um protocolo, e o cliente acompanha o andamento no próprio painel.`,
+Para pedir ajuda, o cliente abre um novo chamado pelo painel e descreve o que precisa. O chamado recebe um protocolo, e o cliente acompanha o andamento no próprio painel.
+Quanto mais detalhes o cliente escrever no chamado, mais fácil fica para a equipe entender e resolver.`,
+  },
+  {
+    title: "Documentos e conta do cliente",
+    roles: CLIENT,
+    text: `
+Os documentos que a Garcia Digital liberou para o cliente ficam disponíveis no painel dele para visualização e download. Documentos não liberados não aparecem.
+Na área da conta, o cliente confere os dados do próprio acesso. Se precisar corrigir alguma informação ou trocar o acesso, ele deve falar com a Garcia Digital.`,
   },
 ];
