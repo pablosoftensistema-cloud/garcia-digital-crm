@@ -85,6 +85,39 @@ export default async function PresentationPage({ searchParams }: { searchParams:
         </div>
       </section>
 
+      <section className="mx-auto max-w-5xl px-6 pb-14">
+        <h2 className="mb-2 text-center text-2xl font-semibold">Exemplos do que criamos</h2>
+        <p className="mx-auto mb-10 max-w-xl text-center text-ink-soft">
+          Cada projeto nasce de uma conversa: você conta o que quer, a Fabrisia monta o prompt completo e a Garcia
+          Digital executa exatamente a partir dele.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { title: "Papelaria que recebe pedidos pelo WhatsApp", text: "Landing page com catálogo simples e botão direto para o WhatsApp da loja." },
+            { title: "Clínica com agendamento online", text: "Site profissional com serviços, equipe e pedido de consulta em poucos toques." },
+            { title: "Loja vendendo 24 horas", text: "Loja virtual com produtos, pagamento e gestão de pedidos em um só lugar." },
+            { title: "Empresa organizada com o Garcia CRM", text: "Clientes, negociações, orçamentos, contratos e cobranças sob controle, com portal do cliente." },
+          ].map((ex) => (
+            <div key={ex.title} className="rounded-lg border border-line bg-white p-5">
+              <h3 className="mb-1 text-sm font-semibold">{ex.title}</h3>
+              <p className="text-sm text-ink-soft">{ex.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 grid gap-4 text-center sm:grid-cols-3">
+          {[
+            { title: "Orçamento claro", text: "Valores do catálogo informados na conversa, sem surpresas na proposta." },
+            { title: "Você aprova cada etapa", text: "Mostramos o andamento e só publicamos com a sua aprovação." },
+            { title: "Suporte de verdade", text: "Depois da entrega, seguimos ao seu lado com manutenção e suporte." },
+          ].map((b) => (
+            <div key={b.title} className="rounded-lg bg-accent-tint p-5">
+              <h3 className="mb-1 text-sm font-semibold text-accent-dark">{b.title}</h3>
+              <p className="text-sm text-ink-soft">{b.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="bg-white px-6 py-14">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-10 text-center text-2xl font-semibold">Como trabalhamos</h2>
