@@ -2,19 +2,28 @@ import { Globe, LayoutTemplate, MessageCircle, Palette, ShoppingBag, Smartphone,
 import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
+import { AskFabrisiaButton } from "@/components/fabrisia/ask-button";
 
 export const metadata = {
-  title: "Garcia Digital · O que fazemos",
-  description: "Sites, lojas virtuais, aplicativos, identidade visual e redes sociais para o seu negócio.",
+  title: "Garcia Digital · Sites, lojas, aplicativos e sistemas para o seu negócio",
+  description:
+    "Sites profissionais, landing pages, lojas virtuais, aplicativos, identidade visual e o Garcia CRM. Conte sua ideia para a Fabrisia, monte o prompt do seu projeto e receba um orçamento sem compromisso.",
+  openGraph: {
+    title: "Garcia Digital · Presença digital que vende",
+    description:
+      "Gestão, relacionamento e tecnologia em um só lugar. Monte o prompt do seu projeto com a Fabrisia e fale com a Garcia Digital.",
+    type: "website",
+    locale: "pt_BR",
+  },
 };
 
 const services = [
-  { icon: Globe, title: "Sites profissionais", text: "Site institucional ou empresarial completo, rápido, bonito e pronto para ser encontrado no Google." },
-  { icon: LayoutTemplate, title: "Landing pages", text: "Páginas focadas em um único objetivo: transformar visitantes em contatos e clientes." },
-  { icon: ShoppingBag, title: "Lojas virtuais", text: "Venda pela internet 24 horas por dia, do modelo básico ao personalizado." },
-  { icon: Smartphone, title: "Aplicativos", text: "Do aplicativo simples ao completo, com banco de dados, para Android e iPhone." },
-  { icon: Palette, title: "Identidade visual", text: "Logotipo, manual de marca e artes para redes sociais com a cara profissional do seu negócio." },
-  { icon: Wrench, title: "Manutenção e suporte", text: "Seu site sempre no ar, atualizado e seguro, com quem entende do assunto." },
+  { icon: Globe, title: "Sites profissionais", ask: "Quero um site profissional para o meu negócio. Pode me ajudar a montar o prompt do projeto?", text: "Site institucional ou empresarial completo, rápido, bonito e pronto para ser encontrado no Google." },
+  { icon: LayoutTemplate, title: "Landing pages", ask: "Quero uma landing page para captar clientes. Pode me ajudar a montar o prompt do projeto?", text: "Páginas focadas em um único objetivo: transformar visitantes em contatos e clientes." },
+  { icon: ShoppingBag, title: "Lojas virtuais", ask: "Quero uma loja virtual para vender pela internet. Pode me ajudar a montar o prompt do projeto?", text: "Venda pela internet 24 horas por dia, do modelo básico ao personalizado." },
+  { icon: Smartphone, title: "Aplicativos", ask: "Quero um aplicativo para o meu negócio. Pode me ajudar a montar o prompt do projeto?", text: "Do aplicativo simples ao completo, com banco de dados, para Android e iPhone." },
+  { icon: Palette, title: "Identidade visual", ask: "Quero uma identidade visual profissional para a minha marca. Pode me ajudar a montar o prompt do projeto?", text: "Logotipo, manual de marca e artes para redes sociais com a cara profissional do seu negócio." },
+  { icon: Wrench, title: "Manutenção e suporte", ask: "Quero manutenção e suporte para o meu site. Como funciona e quanto custa?", text: "Seu site sempre no ar, atualizado e seguro, com quem entende do assunto." },
 ];
 
 const steps = [
@@ -46,6 +55,11 @@ export default async function PresentationPage({ searchParams }: { searchParams:
               <MessageCircle size={17} /> Chamar no WhatsApp
             </a>
           )}
+          <AskFabrisiaButton
+            question="Quero contar o que eu quero fazer e montar o prompt do meu projeto com você."
+            label="Montar o prompt do meu projeto"
+            className="inline-flex h-11 items-center gap-2 rounded-md border border-white/30 px-6 text-sm font-semibold text-white hover:bg-white/10"
+          />
           <a href="/contato?o=apresentacao" className="inline-flex h-11 items-center rounded-md border border-white/30 px-6 text-sm font-semibold hover:bg-white/10">
             Pedir um orçamento
           </a>
@@ -56,11 +70,16 @@ export default async function PresentationPage({ searchParams }: { searchParams:
         <h2 className="mb-2 text-center text-2xl font-semibold">O que fazemos</h2>
         <p className="mx-auto mb-10 max-w-xl text-center text-ink-soft">Soluções digitais completas para pequenas e médias empresas e profissionais.</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-lg border border-line bg-white p-6">
+          {services.map(({ icon: Icon, title, text, ask }) => (
+            <div key={title} className="flex flex-col rounded-lg border border-line bg-white p-6">
               <span className="mb-3 grid size-10 place-items-center rounded-md bg-accent-tint text-accent-dark"><Icon size={20} /></span>
               <h3 className="mb-1 font-semibold">{title}</h3>
-              <p className="text-sm text-ink-soft">{text}</p>
+              <p className="flex-1 text-sm text-ink-soft">{text}</p>
+              <AskFabrisiaButton
+                question={ask}
+                label="Montar meu projeto com a Fabrisia"
+                className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-md border border-accent px-4 text-sm font-semibold text-accent-dark hover:bg-accent-tint"
+              />
             </div>
           ))}
         </div>
@@ -78,6 +97,40 @@ export default async function PresentationPage({ searchParams }: { searchParams:
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+
+      <section className="mx-auto max-w-3xl px-6 py-14">
+        <h2 className="mb-8 text-center text-2xl font-semibold">Dúvidas frequentes</h2>
+        <div className="space-y-3">
+          {[
+            {
+              q: "Como começo um projeto com a Garcia Digital?",
+              a: "Conte sua ideia para a Fabrisia aqui nesta página. Ela entende o que você quer, faz as perguntas que faltarem e monta o prompt completo do seu projeto. Se você aceitar, o prompt fica salvo no seu cadastro e a Garcia Digital começa exatamente a partir dele.",
+            },
+            {
+              q: "Quanto custa um site, uma loja ou um aplicativo?",
+              a: "Os valores de referência estão no catálogo da Garcia Digital e a Fabrisia informa na conversa. O valor final depende do escopo do projeto e é confirmado na proposta, sem surpresas.",
+            },
+            {
+              q: "Vocês negociam valores?",
+              a: "A negociação é feita diretamente com a Garcia Digital. A Fabrisia informa os valores do catálogo e deixa seu contato pronto para a equipe conversar com você.",
+            },
+            {
+              q: "O que é o Garcia CRM?",
+              a: "É o sistema da Garcia Digital para organizar clientes, negociações, orçamentos, contratos, chamados, documentos e cobranças. Pelo painel do cliente você acompanha mensalidades, contratos, chamados e documentos liberados.",
+            },
+            {
+              q: "Preciso já ter logotipo, textos e fotos?",
+              a: "Não. Se ainda não tiver, a Garcia Digital cria a identidade visual e ajuda com o conteúdo. No prompt do projeto a Fabrisia registra o que você já tem e o que falta.",
+            },
+          ].map((item) => (
+            <details key={item.q} className="group rounded-lg border border-line bg-white px-5 py-4">
+              <summary className="cursor-pointer list-none font-semibold marker:hidden">{item.q}</summary>
+              <p className="mt-2 text-sm text-ink-soft">{item.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 

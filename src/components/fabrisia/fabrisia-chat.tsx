@@ -1,9 +1,31 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageCircle, Send, Square, Volume2, VolumeX, X } from "lucide-react";
+import { Check, Copy, MessageCircle, Send, Square, Volume2, VolumeX, X } from "lucide-react";
 
 type Msg = { id: string; role: "user" | "assistant"; text: string };
+
+const PROMPT_START = "[[PROMPT_DO_PROJETO]]";
+const PROMPT_END = "[[/PROMPT_DO_PROJETO]]";
+
+function extractProjectPrompt(text: string): { before: string; prompt: string | null; after: string } {
+  const start = text.indexOf(PROMPT_START);
+  const end = text.indexOf(PROMPT_END);
+  if (start < 0 || end < 0 || end <= start) return { before: text, prompt: null, after: "" };
+  return {
+    before: text.slice(0, start).trim(),
+    prompt: text.slice(start + PROMPT_START.length, end).trim(),
+    after: text.slice(end + PROMPT_END.length).trim(),
+  };
+}
+
+function spokenText(text: string): string {
+  const { before, prompt, after } = extractProjectPrompt(text);
+  if (!prompt) return text;
+  return [before, "Montei o prompt do seu projeto e deixei ele aqui na conversa para você ler com calma.", after]
+    .filter(Boolean)
+    .join(" ");
+}
 
 // Áudio mudo curtíssimo: toca no clique de enviar para o celular liberar o som depois.
 const SILENT =
@@ -33,6 +55,8 @@ export function FabrisiaChat({
   const [contactLoading, setContactLoading] = useState(false);
   const [contactError, setContactError] = useState<string | null>(null);
   const [contactDone, setContactDone] = useState<{ ok: string; wa: string | null } | null>(null);
+  const [acceptedPrompt, setAcceptedPrompt] = useState("");
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [preparingId, setPreparingId] = useState<string | null>(null);
 
@@ -127,9 +151,8 @@ export function FabrisiaChat({
     }
   }
 
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    const text = input.trim();
+  async function sendText(raw: string) {
+    const text = raw.trim();
     if (!text || loading) return;
     unlockAudio();
     stopAudio();
@@ -151,7 +174,7 @@ export function FabrisiaChat({
       if (!res.ok || !data?.text) throw new Error(data?.error ?? "erro");
       const bot: Msg = { id: `a${++seq.current}`, role: "assistant", text: data.text };
       setMsgs((m) => [...m, bot]);
-      if (voiceOn) void speak(bot.id, bot.text);
+      if (voiceOn) void speak(bot.id, spokenText(bot.text));
     } catch (err) {
       setError(
         err instanceof Error && err.message && err.message !== "erro"
@@ -162,6 +185,25 @@ export function FabrisiaChat({
       setLoading(false);
     }
   }
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    await sendText(input);
+  }
+
+  // Cartões da página de apresentação chamam a Fabrisia já com a pergunta certa.
+  useEffect(() => {
+    function onAsk(e: Event) {
+      const detail = (e as CustomEvent<string>).detail;
+      if (typeof detail !== "string" || !detail.trim()) return;
+      setOpen(true);
+      void sendText(detail);
+    }
+    window.addEventListener("fabrisia:ask", onAsk);
+    return () => window.removeEventListener("fabrisia:ask", onAsk);
+    // sendText usa o estado atual da conversa
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [msgs, loading, voiceOn, publico]);
 
   async function submitContact(e: React.FormEvent) {
     e.preventDefault();
@@ -176,6 +218,7 @@ export function FabrisiaChat({
           name: contactName,
           phone: contactPhone,
           interest: contactInterest,
+          project_prompt: acceptedPrompt,
           consent: contactConsent,
           contact_ref: contactRef,
         }),
@@ -256,15 +299,18 @@ export function FabrisiaChat({
         </button>
       </header>
 
+      {voiceNotice && <p className="bg-amber-50 px-4 py-2 text-xs text-amber-800">{voiceNotice}</p>}
       <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         {msgs.length === 0 && (
           <p className="text-sm text-ink-soft">
             {publico
-              ? "Olá! Eu sou a Fabrisia, assistente da Garcia Digital. Pergunte sobre o que fazemos, nossos serviços, o sistema e os valores, ou toque em Quero falar com a Garcia Digital para deixar seu nome e telefone."
+              ? "Olá! Eu sou a Fabrisia, assistente da Garcia Digital. Conte o que você quer fazer que eu entendo, monto o prompt do seu projeto e, se você aceitar, ele já fica salvo para a Garcia Digital começar exatamente a partir dele. Também respondo sobre serviços, o sistema e os valores."
               : "Olá! Eu sou a Fabrisia. Pergunte como usar qualquer parte do sistema e eu te explico com todo carinho."}
           </p>
         )}
-        {msgs.map((m) => (
+        {msgs.map((m) => {
+          const parts = m.role === "assistant" ? extractProjectPrompt(m.text) : { before: m.text, prompt: null, after: "" };
+          return (
           <div key={m.id} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
             <div className="max-w-[88%]">
               <div
@@ -275,12 +321,51 @@ export function FabrisiaChat({
                     : "border border-line bg-white text-ink")
                 }
               >
-                {m.text}
+                {parts.before}
+                {parts.prompt && (
+                  <div className="mt-2 rounded-md border border-accent/40 bg-accent-tint/60 p-3">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-accent-dark">Prompt do seu projeto</p>
+                    <p className="whitespace-pre-wrap text-sm text-ink">{parts.prompt}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAcceptedPrompt(parts.prompt ?? "");
+                          setContactInterest("Projeto montado com a Fabrisia (prompt aceito)");
+                          setContactDone(null);
+                          setShowContact(true);
+                        }}
+                        className="inline-flex h-9 items-center gap-1 rounded-md bg-accent px-3 text-sm font-semibold text-white hover:bg-accent-dark"
+                      >
+                        <Check className="h-4 w-4" aria-hidden /> Aceitar e enviar projeto
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInput("Quero ajustar o prompt: ")}
+                        className="h-9 rounded-md border border-line bg-white px-3 text-sm text-ink hover:bg-paper"
+                      >
+                        Quero ajustar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(parts.prompt ?? "");
+                          setCopiedPrompt(true);
+                          setTimeout(() => setCopiedPrompt(false), 2000);
+                        }}
+                        className="inline-flex h-9 items-center gap-1 rounded-md border border-line bg-white px-3 text-sm text-ink hover:bg-paper"
+                      >
+                        <Copy className="h-4 w-4" aria-hidden /> {copiedPrompt ? "Copiado!" : "Copiar prompt"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {parts.after && <p className="mt-2">{parts.after}</p>}
               </div>
               {m.role === "assistant" && (
                 <button
                   type="button"
-                  onClick={() => (speakingId === m.id ? stopAudio() : void speak(m.id, m.text))}
+                  onClick={() => (speakingId === m.id ? stopAudio() : void speak(m.id, spokenText(m.text)))}
                   disabled={preparingId === m.id}
                   className="mt-1 flex items-center gap-1 text-xs text-ink-soft hover:text-ink disabled:opacity-60"
                 >
@@ -298,7 +383,8 @@ export function FabrisiaChat({
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
         {loading && <p className="text-xs text-ink-mute">Fabrisia está digitando…</p>}
         {error && <p className="text-xs text-danger">{error}</p>}
         <div ref={endRef} />
@@ -322,7 +408,11 @@ export function FabrisiaChat({
             </div>
           ) : showContact ? (
             <form onSubmit={submitContact} className="space-y-2">
-              <p className="text-sm font-medium text-ink">Deixe seu nome e telefone que a Garcia Digital entra em contato.</p>
+              <p className="text-sm font-medium text-ink">
+                {acceptedPrompt
+                  ? "Prompt aceito! Deixe seu nome e telefone que ele fica salvo no seu cadastro e a Garcia Digital começa o projeto exatamente a partir dele."
+                  : "Deixe seu nome e telefone que a Garcia Digital entra em contato."}
+              </p>
               <input
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
@@ -374,7 +464,7 @@ export function FabrisiaChat({
                   disabled={contactLoading}
                   className="h-10 flex-1 rounded-md bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-50"
                 >
-                  {contactLoading ? "Enviando…" : "Enviar meus dados"}
+                  {contactLoading ? "Enviando…" : acceptedPrompt ? "Enviar projeto e meus dados" : "Enviar meus dados"}
                 </button>
                 <button
                   type="button"
@@ -406,6 +496,35 @@ export function FabrisiaChat({
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {msgs.length < 2 && !showContact && (
+        <div className="flex flex-wrap gap-2 border-t border-line bg-white px-3 pt-3">
+          {(publico
+            ? [
+                "Quero montar o prompt do meu projeto",
+                "Quanto custa um site?",
+                "Vocês fazem loja virtual?",
+                "Como funciona o Garcia CRM?",
+              ]
+            : [
+                "Como cadastro um cliente?",
+                "Como faço um orçamento?",
+                "Como funcionam os leads?",
+                "Como vejo as cobranças?",
+              ]
+          ).map((q) => (
+            <button
+              key={q}
+              type="button"
+              disabled={loading}
+              onClick={() => void sendText(q)}
+              className="rounded-full border border-line bg-paper px-3 py-1.5 text-xs text-ink hover:border-accent disabled:opacity-50"
+            >
+              {q}
+            </button>
+          ))}
         </div>
       )}
 
