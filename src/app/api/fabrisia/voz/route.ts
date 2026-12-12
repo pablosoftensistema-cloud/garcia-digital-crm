@@ -8,9 +8,11 @@ export const maxDuration = 30;
 
 // Modelo e voz podem ser trocados pelas variáveis de ambiente, sem mexer no código.
 // Vozes femininas suaves: Achernar (suave), Vindemiatrix (gentil), Sulafat (calorosa), Aoede (leve).
-const MODEL = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts";
+const MODEL = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts";
 const VOICE = process.env.GEMINI_TTS_VOICE || "Achernar";
-const STYLE = "Fale em português do Brasil, com voz feminina suave, delicada e acolhedora, em ritmo calmo:";
+// Modelos 3.x leem o texto ao pé da letra e aceitam o estilo à parte; os 2.5 entendem a instrução no próprio texto.
+const STYLE_META = "soft, gentle, warm and calm female voice, speaking Brazilian Portuguese";
+const STYLE_PREFIX = "Fale em português do Brasil, com voz feminina suave, delicada e acolhedora, em ritmo calmo:";
 
 export async function POST(req: Request) {
   const user = await getFabrisiaUser();
@@ -38,7 +40,14 @@ export async function POST(req: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `${STYLE} ${text}` }] }],
+        contents: [
+          {
+            role: "user",
+            parts: MODEL.includes("2.5")
+              ? [{ text: `${STYLE_PREFIX} ${text}` }]
+              : [{ text, speechMetadata: { style: STYLE_META } }],
+          },
+        ],
         generationConfig: {
           responseModalities: ["AUDIO"],
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },

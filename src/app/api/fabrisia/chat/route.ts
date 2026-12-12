@@ -6,7 +6,7 @@ import { plainText } from "@/lib/fabrisia/text";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_CHAT_MODEL || "gemini-3.5-flash-lite";
 
 type In = { role: "user" | "assistant"; text: string };
 
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
   }
 
-  const generationConfig: Record<string, unknown> = { temperature: 0.4, maxOutputTokens: 600 };
+  const generationConfig: Record<string, unknown> = { temperature: 0.4, maxOutputTokens: 1200 };
   if (MODEL.includes("2.5-flash")) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
   let res: Response;
