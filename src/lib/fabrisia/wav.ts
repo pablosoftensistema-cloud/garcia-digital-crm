@@ -56,6 +56,24 @@ export function cleanPcmTail(pcm: Buffer, sampleRate = 24000): Buffer {
     if (rms[w] > peakRms) peakRms = rms[w];
   }
 
+  // Estouro final do modelo (medido em produção em 2026-12-12): depois que a
+  // fala termina, nos últimos ~0,2 s o volume explode de repente até saturar
+  // (pico 1,0 e RMS várias vezes maior que o trecho anterior). É esse o
+  // ruído no final da frase. Detecta o início do estouro e corta antes dele,
+  // sem tocar na fala. Um final de frase naturalmente alto não dispara aqui,
+  // porque o trecho anterior também já vem alto.
+  for (let w = Math.max(30, windows - 60); w < windows; w++) {
+    if (peak[w] < 0.95 || rms[w] < 0.18) continue;
+    const before = rms.slice(Math.max(0, w - 15), w).sort((a, b) => a - b);
+    const medianBefore = before[Math.floor(before.length / 2)] ?? 0;
+    if (rms[w] < medianBefore * 2.2) continue;
+    const rest = rms.slice(w);
+    const restAvg = rest.reduce((a, b) => a + b, 0) / rest.length;
+    if (restAvg < 0.15) continue;
+    const cutSample = Math.max(0, w * windowSize - Math.round(sampleRate * 0.02));
+    return cleanPcmTail(Buffer.from(pcm.subarray(0, cutSample * 2)), sampleRate);
+  }
+
   // Limiar de fala: baixo o bastante para preservar o fim suave das palavras,
   // alto o bastante para ficar acima do ruído de fundo do modelo.
   const threshold = Math.max(0.0035, peakRms * 0.025);
