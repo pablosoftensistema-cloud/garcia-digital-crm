@@ -48,6 +48,25 @@ export async function saveLead(id: string | null, _prev: FormState, fd: FormData
   };
 
   const supabase = await createClient();
+
+  // Aviso de duplicidade: mesmo telefone em outro lead.
+  const phoneDigits = (payload.phone ?? "").replace(/\D/g, "");
+  if (phoneDigits.length >= 10) {
+    const { data: others } = await supabase
+      .from("leads")
+      .select("id, name, company, phone")
+      .not("phone", "is", null)
+      .limit(500);
+    const dup = (others ?? []).find(
+      (o) => o.id !== id && String(o.phone).replace(/\D/g, "") === phoneDigits,
+    );
+    if (dup) {
+      return {
+        error: `Já existe um lead com esse telefone: ${dup.company ?? dup.name}. Abra o lead existente em vez de duplicar.`,
+      };
+    }
+  }
+
   let leadId = id;
   if (id) {
     const { error } = await supabase.from("leads").update(payload).eq("id", id);
@@ -141,4 +160,11 @@ export async function deleteLead(leadId: string) {
   await supabase.from("leads").delete().eq("id", leadId);
   revalidatePath("/leads");
   redirect("/leads");
+}
+
+/** Move o lead de estágio (arrastar e soltar no funil). */
+export async function moveLeadStage(leadId: string, stage: string) {
+  const fd = new FormData();
+  fd.set("stage", stage);
+  await changeStage(leadId, fd);
 }
