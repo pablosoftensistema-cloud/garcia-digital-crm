@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Muitos envios em pouco tempo. Aguarde um pouco." }, { status: 429 });
   }
 
-  let body: { name?: unknown; phone?: unknown; interest?: unknown; consent?: unknown; contact_ref?: unknown };
+  let body: { name?: unknown; phone?: unknown; interest?: unknown; consent?: unknown; contact_ref?: unknown; project_prompt?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
   const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
   const interest = typeof body.interest === "string" ? body.interest.trim().slice(0, 500) : "";
   const honeypot = typeof body.contact_ref === "string" ? body.contact_ref : "";
+  const projectPrompt = typeof body.project_prompt === "string" ? body.project_prompt.trim().slice(0, 6000) : "";
 
   if (body.consent !== true) {
     return NextResponse.json({ error: "É preciso autorizar o contato para deixar seus dados." }, { status: 400 });
@@ -38,9 +39,11 @@ export async function POST(req: Request) {
   }
 
   const supabase = await createClient();
-  const notes = interest
-    ? `Contato pela Fabrisia na apresentação. Interesse: ${interest}`
-    : "Contato pela Fabrisia na apresentação.";
+  const notes = projectPrompt
+    ? `Contato pela Fabrisia na apresentação.${interest ? ` Interesse: ${interest}` : ""}\n\nPROMPT DO PROJETO ACEITO PELO CLIENTE — iniciar o projeto exatamente com este prompt:\n\n${projectPrompt}`
+    : interest
+      ? `Contato pela Fabrisia na apresentação. Interesse: ${interest}`
+      : "Contato pela Fabrisia na apresentação.";
   const { data, error } = await supabase.rpc("submit_lead", {
     p_name: name,
     p_phone: phone,
@@ -64,7 +67,10 @@ export async function POST(req: Request) {
     const number = waNumber(companyPhone);
     if (number) {
       const resumo = interest ? ` Tenho interesse em: ${interest.slice(0, 300)}` : "";
-      const msg = `Olá, Garcia Digital! Sou ${name}, meu telefone é ${phone}. Falei com a Fabrisia na apresentação e gostaria de conversar.${resumo}`;
+      const promptMsg = projectPrompt
+        ? " Montei o prompt do meu projeto com a Fabrisia, aceitei e ele ficou salvo no meu cadastro para o projeto começar a partir dele."
+        : "";
+      const msg = `Olá, Garcia Digital! Sou ${name}, meu telefone é ${phone}. Falei com a Fabrisia na apresentação e gostaria de conversar.${resumo}${promptMsg}`;
       wa = `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
     }
   } catch {
