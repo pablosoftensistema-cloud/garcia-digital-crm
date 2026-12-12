@@ -92,11 +92,17 @@ export function cleanPcmTail(pcm: Buffer, sampleRate = 24000): Buffer {
   // Se depois da fala forte ainda houver voz de verdade (trecho suave e
   // grave, como o fim de uma palavra), preserva até o fim dela. Se só
   // houver chiado agudo, sopro ou estalo, corta logo após o decaimento.
+  // Só preserva um final longo se ele for voz sustentada de verdade:
+  // várias janelas seguidas, com energia relevante e timbre grave.
+  // Sopro, chiado ou ronco fraco no final não conta como voz.
   let tailHasVoice = false;
+  let sustained = 0;
   for (let w = lastStrong + 15; w <= lastSpeech; w++) {
     const zcr = crossings[w] / 0.01;
     const click = peak[w] > 0.2 && peak[w] / Math.max(rms[w], 0.0001) > 10;
-    if (rms[w] >= threshold && zcr <= 3500 && !click) tailHasVoice = true;
+    const voiceLike = rms[w] >= Math.max(0.02, peakRms * 0.08) && zcr <= 3500 && !click;
+    sustained = voiceLike ? sustained + 1 : 0;
+    if (sustained >= 10) tailHasVoice = true;
   }
   const keep = Math.min(
     samples,
@@ -113,7 +119,9 @@ export function cleanPcmTail(pcm: Buffer, sampleRate = 24000): Buffer {
   for (let w = gateStart; w < windows && w * windowSize < keep; w++) {
     if (w <= lastStrong + 5) continue;
     const zcr = crossings[w] / 0.01;
-    const hiss = rms[w] < Math.max(0.012, peakRms * 0.06) && zcr > 3500;
+    const hiss =
+      (rms[w] < Math.max(0.012, peakRms * 0.06) && zcr > 3500) ||
+      (w > lastStrong + 8 && rms[w] < Math.max(0.015, peakRms * 0.12));
     const click = peak[w] > 0.2 && peak[w] / Math.max(rms[w], 0.0001) > 10;
     if (!hiss && !click) continue;
     const start = w * windowSize;

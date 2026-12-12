@@ -20,13 +20,14 @@ type Initial = {
 const money = (n: number) => String(n).replace(".", ",");
 
 export function QuoteForm({
-  parties, products, initial, defaultParty,
+  parties, products, initial, defaultParty, defaultTitle, defaultNotes, defaultItems,
 }: {
   parties: { clients: { id: string; name: string }[]; leads: { id: string; name: string; company: string | null }[] };
   products: Product[]; initial?: Initial; defaultParty?: string;
+  defaultTitle?: string; defaultNotes?: string; defaultItems?: Item[];
 }) {
   const [state, action, pending] = useActionState(saveQuote.bind(null, initial?.id ?? null), undefined);
-  const [items, setItems] = useState<Item[]>(initial?.items ?? []);
+  const [items, setItems] = useState<Item[]>(initial?.items ?? defaultItems ?? []);
   const [discount, setDiscount] = useState(initial?.discount ? money(initial.discount) : "");
   const [pick, setPick] = useState("");
 
@@ -59,7 +60,7 @@ export function QuoteForm({
           </Select>
         </Field>
         <Field label="Título do orçamento" className="md:col-span-2">
-          <Input name="title" required defaultValue={initial?.title} placeholder="Ex.: Site institucional + identidade visual" />
+          <Input name="title" required defaultValue={initial?.title ?? defaultTitle} placeholder="Ex.: Site institucional + identidade visual" />
         </Field>
         <Field label="Válido até"><Input name="valid_until" type="date" defaultValue={initial?.valid_until ?? ""} /></Field>
       </Card>
@@ -94,7 +95,7 @@ export function QuoteForm({
 
         <div className="mt-6 grid gap-4 md:grid-cols-[1fr_260px]">
           <Field label="Observações e condições" >
-            <Textarea name="notes" defaultValue={initial?.notes ?? ""} placeholder="Prazo de entrega, o que está incluso, condições..." />
+            <Textarea name="notes" defaultValue={initial?.notes ?? defaultNotes ?? ""} placeholder="Prazo de entrega, o que está incluso, condições..." />
           </Field>
           <div className="space-y-3">
             <Field label="Desconto (R$)" hint="Vale para os itens avulsos."><Input name="discount" value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" /></Field>

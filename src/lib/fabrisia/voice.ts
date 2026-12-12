@@ -74,7 +74,36 @@ export async function generateFabrisiaVoice(rawText: string): Promise<VoiceResul
   if (!inline?.data) return { ok: false, status: 502, error: "Voz indisponível." };
 
   const rate = Number(/rate=(\d+)/.exec(inline.mimeType ?? "")?.[1]) || 24000;
-  const wav = pcm16ToWav(cleanPcmTail(Buffer.from(inline.data, "base64"), rate), rate, 1);
+  const pcm = Buffer.from(inline.data, "base64");
+  // Diagnóstico do final do áudio (sem conteúdo da fala): ajuda a medir
+  // onde termina a voz e onde começa o ruído que o modelo deixa no fim.
+  try {
+    const samples = Math.floor(pcm.length / 2);
+    const win = Math.max(1, Math.round(rate * 0.05));
+    const rows: string[] = [];
+    for (let start = Math.max(0, samples - win * 20); start < samples; start += win) {
+      const end = Math.min(samples, start + win);
+      let sum = 0;
+      let peak = 0;
+      let crossings = 0;
+      let prev = 0;
+      for (let i = start; i < end; i++) {
+        const v = pcm.readInt16LE(i * 2) / 32768;
+        sum += v * v;
+        peak = Math.max(peak, Math.abs(v));
+        if (i > start && ((prev < 0 && v >= 0) || (prev >= 0 && v < 0))) crossings++;
+        prev = v;
+      }
+      const rms = Math.sqrt(sum / Math.max(1, end - start));
+      rows.push(
+        `${(start / rate).toFixed(2)}s rms=${rms.toFixed(4)} pico=${peak.toFixed(3)} zcr=${Math.round(crossings / 0.05)}`,
+      );
+    }
+    console.info(`[fabrisia] audio dur=${(samples / rate).toFixed(2)}s rate=${rate} fim: ${rows.join(" | ")}`);
+  } catch {
+    /* diagnóstico nunca pode quebrar a voz */
+  }
+  const wav = pcm16ToWav(cleanPcmTail(pcm, rate), rate, 1);
   if (cache.size >= 50) cache.delete(cache.keys().next().value as string);
   cache.set(text, { wav, at: Date.now() });
   return { ok: true, wav };
