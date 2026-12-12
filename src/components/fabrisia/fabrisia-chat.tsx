@@ -9,13 +9,29 @@ type Msg = { id: string; role: "user" | "assistant"; text: string };
 const SILENT =
   "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
-export function FabrisiaChat() {
+export function FabrisiaChat({
+  mode = "interno",
+  whatsappLink = null,
+}: {
+  mode?: "interno" | "publico";
+  whatsappLink?: string | null;
+}) {
+  const publico = mode === "publico";
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [voiceOn, setVoiceOn] = useState(true);
+  const [voiceOn, setVoiceOn] = useState(!publico);
+  const [showContact, setShowContact] = useState(false);
+  const [contactName, setContactName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [contactInterest, setContactInterest] = useState("");
+  const [contactConsent, setContactConsent] = useState(false);
+  const [contactRef, setContactRef] = useState("");
+  const [contactLoading, setContactLoading] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const [contactDone, setContactDone] = useState<{ ok: string; wa: string | null } | null>(null);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [preparingId, setPreparingId] = useState<string | null>(null);
 
@@ -25,12 +41,13 @@ export function FabrisiaChat() {
   const seq = useRef(0);
 
   useEffect(() => {
+    if (publico) return;
     try {
       if (localStorage.getItem("fabrisia:voz") === "off") setVoiceOn(false);
     } catch {
       /* sem acesso ao armazenamento: segue com a voz ligada */
     }
-  }, []);
+  }, [publico]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -139,7 +156,7 @@ export function FabrisiaChat() {
     setError(null);
 
     try {
-      const res = await fetch("/api/fabrisia/chat", {
+      const res = await fetch(publico ? "/api/fabrisia/publico" : "/api/fabrisia/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next.map(({ role, text }) => ({ role, text })) }),
@@ -160,13 +177,50 @@ export function FabrisiaChat() {
     }
   }
 
+  async function submitContact(e: React.FormEvent) {
+    e.preventDefault();
+    if (contactLoading) return;
+    setContactLoading(true);
+    setContactError(null);
+    try {
+      const res = await fetch("/api/fabrisia/publico/contato", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: contactName,
+          phone: contactPhone,
+          interest: contactInterest,
+          consent: contactConsent,
+          contact_ref: contactRef,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: string; wa?: string | null; error?: string }
+        | null;
+      if (!res.ok || !data?.ok) throw new Error(data?.error ?? "erro");
+      setContactDone({ ok: data.ok, wa: data.wa ?? null });
+      setShowContact(false);
+    } catch (err) {
+      setContactError(
+        err instanceof Error && err.message && err.message !== "erro"
+          ? err.message
+          : "Não consegui enviar agora. Tente de novo em instantes.",
+      );
+    } finally {
+      setContactLoading(false);
+    }
+  }
+
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Falar com a Fabrisia"
-        className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-accent-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:bottom-6 print:hidden"
+        className={
+          "fixed right-4 z-40 flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-accent-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent print:hidden " +
+          (publico ? "bottom-6" : "bottom-24 md:bottom-6")
+        }
       >
         <MessageCircle className="h-5 w-5" aria-hidden />
         Fabrisia
@@ -177,7 +231,10 @@ export function FabrisiaChat() {
   return (
     <section
       aria-label="Conversa com a Fabrisia"
-      className="fixed inset-x-2 bottom-20 z-50 flex h-[min(32rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-xl border border-line bg-paper shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-96 print:hidden"
+      className={
+        "fixed inset-x-2 z-50 flex h-[min(32rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-xl border border-line bg-paper shadow-xl md:inset-x-auto md:right-6 md:w-96 print:hidden " +
+        (publico ? "bottom-24 md:bottom-24" : "bottom-20 md:bottom-6")
+      }
     >
       <header className="flex items-center gap-3 bg-accent px-4 py-3 text-white">
         <span
@@ -188,8 +245,9 @@ export function FabrisiaChat() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">Fabrisia</p>
-          <p className="text-xs text-white/80">Assistente de suporte</p>
+          <p className="text-xs text-white/80">{publico ? "Assistente da Garcia Digital" : "Assistente de suporte"}</p>
         </div>
+        {!publico && (
         <button
           type="button"
           onClick={toggleVoice}
@@ -200,6 +258,7 @@ export function FabrisiaChat() {
         >
           {voiceOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
         </button>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -216,7 +275,9 @@ export function FabrisiaChat() {
       <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         {msgs.length === 0 && (
           <p className="text-sm text-ink-soft">
-            Olá! Eu sou a Fabrisia. Pergunte como usar qualquer parte do sistema e eu te explico com todo carinho.
+            {publico
+              ? "Olá! Eu sou a Fabrisia, assistente da Garcia Digital. Pergunte sobre o que fazemos, nossos serviços, o sistema e os valores, ou toque em Quero falar com a Garcia Digital para deixar seu nome e telefone."
+              : "Olá! Eu sou a Fabrisia. Pergunte como usar qualquer parte do sistema e eu te explico com todo carinho."}
           </p>
         )}
         {msgs.map((m) => (
@@ -232,7 +293,7 @@ export function FabrisiaChat() {
               >
                 {m.text}
               </div>
-              {m.role === "assistant" && (
+              {m.role === "assistant" && !publico && (
                 <button
                   type="button"
                   onClick={() => (speakingId === m.id ? stopAudio() : void speak(m.id, m.text))}
@@ -258,6 +319,111 @@ export function FabrisiaChat() {
         {error && <p className="text-xs text-danger">{error}</p>}
         <div ref={endRef} />
       </div>
+
+      {publico && (
+        <div className="border-t border-line bg-white p-3">
+          {contactDone ? (
+            <div className="space-y-2">
+              <p className="text-sm text-ink">{contactDone.ok}</p>
+              {contactDone.wa && (
+                <a
+                  href={contactDone.wa}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-md bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-dark"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden /> Enviar mensagem no WhatsApp
+                </a>
+              )}
+            </div>
+          ) : showContact ? (
+            <form onSubmit={submitContact} className="space-y-2">
+              <p className="text-sm font-medium text-ink">Deixe seu nome e telefone que a Garcia Digital entra em contato.</p>
+              <input
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                placeholder="Seu nome"
+                maxLength={120}
+                required
+                aria-label="Seu nome"
+                className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              />
+              <input
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value)}
+                placeholder="Seu telefone ou WhatsApp com DDD"
+                maxLength={40}
+                required
+                aria-label="Seu telefone ou WhatsApp com DDD"
+                className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              />
+              <input
+                value={contactInterest}
+                onChange={(e) => setContactInterest(e.target.value)}
+                placeholder="O que você procura? (opcional)"
+                maxLength={500}
+                aria-label="O que você procura"
+                className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              />
+              <input
+                value={contactRef}
+                onChange={(e) => setContactRef(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+              <label className="flex items-start gap-2 text-xs text-ink-soft">
+                <input
+                  type="checkbox"
+                  checked={contactConsent}
+                  onChange={(e) => setContactConsent(e.target.checked)}
+                  required
+                  className="mt-0.5"
+                />
+                Autorizo a Garcia Digital a entrar em contato comigo pelo telefone informado.
+              </label>
+              {contactError && <p className="text-xs text-danger">{contactError}</p>}
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={contactLoading}
+                  className="h-10 flex-1 rounded-md bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-50"
+                >
+                  {contactLoading ? "Enviando…" : "Enviar meus dados"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowContact(false)}
+                  className="h-10 rounded-md border border-line px-4 text-sm text-ink hover:bg-paper"
+                >
+                  Voltar
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setShowContact(true)}
+                className="h-10 flex-1 rounded-md bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-dark"
+              >
+                Quero falar com a Garcia Digital
+              </button>
+              {whatsappLink && (
+                <a
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-md border border-line px-4 text-sm font-medium text-ink hover:bg-paper"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <form onSubmit={send} className="flex gap-2 border-t border-line bg-white p-3">
         <input

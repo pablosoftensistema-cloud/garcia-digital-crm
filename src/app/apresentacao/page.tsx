@@ -1,6 +1,7 @@
 import { Globe, LayoutTemplate, MessageCircle, Palette, ShoppingBag, Smartphone, Wrench } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
+import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 
 export const metadata = {
   title: "Garcia Digital · O que fazemos",
@@ -96,6 +97,8 @@ export default async function PresentationPage({ searchParams }: { searchParams:
       <footer className="bg-black px-6 py-6 text-center text-xs text-white/60">
         Garcia Digital{co?.city ? ` · ${co.city}${co.state ? `/${co.state}` : ""}` : ""}
       </footer>
+
+      <FabrisiaChat mode="publico" whatsappLink={waLink} />
     </main>
   );
 }

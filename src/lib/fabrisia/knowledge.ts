@@ -146,7 +146,7 @@ Para criar um compromisso, preenchem-se título, data, hora, cliente e descriç�
     roles: STAFF,
     text: `
 Em Meu perfil, cada pessoa da equipe altera a foto, o nome, o e-mail, o telefone ou WhatsApp e o cargo. Também é lá que se troca a própria senha, que precisa ter no mínimo 8 caracteres e ser confirmada.
-A apresentação dos serviços, sem valores, tem um link público que pode ser enviado a quem ainda não é cliente.`,
+A apresentação dos serviços tem um link público que pode ser enviado a quem ainda não é cliente. Nesse link a Fabrisia também atende o visitante, respondendo sobre os serviços, o sistema e os valores do catálogo ativo. Quando o visitante quer contato, ela passa o contato salvo nos dados da empresa, pede nome e telefone com consentimento, salva a pessoa como lead no CRM e deixa a mensagem de WhatsApp pronta para a Garcia Digital.`,
   },
   {
     title: "Perguntas frequentes da equipe",
