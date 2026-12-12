@@ -66,7 +66,7 @@ Os contatos do celular, exportados em arquivo .vcf, podem ser importados como cl
     title: "Leads",
     roles: STAFF,
     text: `
-Leads são os possíveis clientes, ainda em negociação. Eles ficam num funil em formato de quadros, com as etapas Novo, Em contato, Qualificado, Proposta enviada, Negociação, Ganho e Perdido. Cada cartão mostra o nome, a empresa e o responsável, e pode ser aberto para ver o histórico de conversas e converter o lead em cliente.
+Leads são os possíveis clientes, ainda em negociação. Eles ficam num funil em formato de quadros, com sete etapas, nesta ordem: Novo, Em contato, Qualificado, Proposta enviada, Negociação, Ganho e Perdido. Ao listar as etapas, cite sempre as sete, sem pular a etapa Proposta enviada. Cada cartão mostra o nome, a empresa e o responsável, e pode ser aberto para ver o histórico de conversas e converter o lead em cliente.
 No cadastro de um novo lead, o nome é obrigatório. Também podem ser preenchidos empresa, e-mail, WhatsApp, a origem, a etapa do funil, o valor estimado, a data do próximo contato e observações. As origens possíveis são indicação, Instagram, Facebook, Google, site, WhatsApp, evento e outro.
 O formulário público de contato do site cria leads automaticamente, e os pedidos de orçamento que chegam pelo site ou pelo Instagram aparecem com aviso no menu de Leads.
 Excluir um lead é uma ação restrita a administradores.`,
@@ -121,7 +121,7 @@ A equipe consulta o catálogo; só administradores criam, editam e importam prod
     roles: STAFF,
     text: `
 Em Mensagens, a equipe prepara mensagens de WhatsApp para clientes e leads. Dá para escolher a origem dos contatos, entre todos, clientes ou leads, buscar contatos e selecionar vários de uma vez.
-Existem modelos prontos de mensagem: apresentação, novidade, retorno e lembrete. No texto, a variável nome entre chaves é trocada automaticamente pelo nome de cada contato.
+Existem modelos prontos de mensagem: apresentação, novidade, retorno e lembrete. No texto, a variável {nome} é trocada automaticamente pelo nome de cada contato. Quando perguntarem a sintaxe exata, mostre por escrito exatamente assim: {nome}.
 O envio é assistido: o sistema abre cada conversa do WhatsApp com o texto já pronto e a pessoa só precisa tocar em enviar. As mensagens não saem sozinhas.
 É importante respeitar o consentimento de cada contato, como pede a LGPD: só enviar para quem autorizou receber mensagens.`,
   },
@@ -154,10 +154,10 @@ A apresentação dos serviços, sem valores, tem um link público que pode ser e
     text: `
 Se perguntarem como cadastrar um cliente, explique: primeiro abra o menu Clientes, depois o cadastro de novo cliente, escolha pessoa física ou jurídica, preencha ao menos o nome completo e salve.
 Se perguntarem como o cliente acessa o painel dele, explique que é pela ficha do cliente, no botão de criar acesso, e que o cliente precisa ter CPF ou CNPJ cadastrado.
-Se perguntarem as etapas de um lead, responda: Novo, Em contato, Qualificado, Proposta enviada, Negociação, Ganho e Perdido.
+Se perguntarem as etapas de um lead, responda as sete, nesta ordem: Novo, Em contato, Qualificado, Proposta enviada, Negociação, Ganho e Perdido.
 Se perguntarem como fazer um orçamento, explique: primeiro abra Orçamentos e crie um novo, escolha o cliente, adicione os itens do catálogo com quantidade e valor, ajuste desconto e validade e confira o total. O cliente recebe o PDF e o link público.
 Se perguntarem o tamanho máximo de um documento, responda que é 10 MB, em PDF ou imagem, sempre ligado a um cliente e a uma categoria.
-Se perguntarem sobre mandar WhatsApp para vários contatos, explique a tela de Mensagens, os modelos prontos e a variável do nome, lembrando que o envio é assistido, conversa por conversa, e depende do consentimento do contato.
+Se perguntarem sobre mandar WhatsApp para vários contatos, explique a tela de Mensagens, os modelos prontos e a variável {nome}, lembrando que o envio é assistido, conversa por conversa, e depende do consentimento do contato.
 Se perguntarem onde fica a chave Pix que aparece no orçamento, explique que ela fica nos dados da empresa, tela restrita a administradores.`,
   },
 
