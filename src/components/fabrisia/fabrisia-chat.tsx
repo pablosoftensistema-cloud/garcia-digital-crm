@@ -22,7 +22,8 @@ export function FabrisiaChat({
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [voiceOn, setVoiceOn] = useState(!publico);
+  const [voiceNotice, setVoiceNotice] = useState("");
+  const [voiceOn, setVoiceOn] = useState(true);
   const [showContact, setShowContact] = useState(false);
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
@@ -41,13 +42,12 @@ export function FabrisiaChat({
   const seq = useRef(0);
 
   useEffect(() => {
-    if (publico) return;
     try {
       if (localStorage.getItem("fabrisia:voz") === "off") setVoiceOn(false);
     } catch {
       /* sem acesso ao armazenamento: segue com a voz ligada */
     }
-  }, [publico]);
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -79,23 +79,6 @@ export function FabrisiaChat({
     a.play().catch(() => {});
   }
 
-  // Plano B: se a voz da Fabrisia estiver indisponível, usa a voz do próprio aparelho.
-  function fallbackSpeak(text: string, id: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("pt"));
-    const voice =
-      voices.find((v) => /female|feminina|maria|luciana|francisca|google/i.test(v.name)) ?? voices[0];
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "pt-BR";
-    u.rate = 0.95;
-    u.pitch = 1.1;
-    if (voice) u.voice = voice;
-    const done = () => setSpeakingId((s) => (s === id ? null : s));
-    u.onend = done;
-    u.onerror = done;
-    setSpeakingId(id);
-    window.speechSynthesis.speak(u);
-  }
 
   const speak = useCallback(
     async (id: string, text: string) => {
@@ -105,7 +88,7 @@ export function FabrisiaChat({
         let url = cacheRef.current.get(id);
         if (!url) {
           setPreparingId(id);
-          const res = await fetch("/api/fabrisia/voz", {
+          const res = await fetch(publico ? "/api/fabrisia/publico/voz" : "/api/fabrisia/voz", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text }),
@@ -114,6 +97,7 @@ export function FabrisiaChat({
           url = URL.createObjectURL(await res.blob());
           cacheRef.current.set(id, url);
         }
+        setVoiceNotice("");
         a.src = url;
         a.onended = () => setSpeakingId((s) => (s === id ? null : s));
         setSpeakingId(id);
@@ -122,12 +106,14 @@ export function FabrisiaChat({
         setSpeakingId((s) => (s === id ? null : s));
         // Se o navegador bloqueou o som automático, o botão "Ouvir" continua disponível.
         if (e instanceof DOMException && e.name === "NotAllowedError") return;
-        fallbackSpeak(text, id);
+        // Sem voz de robô de reserva: se a voz oficial falhar, avisa e
+        // deixa o botão "Ouvir" para tentar de novo com a voz dela.
+        setVoiceNotice("A voz da Fabrisia não respondeu agora. Toque em Ouvir para tentar de novo.");
       } finally {
         setPreparingId((p) => (p === id ? null : p));
       }
     },
-    [stopAudio],
+    [stopAudio, publico],
   );
 
   function toggleVoice() {
@@ -247,7 +233,6 @@ export function FabrisiaChat({
           <p className="text-sm font-semibold leading-tight">Fabrisia</p>
           <p className="text-xs text-white/80">{publico ? "Assistente da Garcia Digital" : "Assistente de suporte"}</p>
         </div>
-        {!publico && (
         <button
           type="button"
           onClick={toggleVoice}
@@ -258,7 +243,6 @@ export function FabrisiaChat({
         >
           {voiceOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
         </button>
-        )}
         <button
           type="button"
           onClick={() => {
@@ -293,7 +277,7 @@ export function FabrisiaChat({
               >
                 {m.text}
               </div>
-              {m.role === "assistant" && !publico && (
+              {m.role === "assistant" && (
                 <button
                   type="button"
                   onClick={() => (speakingId === m.id ? stopAudio() : void speak(m.id, m.text))}
