@@ -104,6 +104,15 @@ export default async function PresentationPage({ searchParams }: { searchParams:
             </div>
           ))}
         </div>
+        <div className="mt-8 text-center">
+          <a
+            href="/demonstracao"
+            className="inline-flex h-12 items-center justify-center rounded-xl bg-black px-6 text-sm font-semibold text-white hover:bg-ink"
+          >
+            Testar a demonstração no celular
+          </a>
+          <p className="mt-2 text-xs text-ink-mute">Agendamento, loja, landing page e CRM funcionando para você tocar.</p>
+        </div>
         <div className="mt-8 grid gap-4 text-center sm:grid-cols-3">
           {[
             { title: "Orçamento claro", text: "Valores do catálogo informados na conversa, sem surpresas na proposta." },
