@@ -43,6 +43,7 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/login") ||
     path.startsWith("/o/") ||
     path === "/apresentacao" ||
+    path === "/demonstracao" ||
     path === "/contato";
 
   if (!user && !isPublic) {
