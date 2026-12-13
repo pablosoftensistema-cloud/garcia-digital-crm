@@ -1,0 +1,48 @@
+import { createClient } from "@/lib/supabase/server";
+import { waNumber } from "@/lib/contacts";
+import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
+import { DemoApp } from "@/components/demo/demo-app";
+
+export const metadata = {
+  title: "Demonstração Garcia Digital · Agendamento, loja, landing page e CRM",
+  description:
+    "Teste no celular como funciona uma página de agendamento, uma loja virtual, uma landing page e o Garcia CRM. Toque, agende, monte um pedido e fale com a Fabrisia.",
+  openGraph: {
+    title: "Demonstração Garcia Digital",
+    description: "Veja e teste no celular o que a Garcia Digital cria para o seu negócio.",
+    type: "website",
+    locale: "pt_BR",
+  },
+};
+
+export default async function DemoPage() {
+  const supabase = await createClient();
+  const { data: co } = await supabase.rpc("public_company");
+  const wa = waNumber(co?.phone);
+  const waLink = wa
+    ? `https://wa.me/${wa}?text=${encodeURIComponent("Olá! Vi a demonstração da Garcia Digital e quero um assim para o meu negócio.")}`
+    : null;
+
+  return (
+    <main className="min-h-screen bg-paper">
+      <header className="bg-black px-6 py-8 text-center text-white">
+        <img src="/logo-dark.png" alt="Garcia Digital" className="mx-auto h-24 w-auto" />
+        <h1 className="mx-auto mt-4 max-w-md text-2xl font-semibold leading-tight">
+          Veja funcionando, direto no seu celular
+        </h1>
+        <p className="mx-auto mt-2 max-w-md text-sm text-white/70">
+          Agendamento, loja virtual, landing page e gestão — toque nas abas e teste como o seu cliente testaria.
+        </p>
+      </header>
+
+      <DemoApp />
+
+      <footer className="bg-black px-6 py-6 text-center text-xs text-white/60">
+        Garcia Digital{co?.city ? ` · ${co.city}${co.state ? `/${co.state}` : ""}` : ""} · Gestão, relacionamento e
+        tecnologia em um só lugar.
+      </footer>
+
+      <FabrisiaChat mode="publico" whatsappLink={waLink} />
+    </main>
+  );
+}
