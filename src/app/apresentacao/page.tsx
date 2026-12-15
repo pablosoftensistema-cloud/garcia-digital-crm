@@ -1,4 +1,4 @@
-import { Globe, LayoutTemplate, MessageCircle, Palette, ShoppingBag, Smartphone, Wrench } from "lucide-react";
+import { CalendarCheck, Check, ClipboardCheck, Globe, LayoutTemplate, MessageCircle, Palette, ShoppingBag, Smartphone, Wrench, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
@@ -6,6 +6,8 @@ import { AskFabrisiaButton } from "@/components/fabrisia/ask-button";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { parseChannel, withChannel } from "@/lib/channel";
 import { formatBRL } from "@/lib/utils";
+import { BudgetCalculator } from "@/components/presentation/budget-calculator";
+import { ListenPresentation } from "@/components/presentation/listen-presentation";
 
 export const metadata = {
   title: "Garcia Digital · Sites, lojas, aplicativos e sistemas para o seu negócio",
@@ -44,7 +46,7 @@ export default async function PresentationPage({ searchParams }: { searchParams:
   const [{ data: co }, { data: products }] = await Promise.all([
     supabase.rpc("public_company"), supabase.rpc("public_products"),
   ]);
-  const catalog = (Array.isArray(products) ? products : []) as { name: string; price: number; recurring?: boolean }[];
+  const catalog = (Array.isArray(products) ? products : []) as { name: string; price: number; recurring?: boolean; description?: string }[];
   const priceFrom = (kw: string) => {
     const hits = catalog.filter((p) => {
       const name = p.name.toLowerCase();
@@ -77,6 +79,10 @@ export default async function PresentationPage({ searchParams }: { searchParams:
             label="Montar o prompt do meu projeto"
             className="inline-flex h-11 items-center gap-2 rounded-md border border-white/30 px-6 text-sm font-semibold text-white hover:bg-white/10"
           />
+          <a href="/agendar/garcia-digital" className="inline-flex h-11 items-center gap-2 rounded-md bg-white px-6 text-sm font-semibold text-black hover:bg-white/85">
+            <CalendarCheck size={17} /> Reserve 15 min com o Pablo
+          </a>
+          <ListenPresentation className="inline-flex h-11 items-center gap-2 rounded-md border border-white/30 px-6 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-50" />
           <a href="/contato?o=apresentacao" className="inline-flex h-11 items-center rounded-md border border-white/30 px-6 text-sm font-semibold hover:bg-white/10">
             Pedir um orçamento
           </a>
@@ -100,6 +106,35 @@ export default async function PresentationPage({ searchParams }: { searchParams:
               />
             </div>
           ); })}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-6 pb-14">
+        <div className="rounded-2xl bg-black px-6 py-10 text-center text-white">
+          <p className="text-xs font-semibold uppercase tracking-widest text-white/60">Oferta de entrada</p>
+          <h2 className="mx-auto mt-2 max-w-xl text-2xl font-semibold">Sua primeira página em 7 dias</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-white/70">
+            Uma landing page simples e profissional para o seu negócio começar a receber contatos,
+            {priceFrom("landing") ? `a partir de ${formatBRL(priceFrom("landing")!.price)}` : "com valor do catálogo"}, pronta em até 7 dias úteis após o envio do conteúdo (textos, fotos e logotipo).
+            Valor final confirmado na proposta, conforme o escopo.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <AskFabrisiaButton
+              question="Quero a oferta da primeira página em 7 dias. Pode me ajudar a montar o prompt do projeto?"
+              label="Quero minha página em 7 dias"
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-accent px-6 text-sm font-semibold text-white hover:bg-accent-dark"
+            />
+            <a href="/agendar/garcia-digital" className="inline-flex h-11 items-center gap-2 rounded-md border border-white/30 px-6 text-sm font-semibold hover:bg-white/10">
+              <CalendarCheck size={17} /> Reserve 15 min com o Pablo
+            </a>
+          </div>
+        </div>
+        <div className="mt-10">
+          <h2 className="mb-2 text-center text-2xl font-semibold">Quanto custa o seu projeto?</h2>
+          <p className="mx-auto mb-8 max-w-xl text-center text-ink-soft">
+            Monte sua estimativa com os valores reais do nosso catálogo e envie para a Fabrisia.
+          </p>
+          <BudgetCalculator products={catalog} />
         </div>
       </section>
 
@@ -160,6 +195,41 @@ export default async function PresentationPage({ searchParams }: { searchParams:
         </div>
       </section>
 
+
+      <section className="mx-auto max-w-4xl px-6 py-14">
+        <h2 className="mb-2 text-center text-2xl font-semibold">Site comum x Garcia Digital</h2>
+        <p className="mx-auto mb-8 max-w-xl text-center text-ink-soft">
+          Não é só uma página bonita: é uma página que capta, registra e organiza os seus clientes.
+        </p>
+        <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          {[
+            ["Página bonita, mas ninguém sabe quem visitou", "Visitante conversa com a Fabrisia e vira contato registrado no CRM"],
+            ["Cliente precisa ligar ou esperar resposta", "Agendamento online e WhatsApp direto, a qualquer hora"],
+            ["Contatos perdidos nas conversas", "Funil de leads com origem, prompt do projeto e histórico"],
+            ["Preço só depois de muita conversa", "Valores do catálogo na página e no calculador, sem surpresa"],
+            ["Entregou e sumiu", "Manutenção, suporte e portal do cliente depois da entrega"],
+          ].map(([comum, garcia]) => (
+            <div key={comum} className="grid gap-0 border-b border-line last:border-b-0 sm:grid-cols-2">
+              <p className="flex items-start gap-2 px-5 py-4 text-sm text-ink-soft">
+                <X size={16} className="mt-0.5 shrink-0 text-danger" /> {comum}
+              </p>
+              <p className="flex items-start gap-2 bg-accent-tint px-5 py-4 text-sm font-medium">
+                <Check size={16} className="mt-0.5 shrink-0 text-accent-dark" /> {garcia}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 rounded-2xl border border-line bg-white px-6 py-8 text-center">
+          <ClipboardCheck size={28} className="mx-auto text-accent-dark" />
+          <h3 className="mt-2 text-xl font-semibold">Seu negócio está pronto para vender online?</h3>
+          <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
+            Faça o checklist gratuito de 8 pontos e descubra em 2 minutos o que falta para vender pela internet.
+          </p>
+          <a href="/checklist" className="mt-5 inline-flex h-11 items-center rounded-md bg-black px-6 text-sm font-semibold text-white hover:bg-ink">
+            Fazer o checklist gratuito
+          </a>
+        </div>
+      </section>
 
       <section className="mx-auto max-w-3xl px-6 py-14">
         <h2 className="mb-8 text-center text-2xl font-semibold">Dúvidas frequentes</h2>

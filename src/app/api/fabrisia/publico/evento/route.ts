@@ -3,7 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
-const EVENTS = new Set(["conversa", "prompt_montado"]);
+const EVENTS = new Set(["conversa", "prompt_montado", "demo_aba"]);
+const DEMO_TABS = new Set(["agendamento", "loja", "landing", "crm"]);
 const CHANNELS = new Set([
   "status", "google", "grupo", "instagram", "qr", "cartao", "apresentacao", "demonstracao",
 ]);
@@ -19,7 +20,11 @@ export async function POST(req: Request) {
     | null;
   const event = typeof body?.event === "string" ? body.event : "";
   if (!EVENTS.has(event)) return NextResponse.json({ ok: false }, { status: 400 });
-  const detail = typeof body?.detail === "string" ? body.detail.trim().slice(0, 300) : "";
+  let detail = typeof body?.detail === "string" ? body.detail.trim().slice(0, 300) : "";
+  // Cliques da demonstração (item 91): detail é a aba, de lista fechada.
+  if (event === "demo_aba" && !DEMO_TABS.has(detail)) {
+    return NextResponse.json({ ok: false }, { status: 400 });
+  }
   const channel =
     typeof body?.channel === "string" && CHANNELS.has(body.channel) ? body.channel : null;
   const supabase = await createClient();

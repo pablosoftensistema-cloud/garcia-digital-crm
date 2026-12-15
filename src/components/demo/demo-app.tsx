@@ -465,7 +465,16 @@ const TABS: { key: Tab; label: string; icon: typeof CalendarCheck }[] = [
   { key: "crm", label: "Garcia CRM", icon: Sparkles },
 ];
 
-export function DemoApp({ empresa }: { empresa?: string }) {
+export function DemoApp({ empresa, channel }: { empresa?: string; channel?: string | null }) {
+  function openTab(key: Tab) {
+    setTab(key);
+    // Item 91: registra o clique na aba para o painel administrativo.
+    void fetch("/api/fabrisia/publico/evento", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "demo_aba", detail: key, channel: channel ?? "demonstracao" }),
+    }).catch(() => {});
+  }
   const [tab, setTab] = useState<Tab>("agendamento");
   return (
     <div className="mx-auto w-full max-w-md px-4 pb-28">
@@ -477,7 +486,7 @@ export function DemoApp({ empresa }: { empresa?: string }) {
               type="button"
               role="tab"
               aria-selected={tab === key}
-              onClick={() => setTab(key)}
+              onClick={() => openTab(key)}
               className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-semibold ${
                 tab === key ? "bg-black text-white" : "text-ink-soft"
               }`}

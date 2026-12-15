@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, Target, FileSignature, LifeBuoy, FolderOpen, Wallet, CalendarDays,
-  ReceiptText, Package, MessageCircle, Megaphone, type LucideIcon,
+  ReceiptText, Package, MessageCircle, Megaphone, Crosshair, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean };
@@ -10,6 +10,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Painel", icon: LayoutDashboard },
   { href: "/clients", label: "Clientes", icon: Users },
   { href: "/leads", label: "Leads", icon: Target },
+  { href: "/atacar-hoje", label: "Atacar hoje", icon: Crosshair },
   { href: "/quotes", label: "Orçamentos", icon: ReceiptText },
   { href: "/contracts", label: "Contratos", icon: FileSignature },
   { href: "/tickets", label: "Chamados", icon: LifeBuoy },

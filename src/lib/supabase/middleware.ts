@@ -48,7 +48,10 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/agendar/") ||
     path === "/api/agendamento" ||
     path.startsWith("/api/fabrisia/publico") ||
-    path === "/contato";
+    path === "/contato" ||
+    path === "/checklist" ||
+    path === "/feira" ||
+    path === "/api/captacao";
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
