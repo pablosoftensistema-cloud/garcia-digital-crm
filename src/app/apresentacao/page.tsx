@@ -46,7 +46,12 @@ export default async function PresentationPage({ searchParams }: { searchParams:
   ]);
   const catalog = (Array.isArray(products) ? products : []) as { name: string; price: number; recurring?: boolean }[];
   const priceFrom = (kw: string) => {
-    const hits = catalog.filter((p) => p.name.toLowerCase().includes(kw) && p.price > 0)
+    const hits = catalog.filter((p) => {
+      const name = p.name.toLowerCase();
+      if (!name.includes(kw) || p.price <= 0) return false;
+      if (kw !== "manutenção" && (p.recurring || name.includes("manutenção") || name.includes("mensal"))) return false;
+      return true;
+    })
       .sort((a, b) => a.price - b.price);
     return hits[0] ?? null;
   };
