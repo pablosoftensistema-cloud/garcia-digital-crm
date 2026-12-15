@@ -212,7 +212,7 @@ export default async function PresentationPage({ searchParams }: { searchParams:
       </footer>
 
       <WhatsAppFloat link={waLink} />
-      <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} />
+      <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} page="apresentacao" />
     </main>
   );
 }

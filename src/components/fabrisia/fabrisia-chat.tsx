@@ -35,10 +35,12 @@ export function FabrisiaChat({
   mode = "interno",
   whatsappLink = null,
   source = null,
+  page = null,
 }: {
   mode?: "interno" | "publico";
   whatsappLink?: string | null;
   source?: string | null;
+  page?: string | null;
 }) {
   const publico = mode === "publico";
   const [open, setOpen] = useState(false);
@@ -181,7 +183,7 @@ export function FabrisiaChat({
         void fetch("/api/fabrisia/publico/evento", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ event }),
+          body: JSON.stringify({ event, detail: text.slice(0, 300), channel: source ?? page }),
         }).catch(() => {});
       }
       if (voiceOn) void speak(bot.id, spokenText(bot.text));

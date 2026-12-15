@@ -48,7 +48,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       </footer>
 
       <WhatsAppFloat link={waLink} />
-      <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} />
+      <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} page="demonstracao" />
     </main>
   );
 }

@@ -213,8 +213,8 @@ export default async function DashboardPage() {
           <h2 className="mb-3 text-lg font-semibold">Funil da Fabrisia · últimos 30 dias</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
-              { label: "Conversas na apresentação", value: fabrisia.conversa, href: "/apresentacao" },
-              { label: "Prompts de projeto montados", value: fabrisia.prompt_montado, href: "/leads?q=Fabrisia" },
+              { label: "Conversas na apresentação — clique para ver o que perguntaram", value: fabrisia.conversa, href: "/fabrisia-conversas" },
+              { label: "Prompts de projeto montados — clique para ver", value: fabrisia.prompt_montado, href: "/fabrisia-conversas" },
               { label: "Leads criados pela Fabrisia — clique para ver quem são", value: fabrisia.lead_criado, href: "/leads?q=Fabrisia" },
             ].map((m) => (
               <Link key={m.label} href={m.href} className="block">

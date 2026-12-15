@@ -36,7 +36,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
           <p className="pt-2 text-center text-xs text-ink-mute">Sites, lojas virtuais, agendamento online e o Garcia CRM.</p>
         </div>
       </section>
-      <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} />
+      <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} page="cartao" />
     </main>
   );
 }
