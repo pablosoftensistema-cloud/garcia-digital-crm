@@ -44,6 +44,7 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/o/") ||
     path === "/apresentacao" ||
     path === "/demonstracao" ||
+    path.startsWith("/api/fabrisia/publico") ||
     path === "/contato";
 
   if (!user && !isPublic) {
