@@ -3,7 +3,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
-const EVENTS = new Set(["conversa", "prompt_montado", "demo_aba"]);
+const EVENTS = new Set(["conversa", "prompt_montado", "demo_aba", "visita"]);
+const VISIT_PAGES = new Set([
+  "apresentacao", "cartao", "demonstracao", "checklist", "feira", "agendamento",
+]);
 const DEMO_TABS = new Set(["agendamento", "loja", "landing", "crm"]);
 const CHANNELS = new Set([
   "status", "google", "grupo", "instagram", "qr", "cartao", "apresentacao", "demonstracao",
@@ -23,6 +26,11 @@ export async function POST(req: Request) {
   let detail = typeof body?.detail === "string" ? body.detail.trim().slice(0, 300) : "";
   // Cliques da demonstração (item 91): detail é a aba, de lista fechada.
   if (event === "demo_aba" && !DEMO_TABS.has(detail)) {
+    return NextResponse.json({ ok: false }, { status: 400 });
+  }
+  // Contador de visitas: detail é a página aberta, de lista fechada.
+  // Só abrir a página conta; nenhum dado pessoal é registrado.
+  if (event === "visita" && !VISIT_PAGES.has(detail)) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
   const channel =
