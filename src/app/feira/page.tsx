@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 import { PublicLeadForm } from "@/components/public-lead-form";
+import { VisitTracker } from "@/components/visit-tracker";
 
 export const metadata = {
   title: "Garcia Digital · Conheça na feira/evento",
@@ -23,6 +24,7 @@ export default async function FeiraPage() {
 
   return (
     <main className="min-h-screen bg-black px-4 py-10 text-white">
+      <VisitTracker page="feira" />
       <section className="mx-auto max-w-xl text-center">
         <img src="/logo-dark.png" alt="Garcia Digital" className="mx-auto h-32 w-auto" />
         <h1 className="mt-4 text-3xl font-semibold leading-tight">
