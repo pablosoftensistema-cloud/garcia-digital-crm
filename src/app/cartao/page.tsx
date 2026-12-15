@@ -1,4 +1,4 @@
-import { CalendarCheck, Globe, MapPin, MessageCircle, Smartphone } from "lucide-react";
+import { CalendarCheck, Globe, MapPin, MessageCircle, QrCode, Smartphone } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
@@ -33,6 +33,8 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
           <a href="https://www.google.com/maps/search/?api=1&query=Garcia+Digital+Jos%C3%A9+Bonif%C3%A1cio+SP"
              target="_blank" rel="noreferrer" className={`${btn} border border-line hover:bg-paper`}>
             <MapPin size={18} /> Garcia Digital no Google</a>
+          <a href="/qr-cartao.png" download="garcia-digital-qr-cartao.png" className={`${btn} border border-line hover:bg-paper`}>
+            <QrCode size={18} /> QR Code para imprimir</a>
           <p className="pt-2 text-center text-xs text-ink-mute">Sites, lojas virtuais, agendamento online e o Garcia CRM.</p>
         </div>
       </section>
