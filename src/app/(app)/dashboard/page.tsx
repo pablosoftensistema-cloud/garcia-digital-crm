@@ -3,6 +3,7 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { formatBRL, todayISO } from "@/lib/utils";
+import { waNumber } from "@/lib/contacts";
 import { cargoLabel } from "@/lib/profile-label";
 
 export default async function DashboardPage() {
@@ -17,7 +18,7 @@ export default async function DashboardPage() {
     supabase.from("clients").select("*", count).eq("status", "active"),
     supabase
       .from("leads")
-      .select("id, name, company, stage, owner_id, estimated_value, created_at, updated_at, source")
+      .select("id, name, company, phone, stage, owner_id, estimated_value, created_at, updated_at, source, notes")
       .not("stage", "in", "(won,lost)")
       .order("created_at", { ascending: false })
       .limit(500),
@@ -42,6 +43,7 @@ export default async function DashboardPage() {
   const unassigned = openLeads.filter((l) => !l.owner_id);
   const stale = openLeads.filter((l) => l.updated_at < weekAgo);
   const todayAppointments = appointments.data ?? [];
+  const arrivals = openLeads.filter((l) => /^(Fabrisia|Agendamento)/.test(l.source ?? "")).slice(0, 10);
   const overdueRows = overdue.data ?? [];
   const overdueTotal = overdueRows.reduce((sum, p) => sum + Number(p.amount ?? 0), 0);
 
@@ -134,6 +136,48 @@ export default async function DashboardPage() {
       <h1 className="text-2xl font-semibold">Olá, {profile.full_name}</h1>
       <p className="mb-8 text-ink-soft">{cargoLabel(profile)}</p>
 
+      <section aria-label="Clientes que chegaram" className="mb-8">
+        <h2 className="mb-3 text-lg font-semibold">🔔 Clientes que chegaram pela Fabrisia e pelo agendamento</h2>
+        {arrivals.length === 0 ? (
+          <Card className="p-4 text-sm text-ink-soft">
+            Ninguém chegou ainda por aqui. Quando um cliente deixar nome e telefone com a Fabrisia ou agendar um
+            horário, ele aparece nesta lista com botão direto para você conversar no WhatsApp.
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {arrivals.map((l) => {
+              const wa = waNumber(l.phone);
+              const first = (l.name ?? "").split(" ")[0];
+              const waLink = wa
+                ? `https://wa.me/${wa}?text=${encodeURIComponent(`Olá, ${first}! Sou o Pablo, da Garcia Digital. Vi que você falou com a Fabrisia e quero te ajudar com seu projeto.`)}`
+                : null;
+              const when = new Date(l.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+              const hasPrompt = (l.notes ?? "").includes("PROMPT DO PROJETO ACEITO");
+              return (
+                <Card key={l.id} className="flex flex-wrap items-center gap-3 p-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{l.company ?? l.name}</p>
+                    <p className="text-xs text-ink-soft">
+                      {l.source} · chegou em {when}
+                      {l.phone ? ` · ${l.phone}` : ""}
+                      {hasPrompt ? " · prompt do projeto aceito" : ""}
+                    </p>
+                  </div>
+                  {waLink && (
+                    <a href={waLink} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-dark">
+                      Conversar no WhatsApp
+                    </a>
+                  )}
+                  <Link href={`/leads/${l.id}`} className="inline-flex h-10 items-center rounded-md border border-line bg-white px-4 text-sm font-semibold hover:bg-paper">
+                    Abrir cadastro
+                  </Link>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       <section aria-label="Foco de hoje" className="mb-8">
         <h2 className="mb-3 text-lg font-semibold">Foco de hoje</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -169,14 +213,16 @@ export default async function DashboardPage() {
           <h2 className="mb-3 text-lg font-semibold">Funil da Fabrisia · últimos 30 dias</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
-              { label: "Conversas na apresentação", value: fabrisia.conversa },
-              { label: "Prompts de projeto montados", value: fabrisia.prompt_montado },
-              { label: "Leads criados pela Fabrisia", value: fabrisia.lead_criado },
+              { label: "Conversas na apresentação", value: fabrisia.conversa, href: "/apresentacao" },
+              { label: "Prompts de projeto montados", value: fabrisia.prompt_montado, href: "/leads?q=Fabrisia" },
+              { label: "Leads criados pela Fabrisia — clique para ver quem são", value: fabrisia.lead_criado, href: "/leads?q=Fabrisia" },
             ].map((m) => (
-              <Card key={m.label} className="p-4">
-                <p className="text-sm text-ink-soft">{m.label}</p>
-                <p className="mt-1 text-3xl font-semibold">{m.value}</p>
-              </Card>
+              <Link key={m.label} href={m.href} className="block">
+                <Card className="h-full p-4 transition-colors hover:border-accent">
+                  <p className="text-sm text-ink-soft">{m.label}</p>
+                  <p className="mt-1 text-3xl font-semibold">{m.value}</p>
+                </Card>
+              </Link>
             ))}
           </div>
           <p className="mt-2 text-xs text-ink-mute">
