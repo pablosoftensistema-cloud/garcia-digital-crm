@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 import { DemoApp } from "@/components/demo/demo-app";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { parseChannel } from "@/lib/channel";
 
 export const metadata = {
   title: "Demonstração Garcia Digital · Agendamento, loja, landing page e CRM",
@@ -15,7 +17,10 @@ export const metadata = {
   },
 };
 
-export default async function DemoPage() {
+export default async function DemoPage({ searchParams }: { searchParams: Promise<{ empresa?: string; o?: string }> }) {
+  const sp = await searchParams;
+  const empresa = (sp.empresa ?? "").replace(/[<>"']/g, "").trim().slice(0, 60);
+  const channel = parseChannel(sp.o);
   const supabase = await createClient();
   const { data: co } = await supabase.rpc("public_company");
   const wa = waNumber(co?.phone);
@@ -28,21 +33,22 @@ export default async function DemoPage() {
       <header className="bg-black px-6 py-8 text-center text-white">
         <img src="/logo-dark.png" alt="Garcia Digital" className="mx-auto h-24 w-auto" />
         <h1 className="mx-auto mt-4 max-w-md text-2xl font-semibold leading-tight">
-          Veja funcionando, direto no seu celular
+          {empresa ? `${empresa}, veja como pode ficar o seu negócio` : "Veja funcionando, direto no seu celular"}
         </h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-white/70">
           Agendamento, loja virtual, landing page e gestão — toque nas abas e teste como o seu cliente testaria.
         </p>
       </header>
 
-      <DemoApp />
+      <DemoApp empresa={empresa || undefined} />
 
       <footer className="bg-black px-6 py-6 text-center text-xs text-white/60">
         Garcia Digital{co?.city ? ` · ${co.city}${co.state ? `/${co.state}` : ""}` : ""} · Gestão, relacionamento e
         tecnologia em um só lugar.
       </footer>
 
-      <FabrisiaChat mode="publico" whatsappLink={waLink} />
+      <WhatsAppFloat link={waLink} />
+      <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} />
     </main>
   );
 }

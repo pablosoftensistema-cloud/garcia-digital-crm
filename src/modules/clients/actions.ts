@@ -86,3 +86,22 @@ export async function saveRating(clientId: string, _prev: FormState, fd: FormDat
   revalidatePath(`/clients/${clientId}`);
   return { ok: "Avaliação salva." };
 }
+
+/** Página pública de agendamento do cliente (/agendar/<slug>). */
+export async function saveBooking(clientId: string, _prev: FormState, fd: FormData): Promise<FormState> {
+  const profile = await requireProfile();
+  if (profile.role === "client") return { error: "Sem permissão." };
+  const enabled = fd.get("booking_enabled") === "on";
+  const slug = (text(fd, "booking_slug") ?? "").toLowerCase();
+  const services = text(fd, "booking_services");
+  if (slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { error: "Use só letras minúsculas, números e hífen no endereço." };
+  if (slug === "garcia-digital") return { error: "Esse endereço é da própria Garcia Digital." };
+  if (enabled && !slug) return { error: "Defina o endereço da página para ativar." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("clients").update({
+    booking_enabled: enabled, booking_slug: slug || null, booking_services: services,
+  }).eq("id", clientId);
+  if (error) return { error: error.code === "23505" ? "Esse endereço já está em uso." : "Não foi possível salvar o agendamento." };
+  revalidatePath(`/clients/${clientId}`);
+  return { ok: "Agendamento salvo." };
+}

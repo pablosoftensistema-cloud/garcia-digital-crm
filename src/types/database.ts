@@ -26,6 +26,9 @@ export type Client = {
   state: string | null;
   notes: string | null;
   status: "active" | "inactive";
+  booking_slug: string | null;
+  booking_enabled: boolean;
+  booking_services: string | null;
   created_at: string;
   updated_at: string;
 };

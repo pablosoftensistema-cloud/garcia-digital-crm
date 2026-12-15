@@ -248,7 +248,7 @@ function Scheduling() {
   );
 }
 
-function Store() {
+function Store({ empresa }: { empresa?: string }) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const items = PRODUCTS.filter((p) => cart[p.id]);
   const total = items.reduce((s, p) => s + p.price * cart[p.id], 0);
@@ -260,7 +260,7 @@ function Store() {
   return (
     <div>
       <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-        <p className="text-lg font-semibold">Papelaria Central</p>
+        <p className="text-lg font-semibold">{empresa || "Papelaria Central"}</p>
         <p className="text-sm text-ink-soft">Loja aberta 24 horas. Monte o pedido e envie pelo WhatsApp.</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           {PRODUCTS.map((p) => (
@@ -340,13 +340,13 @@ function Store() {
   );
 }
 
-function Landing() {
+function Landing({ empresa }: { empresa?: string }) {
   const [sent, setSent] = useState(false);
   return (
     <div>
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
         <div className="bg-black px-5 py-8 text-center text-white">
-          <p className="text-xs font-semibold uppercase tracking-widest text-white/60">Papelaria Central</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-white/60">{empresa || "Papelaria Central"}</p>
           <h3 className="mt-2 text-2xl font-semibold leading-tight">Material escolar completo, sem sair de casa</h3>
           <p className="mx-auto mt-2 max-w-xs text-sm text-white/70">
             Peça pelo WhatsApp e receba hoje. Volta às aulas sem fila e sem estresse.
@@ -465,7 +465,7 @@ const TABS: { key: Tab; label: string; icon: typeof CalendarCheck }[] = [
   { key: "crm", label: "Garcia CRM", icon: Sparkles },
 ];
 
-export function DemoApp() {
+export function DemoApp({ empresa }: { empresa?: string }) {
   const [tab, setTab] = useState<Tab>("agendamento");
   return (
     <div className="mx-auto w-full max-w-md px-4 pb-28">
@@ -492,8 +492,8 @@ export function DemoApp() {
         Demonstração interativa — toque e teste como se fosse o seu cliente.
       </p>
       {tab === "agendamento" && <Scheduling />}
-      {tab === "loja" && <Store />}
-      {tab === "landing" && <Landing />}
+      {tab === "loja" && <Store empresa={empresa} />}
+      {tab === "landing" && <Landing empresa={empresa} />}
       {tab === "crm" && <CrmTour />}
     </div>
   );
