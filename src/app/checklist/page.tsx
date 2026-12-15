@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 import { PublicLeadForm } from "@/components/public-lead-form";
+import { VisitTracker } from "@/components/visit-tracker";
 
 export const metadata = {
   title: "Checklist gratuito · Seu negócio está pronto para vender online? · Garcia Digital",
@@ -31,6 +32,7 @@ export default async function ChecklistPage() {
 
   return (
     <main className="min-h-screen bg-paper px-4 py-10">
+      <VisitTracker page="checklist" />
       <section className="mx-auto max-w-xl">
         <div className="mb-6 text-center">
           <img src="/logo-dark.png" alt="Garcia Digital" className="mx-auto h-28 w-auto rounded-lg" />
