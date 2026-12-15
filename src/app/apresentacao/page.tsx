@@ -3,6 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 import { AskFabrisiaButton } from "@/components/fabrisia/ask-button";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { parseChannel, withChannel } from "@/lib/channel";
+import { formatBRL } from "@/lib/utils";
 
 export const metadata = {
   title: "Garcia Digital · Sites, lojas, aplicativos e sistemas para o seu negócio",
@@ -18,12 +21,12 @@ export const metadata = {
 };
 
 const services = [
-  { icon: Globe, title: "Sites profissionais", ask: "Quero um site profissional para o meu negócio. Pode me ajudar a montar o prompt do projeto?", text: "Site institucional ou empresarial completo, rápido, bonito e pronto para ser encontrado no Google." },
-  { icon: LayoutTemplate, title: "Landing pages", ask: "Quero uma landing page para captar clientes. Pode me ajudar a montar o prompt do projeto?", text: "Páginas focadas em um único objetivo: transformar visitantes em contatos e clientes." },
-  { icon: ShoppingBag, title: "Lojas virtuais", ask: "Quero uma loja virtual para vender pela internet. Pode me ajudar a montar o prompt do projeto?", text: "Venda pela internet 24 horas por dia, do modelo básico ao personalizado." },
-  { icon: Smartphone, title: "Aplicativos", ask: "Quero um aplicativo para o meu negócio. Pode me ajudar a montar o prompt do projeto?", text: "Do aplicativo simples ao completo, com banco de dados, para Android e iPhone." },
-  { icon: Palette, title: "Identidade visual", ask: "Quero uma identidade visual profissional para a minha marca. Pode me ajudar a montar o prompt do projeto?", text: "Logotipo, manual de marca e artes para redes sociais com a cara profissional do seu negócio." },
-  { icon: Wrench, title: "Manutenção e suporte", ask: "Quero manutenção e suporte para o meu site. Como funciona e quanto custa?", text: "Seu site sempre no ar, atualizado e seguro, com quem entende do assunto." },
+  { icon: Globe, title: "Sites profissionais", kw: "site", ask: "Quero um site profissional para o meu negócio. Pode me ajudar a montar o prompt do projeto?", text: "Site institucional ou empresarial completo, rápido, bonito e pronto para ser encontrado no Google." },
+  { icon: LayoutTemplate, title: "Landing pages", kw: "landing", ask: "Quero uma landing page para captar clientes. Pode me ajudar a montar o prompt do projeto?", text: "Páginas focadas em um único objetivo: transformar visitantes em contatos e clientes." },
+  { icon: ShoppingBag, title: "Lojas virtuais", kw: "loja", ask: "Quero uma loja virtual para vender pela internet. Pode me ajudar a montar o prompt do projeto?", text: "Venda pela internet 24 horas por dia, do modelo básico ao personalizado." },
+  { icon: Smartphone, title: "Aplicativos", kw: "aplicativo", ask: "Quero um aplicativo para o meu negócio. Pode me ajudar a montar o prompt do projeto?", text: "Do aplicativo simples ao completo, com banco de dados, para Android e iPhone." },
+  { icon: Palette, title: "Identidade visual", kw: "identidade", ask: "Quero uma identidade visual profissional para a minha marca. Pode me ajudar a montar o prompt do projeto?", text: "Logotipo, manual de marca e artes para redes sociais com a cara profissional do seu negócio." },
+  { icon: Wrench, title: "Manutenção e suporte", kw: "manutenção", ask: "Quero manutenção e suporte para o meu site. Como funciona e quanto custa?", text: "Seu site sempre no ar, atualizado e seguro, com quem entende do assunto." },
 ];
 
 const steps = [
@@ -33,11 +36,20 @@ const steps = [
   { n: "4", title: "Entrega e suporte", text: "Publicamos tudo e seguimos ao seu lado." },
 ];
 
-export default async function PresentationPage({ searchParams }: { searchParams: Promise<{ n?: string }> }) {
-  const { n } = await searchParams;
+export default async function PresentationPage({ searchParams }: { searchParams: Promise<{ n?: string; o?: string }> }) {
+  const { n, o } = await searchParams;
+  const channel = parseChannel(o);
   const name = (n ?? "").replace(/[^\p{L}\s'-]/gu, "").trim().slice(0, 40);
   const supabase = await createClient();
-  const { data: co } = await supabase.rpc("public_company");
+  const [{ data: co }, { data: products }] = await Promise.all([
+    supabase.rpc("public_company"), supabase.rpc("public_products"),
+  ]);
+  const catalog = (Array.isArray(products) ? products : []) as { name: string; price: number; recurring?: boolean }[];
+  const priceFrom = (kw: string) => {
+    const hits = catalog.filter((p) => p.name.toLowerCase().includes(kw) && p.price > 0)
+      .sort((a, b) => a.price - b.price);
+    return hits[0] ?? null;
+  };
   const wa = waNumber(co?.phone);
   const waLink = wa ? `https://wa.me/${wa}?text=${encodeURIComponent("Olá! Vi a apresentação da Garcia Digital e gostaria de conversar.")}` : null;
 
@@ -70,18 +82,19 @@ export default async function PresentationPage({ searchParams }: { searchParams:
         <h2 className="mb-2 text-center text-2xl font-semibold">O que fazemos</h2>
         <p className="mx-auto mb-10 max-w-xl text-center text-ink-soft">Soluções digitais completas para pequenas e médias empresas e profissionais.</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map(({ icon: Icon, title, text, ask }) => (
+          {services.map(({ icon: Icon, title, text, ask, kw }) => { const from = priceFrom(kw); return (
             <div key={title} className="flex flex-col rounded-lg border border-line bg-white p-6">
               <span className="mb-3 grid size-10 place-items-center rounded-md bg-accent-tint text-accent-dark"><Icon size={20} /></span>
               <h3 className="mb-1 font-semibold">{title}</h3>
               <p className="flex-1 text-sm text-ink-soft">{text}</p>
+              {from && <p className="mt-3 text-sm font-semibold text-accent-dark">a partir de {formatBRL(from.price)}{from.recurring ? "/mês" : ""}</p>}
               <AskFabrisiaButton
                 question={ask}
                 label="Montar meu projeto com a Fabrisia"
                 className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-md border border-accent px-4 text-sm font-semibold text-accent-dark hover:bg-accent-tint"
               />
             </div>
-          ))}
+          ); })}
         </div>
       </section>
 
@@ -106,7 +119,7 @@ export default async function PresentationPage({ searchParams }: { searchParams:
         </div>
         <div className="mt-8 text-center">
           <a
-            href="/demonstracao"
+            href={withChannel("/demonstracao", channel)}
             className="inline-flex h-12 items-center justify-center rounded-xl bg-black px-6 text-sm font-semibold text-white hover:bg-ink"
           >
             Testar a demonstração no celular
@@ -193,7 +206,8 @@ export default async function PresentationPage({ searchParams }: { searchParams:
         Garcia Digital{co?.city ? ` · ${co.city}${co.state ? `/${co.state}` : ""}` : ""}
       </footer>
 
-      <FabrisiaChat mode="publico" whatsappLink={waLink} />
+      <WhatsAppFloat link={waLink} />
+      <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} />
     </main>
   );
 }
