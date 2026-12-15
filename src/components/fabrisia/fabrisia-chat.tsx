@@ -34,9 +34,11 @@ const SILENT =
 export function FabrisiaChat({
   mode = "interno",
   whatsappLink = null,
+  source = null,
 }: {
   mode?: "interno" | "publico";
   whatsappLink?: string | null;
+  source?: string | null;
 }) {
   const publico = mode === "publico";
   const [open, setOpen] = useState(false);
@@ -229,6 +231,7 @@ export function FabrisiaChat({
           project_prompt: acceptedPrompt,
           consent: contactConsent,
           contact_ref: contactRef,
+          source,
         }),
       });
       const data = (await res.json().catch(() => null)) as
