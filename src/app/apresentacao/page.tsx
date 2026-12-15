@@ -8,6 +8,7 @@ import { parseChannel, withChannel } from "@/lib/channel";
 import { formatBRL } from "@/lib/utils";
 import { BudgetCalculator } from "@/components/presentation/budget-calculator";
 import { ListenPresentation } from "@/components/presentation/listen-presentation";
+import { VisitTracker } from "@/components/visit-tracker";
 
 export const metadata = {
   title: "Garcia Digital · Sites, lojas, aplicativos e sistemas para o seu negócio",
@@ -62,6 +63,7 @@ export default async function PresentationPage({ searchParams }: { searchParams:
 
   return (
     <main>
+      <VisitTracker page="apresentacao" />
       <section className="bg-black px-6 py-14 text-center text-white">
         <img src="/logo-dark.png" alt="Garcia Digital" className="mx-auto h-40 w-auto" />
         <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-semibold leading-tight">
