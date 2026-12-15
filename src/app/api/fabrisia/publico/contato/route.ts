@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Muitos envios em pouco tempo. Aguarde um pouco." }, { status: 429 });
   }
 
-  let body: { name?: unknown; phone?: unknown; interest?: unknown; consent?: unknown; contact_ref?: unknown; project_prompt?: unknown };
+  let body: { name?: unknown; phone?: unknown; interest?: unknown; consent?: unknown; contact_ref?: unknown; project_prompt?: unknown; source?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -27,6 +27,8 @@ export async function POST(req: Request) {
   const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
   const interest = typeof body.interest === "string" ? body.interest.trim().slice(0, 500) : "";
   const honeypot = typeof body.contact_ref === "string" ? body.contact_ref : "";
+  const channel = ["status","google","grupo","instagram","qr","cartao"].includes(String(body.source ?? "")) ? String(body.source) : null;
+  const leadSource = channel ? `Fabrisia - Apresentação (${channel})` : "Fabrisia - Apresentação";
   const projectPrompt = typeof body.project_prompt === "string" ? body.project_prompt.trim().slice(0, 6000) : "";
 
   if (body.consent !== true) {
@@ -56,7 +58,7 @@ export async function POST(req: Request) {
       p_name: name,
       p_phone: phone,
       p_message: notes,
-      p_source: "Fabrisia - Apresentação",
+      p_source: leadSource,
       p_estimated_value: estimated,
       p_hp: honeypot,
     });
@@ -66,7 +68,7 @@ export async function POST(req: Request) {
       // Migration ainda não aplicada: não perde o lead.
       const fallback = await supabase.rpc("submit_lead", {
         p_name: name, p_phone: phone, p_email: null, p_company: null, p_segment: null,
-        p_message: notes, p_source: "Fabrisia - Apresentação", p_hp: honeypot,
+        p_message: notes, p_source: leadSource, p_hp: honeypot,
       });
       data = fallback.data;
       error = fallback.error;
@@ -79,7 +81,7 @@ export async function POST(req: Request) {
       p_company: null,
       p_segment: null,
       p_message: notes,
-      p_source: "Fabrisia - Apresentação",
+      p_source: leadSource,
       p_hp: honeypot,
     });
     data = res.data;
