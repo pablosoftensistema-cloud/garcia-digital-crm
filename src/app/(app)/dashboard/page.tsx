@@ -43,7 +43,7 @@ export default async function DashboardPage() {
   const unassigned = openLeads.filter((l) => !l.owner_id);
   const stale = openLeads.filter((l) => l.updated_at < weekAgo);
   const todayAppointments = appointments.data ?? [];
-  const arrivals = openLeads.filter((l) => /^(Fabrisia|Agendamento)/.test(l.source ?? "")).slice(0, 10);
+  const arrivals = openLeads.filter((l) => /^(Fabrisia|Agendamento|Checklist|Feira)/.test(l.source ?? "")).slice(0, 10);
   const overdueRows = overdue.data ?? [];
   const overdueTotal = overdueRows.reduce((sum, p) => sum + Number(p.amount ?? 0), 0);
 
@@ -56,17 +56,20 @@ export default async function DashboardPage() {
   }
 
   let fabrisia: { conversa: number; prompt_montado: number; lead_criado: number } | null = null;
+  let demoTabs: Record<string, number> | null = null;
   if (isAdmin) {
     const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const { data: events } = await supabase
       .from("fabrisia_events")
-      .select("event")
+      .select("event, detail")
       .gte("created_at", monthAgo)
       .limit(5000);
     if (events) {
       fabrisia = { conversa: 0, prompt_montado: 0, lead_criado: 0 };
+      demoTabs = { agendamento: 0, loja: 0, landing: 0, crm: 0 };
       for (const e of events) {
         if (e.event in fabrisia) fabrisia[e.event as keyof typeof fabrisia]++;
+        if (e.event === "demo_aba" && e.detail && e.detail in demoTabs) demoTabs[e.detail]++;
       }
     }
   }
@@ -230,6 +233,26 @@ export default async function DashboardPage() {
               ? `Conversão conversa → lead: ${Math.round((fabrisia.lead_criado / Math.max(1, fabrisia.conversa + fabrisia.prompt_montado)) * 100)}%.`
               : "As métricas começam a contar a partir de agora."}
           </p>
+        </section>
+      )}
+
+      {demoTabs && (
+        <section aria-label="Cliques da demonstração" className="mt-8">
+          <h2 className="mb-3 text-lg font-semibold">Cliques da demonstração · últimos 30 dias</h2>
+          <div className="grid gap-3 sm:grid-cols-4">
+            {[
+              { label: "Agendamento", value: demoTabs.agendamento },
+              { label: "Loja virtual", value: demoTabs.loja },
+              { label: "Landing page", value: demoTabs.landing },
+              { label: "Garcia CRM", value: demoTabs.crm },
+            ].map((m) => (
+              <Card key={m.label} className="p-4">
+                <p className="text-sm text-ink-soft">{m.label}</p>
+                <p className="mt-1 text-3xl font-semibold">{m.value}</p>
+              </Card>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-ink-mute">Cada toque numa aba da demonstração pública conta um clique aqui.</p>
         </section>
       )}
 
