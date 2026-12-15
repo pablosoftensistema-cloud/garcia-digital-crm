@@ -110,7 +110,7 @@ export async function POST(req: Request) {
     // Lead já salvo; sem WhatsApp configurado, só não mostramos o botão.
   }
 
-  void supabase.rpc("log_fabrisia_event", { p_event: "lead_criado" }).then(() => {}, () => {});
+  void supabase.rpc("log_fabrisia_event", { p_event: "lead_criado", p_detail: null, p_channel: channel }).then(() => {}, () => {});
   return NextResponse.json({
     ok: "Recebemos seus dados! A Garcia Digital vai entrar em contato com você.",
     wa,
