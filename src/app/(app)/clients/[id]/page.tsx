@@ -7,6 +7,7 @@ import { Card, Badge } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
 import { RatingCard } from "@/modules/clients/rating-card";
 import { PortalAccessCard } from "@/modules/clients/portal-access-card";
+import { BookingCard } from "@/modules/clients/booking-card";
 import { getOrigin } from "@/lib/origin";
 import { formatBRL, formatDate, formatDocument } from "@/lib/utils";
 import type { Client, ClientRating } from "@/types/database";
@@ -103,15 +104,18 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </Card>
         </div>
 
+        <div className="space-y-6">
+          <BookingCard clientId={id} origin={origin} slug={client.booking_slug} enabled={client.booking_enabled} services={client.booking_services} />
         {isAdmin && (
-          <div className="space-y-6">
+          <>
             <RatingCard clientId={id} rating={(ratingRes.data as ClientRating | null) ?? null} />
             <PortalAccessCard
               clientId={id} clientName={client.name} clientPhone={client.phone} origin={origin}
               hasAccess={!!portalRes.data} active={!!portalRes.data?.active}
             />
-          </div>
+          </>
         )}
+        </div>
       </div>
     </div>
   );
