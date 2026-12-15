@@ -40,7 +40,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
         </p>
       </header>
 
-      <DemoApp empresa={empresa || undefined} />
+      <DemoApp empresa={empresa || undefined} channel={channel} />
 
       <footer className="bg-black px-6 py-6 text-center text-xs text-white/60">
         Garcia Digital{co?.city ? ` · ${co.city}${co.state ? `/${co.state}` : ""}` : ""} · Gestão, relacionamento e
