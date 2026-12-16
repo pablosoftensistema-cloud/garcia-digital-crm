@@ -11,6 +11,12 @@ import { BookingCard } from "@/modules/clients/booking-card";
 import { getOrigin } from "@/lib/origin";
 import { formatBRL, formatDate, formatDocument } from "@/lib/utils";
 import type { Client, ClientRating } from "@/types/database";
+import { ClientTimeline, TasksPanel, type TimelineEvent } from "@/modules/crm-forte/panels";
+import { WhatsappTemplatePicker } from "@/modules/crm-forte/components";
+import { getTasksFor, getWhatsappTemplates } from "@/modules/crm-forte/data";
+import { stageLabel, kindLabel } from "@/modules/leads/constants";
+import { quoteStatus } from "@/lib/quotes";
+import { contractStatus } from "@/modules/contracts/constants";
 
 function Row({ label, value }: { label: string; value?: string | null }) {
   return (
@@ -42,6 +48,115 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
 
   const address = [client.street, client.number, client.complement, client.district, client.city, client.state]
     .filter(Boolean).join(", ");
+
+  // 50 · Linha do tempo completa + tarefas + modelos de WhatsApp
+  const [
+    templates, tasks,
+    { data: staff }, { data: interactions }, { data: clientQuotes },
+    { data: allContracts }, { data: allTickets }, { data: docs },
+    { data: appts }, { data: originLeads }, paymentsRes,
+  ] = await Promise.all([
+    getWhatsappTemplates(supabase),
+    getTasksFor(supabase, { clientId: id }),
+    supabase.from("profiles").select("id, full_name").in("role", ["admin", "employee"]).eq("active", true),
+    supabase.from("interactions").select("id, kind, summary, occurred_at").eq("client_id", id)
+      .order("occurred_at", { ascending: false }).limit(200),
+    supabase.from("quotes").select("id, number, title, status, created_at, approved_at").eq("client_id", id)
+      .order("created_at", { ascending: false }).limit(100),
+    supabase.from("contracts").select("id, title, status, monthly_value, created_at").eq("client_id", id)
+      .order("created_at", { ascending: false }).limit(100),
+    supabase.from("tickets").select("id, protocol, title, status, created_at, closed_at").eq("client_id", id)
+      .order("created_at", { ascending: false }).limit(100),
+    supabase.from("documents").select("id, name, category, created_at").eq("client_id", id)
+      .order("created_at", { ascending: false }).limit(100),
+    supabase.from("appointments").select("id, title, starts_at, done").eq("client_id", id)
+      .order("starts_at", { ascending: false }).limit(100),
+    supabase.from("leads").select("id, name, company, source, stage, created_at").eq("client_id", id).limit(20),
+    // Financeiro na linha do tempo: somente administrador.
+    isAdmin
+      ? supabase.from("payments").select("id, description, amount, due_date, paid_at, status, created_at")
+          .eq("client_id", id).order("due_date", { ascending: false }).limit(100)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const staffNames = new Map((staff ?? []).map((x) => [x.id, x.full_name]));
+
+  const leadIds = (originLeads ?? []).map((l) => l.id);
+  const contractIds = (allContracts ?? []).map((c) => c.id);
+  const [{ data: stageHistory }, { data: signatures }] = await Promise.all([
+    leadIds.length
+      ? supabase.from("lead_stage_history").select("lead_id, stage, entered_at").in("lead_id", leadIds).limit(200)
+      : Promise.resolve({ data: [] }),
+    contractIds.length
+      ? supabase.from("contract_signatures").select("id, contract_id, signer_name, signed_at")
+          .in("contract_id", contractIds).limit(100)
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  const timeline: TimelineEvent[] = [
+    { at: client.created_at, kind: "cadastro", title: "Cliente cadastrado", detail: client.notes },
+    ...(originLeads ?? []).map((l) => ({
+      at: l.created_at, kind: "lead", href: `/leads/${l.id}`,
+      title: `Chegou como lead: ${l.company ?? l.name}`,
+      detail: [l.source ? `Origem: ${l.source}` : null, `Etapa: ${stageLabel(l.stage)}`].filter(Boolean).join(" · "),
+    })),
+    ...(stageHistory ?? []).map((h) => ({
+      at: h.entered_at, kind: "etapa", href: `/leads/${h.lead_id}`,
+      title: `Lead entrou em "${stageLabel(h.stage)}"`,
+    })),
+    ...(interactions ?? []).map((i) => ({
+      at: i.occurred_at, kind: "conversa",
+      title: kindLabel(i.kind), detail: i.summary,
+    })),
+    ...(clientQuotes ?? []).flatMap((q) => [
+      {
+        at: q.created_at, kind: "orcamento", href: `/quotes/${q.id}`,
+        title: `Orçamento ${q.number} criado: ${q.title}`,
+        detail: quoteStatus(q.status).label,
+      },
+      ...(q.approved_at ? [{
+        at: q.approved_at, kind: "orcamento", href: `/quotes/${q.id}`,
+        title: `Orçamento ${q.number} aprovado`,
+      }] : []),
+    ]),
+    ...(allContracts ?? []).map((c) => ({
+      at: c.created_at, kind: "contrato", href: `/contracts/${c.id}`,
+      title: `Contrato: ${c.title}`,
+      detail: `${contractStatus(c.status).label} · ${formatBRL(Number(c.monthly_value))}/mês`,
+    })),
+    ...(signatures ?? []).map((sig) => ({
+      at: sig.signed_at, kind: "assinatura", href: `/contracts/${sig.contract_id}`,
+      title: `Contrato assinado por ${sig.signer_name}`,
+    })),
+    ...(allTickets ?? []).flatMap((t) => [
+      {
+        at: t.created_at, kind: "chamado", href: `/tickets/${t.id}`,
+        title: `Chamado ${t.protocol} aberto: ${t.title}`, detail: t.status,
+      },
+      ...(t.closed_at ? [{
+        at: t.closed_at, kind: "chamado", href: `/tickets/${t.id}`,
+        title: `Chamado ${t.protocol} encerrado`,
+      }] : []),
+    ]),
+    ...(docs ?? []).map((d) => ({
+      at: d.created_at, kind: "documento", href: `/documents?cliente=${id}`,
+      title: `Documento: ${d.name}`, detail: d.category,
+    })),
+    ...(appts ?? []).map((a) => ({
+      at: a.starts_at, kind: "compromisso", href: "/agenda",
+      title: a.title, detail: a.done ? "Concluído" : "Agendado",
+    })),
+    ...tasks.map((t) => ({
+      at: t.completed_at ?? t.created_at, kind: "tarefa", href: "/tarefas",
+      title: t.status === "done" ? `Tarefa concluída: ${t.title}` : `Tarefa criada: ${t.title}`,
+      detail: t.due_date ? `Prazo ${formatDate(t.due_date)}` : null,
+    })),
+    ...((paymentsRes.data ?? []) as { id: string; description: string | null; amount: number; due_date: string; paid_at: string | null; status: string; created_at: string }[]).map((pay) => ({
+      at: pay.paid_at ? `${pay.paid_at}T12:00:00-03:00` : pay.created_at,
+      kind: "pagamento", href: "/finance",
+      title: pay.description ?? "Cobrança",
+      detail: `${formatBRL(Number(pay.amount))} · ${pay.status === "paid" ? "pago" : `vence ${formatDate(pay.due_date)}`}`,
+    })),
+  ];
 
   return (
     <div className="max-w-5xl">
@@ -102,9 +217,24 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               ))}
             </ul>
           </Card>
+          <ClientTimeline events={timeline} />
+
+          <TasksPanel
+            tasks={tasks} staff={staff ?? []} names={staffNames} clientId={id}
+            backTo={`/clients/${id}`} currentUserId={profile.id} isAdmin={isAdmin}
+          />
         </div>
 
         <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="mb-1 font-semibold">Mensagem de WhatsApp</h2>
+            <p className="mb-3 text-sm text-ink-soft">Modelo por situação, já com o nome do cliente.</p>
+            <WhatsappTemplatePicker
+              templates={templates} phone={client.phone}
+              nome={client.name} empresa={client.name}
+              apresentacao={`${origin}/apresentacao`}
+            />
+          </Card>
           <BookingCard clientId={id} origin={origin} slug={client.booking_slug} enabled={client.booking_enabled} services={client.booking_services}
             openHour={client.booking_open_hour ?? 8} closeHour={client.booking_close_hour ?? 18}
             lunchStart={client.booking_lunch_start ?? null} lunchEnd={client.booking_lunch_end ?? null}

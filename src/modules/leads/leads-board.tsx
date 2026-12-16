@@ -9,6 +9,9 @@ import { STAGES } from "./constants";
 import { moveLeadStage } from "./actions";
 import { formatBRL } from "@/lib/utils";
 import { waNumber } from "@/lib/contacts";
+import { LOSS_REASONS, stageProbabilityLabel, weightedValue } from "@/lib/crm-forte";
+import { TagChip } from "@/modules/crm-forte/components";
+import type { LeadTag } from "@/types/database";
 
 export type BoardLead = {
   id: string;
@@ -22,6 +25,8 @@ export type BoardLead = {
   estimated_value: number | null;
   notes: string | null;
   updated_at: string;
+  loss_reason?: string | null;
+  tags?: LeadTag[];
 };
 
 function ageDays(iso: string): number {
@@ -48,9 +53,20 @@ export function LeadsBoard({
   const [dragId, setDragId] = useState<string | null>(null);
   const [overStage, setOverStage] = useState<string | null>(null);
   const [localStage, setLocalStage] = useState<Record<string, string>>({});
+  const [pendingLost, setPendingLost] = useState<string | null>(null);
+  const [lossReason, setLossReason] = useState<string>(LOSS_REASONS[1]);
+  const [lossDetail, setLossDetail] = useState("");
   const duplicates = new Set(duplicatePhones);
 
   const stageOf = (l: BoardLead) => localStage[l.id] ?? l.stage;
+
+  function move(id: string, stage: string, reason?: string, detail?: string) {
+    setLocalStage((m) => ({ ...m, [id]: stage }));
+    startTransition(async () => {
+      await moveLeadStage(id, stage, reason, detail);
+      router.refresh();
+    });
+  }
 
   function drop(stage: string) {
     const id = dragId;
@@ -59,25 +75,74 @@ export function LeadsBoard({
     if (!id) return;
     const lead = leads.find((l) => l.id === id);
     if (!lead || stageOf(lead) === stage) return;
-    setLocalStage((m) => ({ ...m, [id]: stage }));
-    startTransition(async () => {
-      await moveLeadStage(id, stage);
-      router.refresh();
-    });
+    if (stage === "lost") {
+      // Motivo de perda (46): pergunta antes de mover.
+      setPendingLost(id);
+      return;
+    }
+    move(id, stage);
   }
 
+  function confirmLost() {
+    if (!pendingLost) return;
+    const id = pendingLost;
+    setPendingLost(null);
+    move(id, "lost", lossReason, lossDetail.trim() || undefined);
+    setLossDetail("");
+  }
+
+  const pendingLead = pendingLost ? leads.find((l) => l.id === pendingLost) : null;
+
   return (
+    <>
+    {pendingLead && (
+      <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Motivo da perda">
+        <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+          <h2 className="text-lg font-semibold">Por que {pendingLead.company ?? pendingLead.name} foi perdido?</h2>
+          <p className="mb-4 text-sm text-ink-soft">O motivo fica registrado no funil e ajuda a enxergar onde as vendas escapam.</p>
+          <label className="mb-3 flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Motivo da perda</span>
+            <select value={lossReason} onChange={(e) => setLossReason(e.target.value)}
+              className="h-11 rounded-md border border-line bg-white px-3 text-sm">
+              {LOSS_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
+            </select>
+          </label>
+          <label className="mb-4 flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Detalhe (opcional)</span>
+            <input value={lossDetail} onChange={(e) => setLossDetail(e.target.value)}
+              placeholder="Ex.: achou caro, volta no próximo trimestre"
+              className="h-11 rounded-md border border-line bg-white px-3 text-sm" />
+          </label>
+          <div className="flex gap-2">
+            <button type="button" onClick={confirmLost}
+              className="inline-flex h-10 items-center rounded-md bg-danger px-4 text-sm font-medium text-white hover:opacity-90">
+              Marcar como perdido
+            </button>
+            <button type="button" onClick={() => setPendingLost(null)}
+              className="inline-flex h-10 items-center rounded-md border border-line px-4 text-sm font-medium hover:bg-paper">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     <div className="flex gap-4 overflow-x-auto pb-4">
       {STAGES.map((stage) => {
         const items = leads.filter((l) => stageOf(l) === stage.value);
         const total = items.reduce((s, l) => s + Number(l.estimated_value ?? 0), 0);
+        const weighted = items.reduce((s, l) => s + weightedValue(l.estimated_value, stage.value), 0);
         return (
           <section key={stage.value} className="w-72 shrink-0" aria-label={stage.label}>
             <div className="mb-2 flex items-baseline justify-between px-1">
               <h2 className="text-sm font-semibold">
                 {stage.label} <span className="font-normal text-ink-mute">({items.length})</span>
               </h2>
-              {total > 0 && <span className="text-xs text-ink-mute">{formatBRL(total)}</span>}
+              {total > 0 && (
+                <span className="text-right text-xs text-ink-mute" title={`Valor esperado ponderado: ${stageProbabilityLabel(stage.value)} de chance nesta etapa`}>
+                  {formatBRL(total)}
+                  <span className="block text-accent-dark">esperado {formatBRL(weighted)}</span>
+                </span>
+              )}
             </div>
             <div
               onDragOver={(e) => {
@@ -135,6 +200,12 @@ export function LeadsBoard({
                             Parado há {ageDays(l.updated_at)} dias
                           </span>
                         )}
+                        {(l.tags ?? []).map((tag) => <TagChip key={tag.id} tag={tag} />)}
+                        {stageOf(l) === "lost" && l.loss_reason && (
+                          <span className="rounded-full bg-danger-tint px-2 py-0.5 text-[11px] font-semibold text-danger">
+                            Perda: {l.loss_reason}
+                          </span>
+                        )}
                         {l.phone && duplicates.has(l.phone.replace(/\D/g, "")) && (
                           <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-800">
                             Telefone duplicado
@@ -168,5 +239,6 @@ export function LeadsBoard({
         );
       })}
     </div>
+    </>
   );
 }

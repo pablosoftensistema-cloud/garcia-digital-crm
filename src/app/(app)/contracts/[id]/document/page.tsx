@@ -24,6 +24,13 @@ export default async function ContractDocumentPage({ params }: { params: Promise
     c.quote_id ? supabase.from("quotes").select("discount, number").eq("id", c.quote_id).single() : Promise.resolve({ data: null }),
     supabase.from("company_settings").select("*").eq("id", true).single(),
   ]);
+  const { data: signatureRows } = await supabase
+    .from("contract_signatures")
+    .select("signer_name, signer_document, signature_data, signed_at")
+    .eq("contract_id", id)
+    .order("signed_at", { ascending: false })
+    .limit(1);
+  const signature = signatureRows?.[0] ?? null;
 
   const cl = c.clients as {
     name: string; type: string; document: string | null; email: string | null; phone: string | null;
@@ -222,6 +229,17 @@ export default async function ContractDocumentPage({ params }: { params: Promise
             </div>
           </div>
           <div className="text-center">
+            {signature && (
+              <div className="mb-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={signature.signature_data} alt={`Assinatura de ${signature.signer_name}`}
+                  className="mx-auto max-h-20 w-auto" />
+                <p className="text-[11px] text-ink-soft">
+                  Assinado eletronicamente por {signature.signer_name} em{" "}
+                  {new Date(signature.signed_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+                </p>
+              </div>
+            )}
             <div className="border-t border-ink pt-1">
               <p className="font-semibold">{cl.name}</p>
               <p className="text-xs">{cl.document ? formatDocument(cl.document) : <Blank label="CPF/CNPJ" />}</p>

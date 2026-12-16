@@ -21,6 +21,20 @@ export async function requireProfile(): Promise<Profile> {
   return profile as Profile;
 }
 
+/** Perfil logado ou null (para rotas de API, que respondem 401/403 sem redirecionar). */
+export async function getProfile(): Promise<Profile | null> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("id, full_name, role, client_id, active, job_title, phone")
+    .eq("id", user.id)
+    .single();
+  if (!profile || !profile.active) return null;
+  return profile as Profile;
+}
+
 export async function requireAdmin(): Promise<Profile> {
   const profile = await requireProfile();
   if (profile.role !== "admin") redirect("/dashboard");

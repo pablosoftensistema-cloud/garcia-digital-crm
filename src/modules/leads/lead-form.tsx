@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { saveLead } from "./actions";
 import { STAGES, SOURCES } from "./constants";
+import { LOSS_REASONS } from "@/lib/crm-forte";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -53,6 +54,15 @@ export function LeadForm({ lead, staff }: { lead?: Lead; staff: { id: string; fu
         <Field label="Valor estimado (R$)" hint="Exemplo: 2500,00">
           <Input name="estimated_value" inputMode="decimal"
             defaultValue={lead?.estimated_value != null ? String(lead.estimated_value).replace(".", ",") : ""} />
+        </Field>
+        <Field label="Motivo da perda" hint="Obrigatório se o estágio for Perdido.">
+          <Select name="loss_reason" defaultValue={lead?.loss_reason ?? ""}>
+            <option value="">Não se aplica</option>
+            {LOSS_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
+          </Select>
+        </Field>
+        <Field label="Detalhe da perda">
+          <Input name="loss_detail" defaultValue={lead?.loss_detail ?? ""} placeholder="Ex.: fechou com a agência X por metade do preço" />
         </Field>
         <Field label="Observações" className="md:col-span-2">
           <Textarea name="notes" defaultValue={lead?.notes ?? ""} />

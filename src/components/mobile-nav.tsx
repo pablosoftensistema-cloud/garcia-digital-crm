@@ -9,7 +9,7 @@ import { signOut } from "@/lib/auth-actions";
 import { NAV_ITEMS } from "./nav-items";
 import { InstallPrompt } from "./pwa/install-prompt";
 
-type Props = { name: string; cargo: string; initials: string; role: "admin" | "employee"; newLeads?: number };
+type Props = { name: string; cargo: string; initials: string; role: "admin" | "employee"; newLeads?: number; newTickets?: number };
 
 // Abas fixas da barra de baixo (as demais ficam no menu "Mais")
 const TABS = ["/dashboard", "/clients", "/leads", "/agenda"];
@@ -19,7 +19,7 @@ const EXTRA_TITLES: Record<string, string> = { "/profile": "Meu perfil", "/setti
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 
 /** Celular: cabeçalho no topo + barra de abas embaixo + folha "Mais". Escondido no computador. */
-export function MobileNav({ name, cargo, initials, role, newLeads = 0 }: Props) {
+export function MobileNav({ name, cargo, initials, role, newLeads = 0, newTickets = 0 }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -141,7 +141,14 @@ export function MobileNav({ name, cargo, initials, role, newLeads = 0 }: Props) 
                       active ? "bg-accent-tint text-accent-dark" : "bg-paper text-ink",
                     )}
                   >
-                    <Icon size={22} className="text-accent" />
+                    <span className="relative">
+                      <Icon size={22} className="text-accent" />
+                      {((i.href === "/tickets" && newTickets > 0) || (i.href === "/leads" && newLeads > 0)) && (
+                        <span className="absolute -right-3 -top-2 grid min-w-4 place-items-center rounded-full bg-[#F5B301] px-1 text-[10px] font-bold leading-4 text-black">
+                          {i.href === "/tickets" ? newTickets : newLeads}
+                        </span>
+                      )}
+                    </span>
                     {i.label}
                   </Link>
                 );

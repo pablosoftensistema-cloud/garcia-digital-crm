@@ -9,7 +9,7 @@ import { contractStatus } from "@/modules/contracts/constants";
 import { GeneratePayments } from "@/modules/contracts/generate-payments";
 import { DeleteContractButton } from "@/modules/contracts/delete-contract-button";
 import { paymentStatus } from "@/modules/finance/constants";
-import { formatBRL, formatDate } from "@/lib/utils";
+import { formatBRL, formatDate, formatDateTime } from "@/lib/utils";
 
 function Row({ label, value }: { label: string; value?: string | null }) {
   return (
@@ -20,10 +20,11 @@ function Row({ label, value }: { label: string; value?: string | null }) {
   );
 }
 
-export default async function ContractPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ContractPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ assinado?: string }> }) {
   const profile = await requireStaff();
   const isAdmin = profile.role === "admin";
   const { id } = await params;
+  const { assinado } = await searchParams;
   const supabase = await createClient();
 
   const { data: c } = await supabase
@@ -31,6 +32,13 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   if (!c) notFound();
   const client = c.clients as unknown as { id: string; name: string } | null;
   const st = contractStatus(c.status);
+
+  const { data: signatures } = await supabase
+    .from("contract_signatures")
+    .select("id, signer_name, signer_document, signature_data, signed_at")
+    .eq("contract_id", id)
+    .order("signed_at", { ascending: false });
+  const latestSignature = signatures?.[0] ?? null;
 
   const { data: payments } = isAdmin
     ? await supabase.from("payments").select("id, description, amount, due_date, status").eq("contract_id", id).order("due_date")
@@ -55,6 +63,12 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
           )}
         </div>
       </div>
+
+      {assinado === "1" && (
+        <p role="status" className="mb-4 rounded-md bg-accent-tint p-3 text-sm text-accent-dark">
+          Assinatura registrada com sucesso. Ela já aparece abaixo e no documento do contrato.
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
@@ -90,6 +104,30 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
               </ul>
             </Card>
           )}
+
+          <Card className="p-6">
+            <h2 className="mb-2 font-semibold">Assinatura do cliente</h2>
+            {latestSignature ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={latestSignature.signature_data} alt={`Assinatura de ${latestSignature.signer_name}`}
+                  className="max-h-28 w-auto rounded-md border border-line bg-white p-2" />
+                <p className="mt-2 text-sm text-ink-soft">
+                  Assinado por <strong className="text-ink">{latestSignature.signer_name}</strong>
+                  {latestSignature.signer_document ? ` · doc. ${latestSignature.signer_document}` : ""}
+                  {" "}em {formatDateTime(latestSignature.signed_at)}.
+                  {(signatures ?? []).length > 1 ? ` (${(signatures ?? []).length} registros de assinatura)` : ""}
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-ink-soft">
+                Ainda sem assinatura registrada. Passe o celular para o cliente assinar desenhando na tela.
+              </p>
+            )}
+            <Link href={`/contracts/${id}/assinar`} className={`${linkButtonClass(latestSignature ? "outline" : "primary")} mt-3`}>
+              {latestSignature ? "Assinar novamente" : "Assinar pelo celular"}
+            </Link>
+          </Card>
 
           <div className="flex flex-wrap gap-2">
             <Link href={`/contracts/${id}/document`} className={linkButtonClass()}>Ver contrato para imprimir / PDF</Link>

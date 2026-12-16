@@ -201,3 +201,59 @@ export async function createContractFromQuote(id: string) {
   revalidatePath("/contracts"); revalidatePath("/dashboard");
   redirect(`/contracts/${c.id}/document`);
 }
+
+/** 52 · Duplica o orçamento com 1 clique: cópia em rascunho, itens iguais. */
+export async function duplicateQuote(id: string) {
+  const profile = await requireStaff();
+  const supabase = await createClient();
+  const [{ data: q }, { data: lines }] = await Promise.all([
+    supabase.from("quotes").select("*").eq("id", id).single(),
+    supabase.from("quote_items").select("product_id, description, quantity, unit_price, recurring, position")
+      .eq("quote_id", id).order("position"),
+  ]);
+  if (!q) redirect("/quotes");
+
+  // Validade da cópia: mantém se ainda vale; se venceu/sem validade, +15 dias.
+  const today = todayISO();
+  const validUntil = q.valid_until && q.valid_until >= today
+    ? q.valid_until
+    : new Date(Date.parse(`${today}T12:00:00Z`) + 15 * 86400000).toISOString().slice(0, 10);
+
+  const { data: copy, error } = await supabase.from("quotes").insert({
+    client_id: q.client_id,
+    lead_id: q.lead_id,
+    title: `${q.title} (cópia)`.slice(0, 200),
+    notes: q.notes,
+    status: "draft",
+    valid_until: validUntil,
+    discount: q.discount,
+    created_by: profile.id,
+  }).select("id").single();
+  if (error || !copy) redirect(`/quotes/${id}?erro=duplicar`);
+
+  if ((lines ?? []).length > 0) {
+    const { error: itemsErr } = await supabase.from("quote_items")
+      .insert((lines ?? []).map((l) => ({ ...l, quote_id: copy.id })));
+    if (itemsErr) {
+      await supabase.from("quotes").delete().eq("id", copy.id);
+      redirect(`/quotes/${id}?erro=duplicar`);
+    }
+  }
+  revalidatePath("/quotes");
+  redirect(`/quotes/${copy.id}`);
+}
+
+/** 53 · Prorroga a validade do orçamento em 15 dias a partir de hoje. */
+export async function extendQuoteValidity(id: string) {
+  await requireStaff();
+  const supabase = await createClient();
+  const { data: q } = await supabase.from("quotes").select("valid_until, status").eq("id", id).single();
+  if (!q || q.status === "approved") redirect(`/quotes/${id}`);
+  const today = todayISO();
+  const base = q.valid_until && q.valid_until > today ? q.valid_until : today;
+  const next = new Date(Date.parse(`${base}T12:00:00Z`) + 15 * 86400000).toISOString().slice(0, 10);
+  await supabase.from("quotes").update({ valid_until: next }).eq("id", id);
+  revalidatePath("/quotes");
+  revalidatePath(`/quotes/${id}`);
+  redirect(`/quotes/${id}`);
+}
