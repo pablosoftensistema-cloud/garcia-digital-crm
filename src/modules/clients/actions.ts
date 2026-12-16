@@ -97,9 +97,36 @@ export async function saveBooking(clientId: string, _prev: FormState, fd: FormDa
   if (slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { error: "Use só letras minúsculas, números e hífen no endereço." };
   if (slug === "garcia-digital") return { error: "Esse endereço é da própria Garcia Digital." };
   if (enabled && !slug) return { error: "Defina o endereço da página para ativar." };
+  const hour = (key: string) => {
+    const v = text(fd, key);
+    if (v === null) return null;
+    const n = Number(v);
+    return Number.isInteger(n) ? n : NaN;
+  };
+  const openHour = hour("booking_open_hour") ?? 8;
+  const closeHour = hour("booking_close_hour") ?? 18;
+  const lunchStart = hour("booking_lunch_start");
+  const lunchEnd = hour("booking_lunch_end");
+  if (!(openHour >= 0 && openHour <= 23) || !(closeHour >= 1 && closeHour <= 24) || openHour >= closeHour)
+    return { error: "Confira os horários: a abertura precisa ser antes do fechamento (horas de 0 a 24)." };
+  if ((lunchStart === null) !== (lunchEnd === null))
+    return { error: "Preencha o começo e o fim do almoço, ou deixe os dois em branco." };
+  if (lunchStart !== null && lunchEnd !== null &&
+      (!(lunchStart >= openHour) || !(lunchEnd <= closeHour) || lunchStart >= lunchEnd))
+    return { error: "O almoço precisa ficar dentro do horário de funcionamento, com começo antes do fim." };
+  const lines = (key: string) => {
+    const v = text(fd, key);
+    if (!v) return null;
+    const cleaned = v.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 30).join("\n");
+    return cleaned || null;
+  };
   const supabase = await createClient();
   const { error } = await supabase.from("clients").update({
     booking_enabled: enabled, booking_slug: slug || null, booking_services: services,
+    booking_open_hour: openHour, booking_close_hour: closeHour,
+    booking_lunch_start: lunchStart, booking_lunch_end: lunchEnd,
+    booking_professionals: lines("booking_professionals"),
+    booking_club_plans: lines("booking_club_plans"),
   }).eq("id", clientId);
   if (error) return { error: error.code === "23505" ? "Esse endereço já está em uso." : "Não foi possível salvar o agendamento." };
   revalidatePath(`/clients/${clientId}`);

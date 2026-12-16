@@ -12,13 +12,13 @@ export default async function MarketingPage() {
   const origin = await getOrigin();
   const links = [
     { label: "Link para a bio (formulário de contato)", url: `${origin}/contato?o=instagram`, hint: "Quem preencher vira lead automaticamente, com origem Instagram." },
-    { label: "Apresentação dos serviços", url: `${origin}/apresentacao`, hint: "Mostra o que a Garcia Digital faz, sem valores." },
+    { label: "Apresentação dos serviços", url: `${origin}/apresentacao?o=instagram`, hint: "Apresentação com Fabrisia, calculador e valores a partir do catálogo; origem Instagram registrada no painel." },
   ];
 
   return (
     <div className="max-w-6xl">
       <h1 className="text-2xl font-semibold">Marketing</h1>
-      <p className="mb-6 text-sm text-ink-soft">Campanha de 15 dias para redes sociais, com arte, legenda e hashtags prontas para postar e para enviar pelo WhatsApp.</p>
+      <p className="mb-6 text-sm text-ink-soft">Campanha de 30 dias para redes sociais, com arte, legenda e hashtags prontas para postar e para enviar pelo WhatsApp.</p>
 
       {isLocalOrigin(origin) && (
         <p className="mb-4 rounded-md bg-warn-tint p-3 text-sm text-warn">
@@ -41,7 +41,7 @@ export default async function MarketingPage() {
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {posts.map((p) => {
-          const file = `dia-${String(p.day).padStart(2, "0")}.png`;
+          const file = `dia-${String(p.day).padStart(2, "0")}.svg`;
           const caption = `${p.caption}\n\n${p.hashtags}`;
           const whats = `Olá, {nome}! ${p.headline}\n${p.sub}\n\nConheça a Garcia Digital: ${origin}/apresentacao`;
           return (

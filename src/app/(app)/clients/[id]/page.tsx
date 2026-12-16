@@ -105,7 +105,10 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         </div>
 
         <div className="space-y-6">
-          <BookingCard clientId={id} origin={origin} slug={client.booking_slug} enabled={client.booking_enabled} services={client.booking_services} />
+          <BookingCard clientId={id} origin={origin} slug={client.booking_slug} enabled={client.booking_enabled} services={client.booking_services}
+            openHour={client.booking_open_hour ?? 8} closeHour={client.booking_close_hour ?? 18}
+            lunchStart={client.booking_lunch_start ?? null} lunchEnd={client.booking_lunch_end ?? null}
+            professionals={client.booking_professionals ?? null} clubPlans={client.booking_club_plans ?? null} />
         {isAdmin && (
           <>
             <RatingCard clientId={id} rating={(ratingRes.data as ClientRating | null) ?? null} />
