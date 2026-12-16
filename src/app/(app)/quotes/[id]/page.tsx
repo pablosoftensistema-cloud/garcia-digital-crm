@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { ApproveForm } from "@/modules/quotes/approve-form";
+import { InstallmentTable } from "@/modules/finance/components";
 import { DeleteQuoteButton } from "@/modules/quotes/delete-quote-button";
 import { createContractFromQuote, duplicateQuote, extendQuoteValidity, markSent, rejectQuote, reopenQuote } from "@/modules/quotes/actions";
 import { quoteStatus, quoteTotals } from "@/lib/quotes";
@@ -134,6 +135,7 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
             </dl>
             {q.notes && <p className="mt-4 whitespace-pre-wrap border-t border-line pt-4 text-sm text-ink-soft">{q.notes}</p>}
           </Card>
+          <InstallmentTable total={t.net} />
         </div>
 
         <div className="space-y-6">

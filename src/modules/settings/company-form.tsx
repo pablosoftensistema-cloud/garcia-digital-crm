@@ -17,7 +17,7 @@ export function CompanyForm({ company }: { company: Company }) {
         <Field label="Nome fantasia"><Input name="trade_name" defaultValue={v("trade_name")} /></Field>
         <Field label="Razão social"><Input name="legal_name" defaultValue={v("legal_name")} /></Field>
         <Field label="CNPJ"><Input name="cnpj" defaultValue={v("cnpj")} placeholder="00.000.000/0000-00" /></Field>
-        <Field label="Chave Pix" hint="Aparece nos orçamentos."><Input name="pix_key" defaultValue={v("pix_key")} /></Field>
+        <Field label="Chave Pix" hint="Aparece nos orçamentos e gera o Pix copia e cola e o QR no Financeiro (nome e cidade do recebedor ficam lá)."><Input name="pix_key" defaultValue={v("pix_key")} /></Field>
         <Field label="Endereço" className="md:col-span-2"><Input name="address" defaultValue={v("address")} /></Field>
         <Field label="Cidade"><Input name="city" defaultValue={v("city")} /></Field>
         <Field label="UF"><Input name="state" maxLength={2} defaultValue={v("state")} /></Field>
