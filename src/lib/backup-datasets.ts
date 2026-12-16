@@ -12,6 +12,7 @@ export const BACKUP_DATASETS = [
   { table: "tickets", label: "Chamados" },
   { table: "ticket_messages", label: "Mensagens dos chamados" },
   { table: "payments", label: "Financeiro (cobranças)" },
+  { table: "payment_reminder_log", label: "Financeiro (régua de cobrança)" },
   { table: "products", label: "Produtos e serviços" },
   { table: "appointments", label: "Agenda" },
   { table: "documents", label: "Documentos e anexos (registros)" },

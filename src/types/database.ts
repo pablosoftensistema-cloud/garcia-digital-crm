@@ -99,6 +99,39 @@ export type MonthlyGoal = {
   sales_value_goal: number | null;
 };
 
+// Lote 4 (migration 0014); opcionais para não quebrar antes da migration
+export type Payment = {
+  id: string;
+  client_id: string;
+  contract_id: string | null;
+  quote_id?: string | null;
+  description: string | null;
+  amount: number;
+  due_date: string;
+  paid_at: string | null;
+  status: "pending" | "paid" | "overdue" | "cancelled";
+  method?: string | null;
+  discount_amount?: number;
+  receipt_number?: string | null;
+  created_at: string;
+};
+
+export type CompanyFinanceSettings = {
+  pix_key: string | null;
+  pix_receiver_name?: string | null;
+  pix_city?: string | null;
+  early_discount_percent?: number;
+  early_discount_days?: number;
+};
+
+export type PaymentReminderLog = {
+  id: string;
+  payment_id: string;
+  stage: "antes" | "vencimento" | "atraso_3" | "atraso_7" | "atraso_15" | "atraso_30";
+  sent_at: string;
+  sent_by: string | null;
+};
+
 export type Interaction = {
   id: string;
   kind: "call" | "meeting" | "email" | "whatsapp" | "note";

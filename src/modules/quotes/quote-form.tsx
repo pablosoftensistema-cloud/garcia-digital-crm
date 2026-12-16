@@ -8,6 +8,7 @@ import { parseMoney } from "@/lib/form";
 import { quoteTotals } from "@/lib/quotes";
 import { formatBRL, todayISO } from "@/lib/utils";
 import { addDaysISO } from "@/lib/crm-forte";
+import { InstallmentSimulator } from "@/modules/finance/components";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -106,6 +107,7 @@ export function QuoteForm({
               <div className="flex justify-between font-semibold"><dt>Total avulso</dt><dd>{formatBRL(totals.net)}</dd></div>
               {totals.monthly > 0 && <div className="flex justify-between font-semibold"><dt>Mensalidade</dt><dd>{formatBRL(totals.monthly)}/mês</dd></div>}
             </dl>
+            <InstallmentSimulator total={totals.net} monthly={totals.monthly} />
           </div>
         </div>
       </Card>

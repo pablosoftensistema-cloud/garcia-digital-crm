@@ -190,9 +190,11 @@ Em Exportação e backup, restrito a administradores, dá para baixar o backup c
     title: "Financeiro (somente administrador)",
     roles: ADMIN,
     text: `
-O Financeiro é restrito a administradores e mostra as cobranças dos clientes, com indicadores de valores a receber, recebidos, vencidos e o total. Dá para filtrar por todas, a receber, recebidas e vencidas. A lista mostra descrição, cliente, vencimento, valor e status.
-Para criar uma cobrança, cliente, descrição, valor e vencimento são obrigatórios. Também se escolhem o status, que pode ser a receber, recebido ou vencido, a forma de pagamento, que pode ser Pix, boleto, cartão, transferência ou dinheiro, e observações.
-É no Financeiro que se acompanham pagamentos, atrasos e a receita recorrente mensal gerada pelos contratos.`,
+O Financeiro é restrito a administradores e mostra as cobranças dos clientes, com indicadores de previsto, recebido e a receber no mês, total em atraso e receita recorrente mensal. Dá para filtrar por mês e por situação: pendente, pago, em atraso ou cancelado. Para criar uma cobrança, escolhem-se cliente, descrição, valor e vencimento.
+Cada cobrança em aberto tem Pix copia e cola e QR Pix gerados dentro do sistema com o valor preenchido, a partir da chave Pix, do nome e da cidade do recebedor cadastrados na Configuração do Pix, no fim da tela do Financeiro. Sem essa configuração, o sistema orienta cadastrar e não gera Pix nenhum. A mesma chave aparece nos orçamentos e contratos.
+A régua de cobrança lista o que vence em até 7 dias e o que está em atraso, com lembrete pronto para enviar no WhatsApp do cliente (3 dias antes, no vencimento e com 3, 7, 15 e 30 dias de atraso); depois de enviar, marca-se como enviado para não repetir. Quem envia é sempre o administrador, revisando a mensagem.
+Ao baixar um pagamento, o sistema gera o recibo da cobrança, que pode ser impresso, salvo em PDF, copiado ou enviado no WhatsApp. Se o desconto por pagamento antecipado estiver configurado (percentual e quantos dias antes do vencimento; 0 desliga), a baixa pode ser com desconto ou pelo valor cheio, e o desconto concedido fica registrado no recibo e no fluxo de caixa.
+A tela ainda mostra o fluxo de caixa do mês por período (previsto, recebido e saldo acumulado), o ranking de inadimplência por cliente e a receita recorrente por cliente, somada dos contratos recorrentes ativos. Nos orçamentos, o parcelamento do total avulso é um cálculo simples sem juros, de 1 a 12 parcelas, e a mensalidade é cobrada à parte.`,
   },
   {
     title: "Dados da empresa (somente administrador)",
