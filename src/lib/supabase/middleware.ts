@@ -46,7 +46,9 @@ export async function updateSession(request: NextRequest) {
     path === "/demonstracao" ||
     path === "/cartao" ||
     path.startsWith("/agendar/") ||
+    path.startsWith("/avaliar/") ||
     path === "/api/agendamento" ||
+    path === "/api/agendamento/publico" ||
     path.startsWith("/api/fabrisia/publico") ||
     path === "/contato" ||
     path === "/checklist" ||

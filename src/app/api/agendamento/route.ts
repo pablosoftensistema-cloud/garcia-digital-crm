@@ -22,12 +22,16 @@ export async function POST(req: Request) {
   const { data, error } = await supabase.rpc("submit_booking", {
     p_slug: slug, p_name: name, p_phone: phone, p_service: service,
     p_starts_at: startsAt, p_hp: String(b.contact_ref ?? ""),
+    p_professional: String(b.professional ?? "").slice(0, 80) || null,
+    p_recurrence: ["semanal", "mensal"].includes(String(b.recurrence)) ? String(b.recurrence) : null,
+    p_birth_date: /^\d{4}-\d{2}-\d{2}$/.test(String(b.birth_date ?? "")) ? String(b.birth_date) : null,
   });
-  if (error || data === false)
+  const result = data as { ok?: boolean; token?: string; count?: number } | null;
+  if (error || !result?.ok)
     return NextResponse.json({error:"Esse horário não está mais livre. Escolha outro, por favor."},{status:409});
   const p = page as { business_name?: string; phone?: string };
   const waNum = waNumber(p.phone);
   const when = new Date(startsAt).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",dateStyle:"short",timeStyle:"short"});
   const wa = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(`Olá, ${p.business_name ?? ""}! Sou ${name} e acabei de agendar ${service} para ${when}. Meu WhatsApp é ${phone}.`)}` : null;
-  return NextResponse.json({ ok: true, wa });
+  return NextResponse.json({ ok: true, wa, token: result?.token ?? null, count: result?.count ?? 1 });
 }

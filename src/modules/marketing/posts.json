@@ -1,17 +1,362 @@
 [
-  {"day":1,"theme":"Quem somos","format":"Feed (imagem única)","headline":"Sua empresa merece brilhar no digital","hl":["brilhar"],"sub":"Sites, lojas virtuais, aplicativos e identidade visual feitos para o seu negócio crescer.","caption":"Somos a Garcia Digital. Criamos a presença digital do seu negócio: do logotipo ao site, da loja virtual ao aplicativo.\n\nSe a sua empresa ainda não aparece como deveria na internet, a gente resolve isso com você, do começo ao fim.\n\n👉 Chame no WhatsApp e conte sobre o seu projeto.","hashtags":"#garciadigital #criacaodesites #marketingdigital #empreendedorismo #negociosdigitais"},
-  {"day":2,"theme":"Sites profissionais","format":"Feed (imagem única)","headline":"Seu site é o seu melhor vendedor","hl":["melhor vendedor"],"sub":"Ele trabalha 24 horas por dia, apresenta o seu serviço e ajuda a trazer novos clientes.","caption":"Um site profissional passa confiança, mostra o que você faz e fica disponível a qualquer hora, até quando você está descansando.\n\nCriamos sites institucionais e empresariais completos, rápidos e prontos para serem encontrados no Google.\n\n👉 Quer um site para o seu negócio? Chame no WhatsApp.","hashtags":"#sitesprofissionais #criacaodesites #sitesinstitucionais #presencadigital #garciadigital"},
-  {"day":3,"theme":"Landing pages","format":"Feed (imagem única)","headline":"Uma página. Um objetivo.","hl":["Um objetivo."],"sub":"Landing pages feitas para transformar visitantes em contatos e pedidos de orçamento.","caption":"Vai divulgar um serviço, um produto ou uma campanha? Uma landing page leva a pessoa direto ao que importa: entrar em contato com você.\n\nSimples, objetiva e feita para converter.\n\n👉 Peça a sua pelo WhatsApp.","hashtags":"#landingpage #paginadevendas #captacaodeclientes #marketingdigital #garciadigital"},
-  {"day":4,"theme":"Logotipo e identidade","format":"Carrossel (antes e depois)","headline":"Sua marca é a primeira impressão","hl":["primeira impressão"],"sub":"Logotipo profissional e identidade visual que fazem o seu negócio ser lembrado.","caption":"Antes de conhecer o seu serviço, o cliente conhece a sua marca. Um logotipo bem feito e uma identidade visual coerente mostram que o seu negócio é sério.\n\nCriamos logotipos e identidades visuais sob medida.\n\n👉 Vamos criar a sua marca? Chame no WhatsApp.","hashtags":"#logotipo #identidadevisual #branding #designgrafico #garciadigital"},
-  {"day":5,"theme":"Lojas virtuais","format":"Feed (imagem única)","headline":"Venda 24 horas por dia","hl":["24 horas"],"sub":"Loja virtual básica, profissional ou personalizada, pronta para receber pedidos.","caption":"Sua loja aberta o dia inteiro, todos os dias. Criamos lojas virtuais do modelo básico ao totalmente personalizado, para você vender sem depender só do movimento da loja física.\n\n👉 Quer vender pela internet? Chame no WhatsApp.","hashtags":"#lojavirtual #ecommerce #vendasonline #criacaodelojas #garciadigital"},
-  {"day":6,"theme":"Aplicativos","format":"Reels curto (mostrar um app)","headline":"Seu negócio no bolso do cliente","hl":["no bolso"],"sub":"Aplicativos para Android e iPhone, do simples ao completo, com banco de dados.","caption":"Agendamentos, pedidos, cadastros, área do cliente... Se o seu negócio precisa de um aplicativo, a gente desenvolve do jeito que a sua operação pede.\n\nDesde um app simples até um sistema completo para Android e iPhone.\n\n👉 Conte a sua ideia no WhatsApp.","hashtags":"#aplicativos #desenvolvimentodeapps #appmobile #tecnologia #garciadigital"},
-  {"day":7,"theme":"Artes para redes sociais","format":"Carrossel (exemplos de artes)","headline":"Redes sociais com cara de profissional","hl":["cara de profissional"],"sub":"Artes alinhadas à sua marca para postar com constância e chamar mais atenção.","caption":"Perfil bonito e organizado passa credibilidade. Criamos artes para redes sociais com a identidade da sua marca, para você postar com consistência.\n\n👉 Quer artes profissionais para o seu perfil? Chame no WhatsApp.","hashtags":"#artesparaRedesSociais #designparaInstagram #socialmedia #marketingdigital #garciadigital"},
-  {"day":8,"theme":"Manutenção e suporte","format":"Feed (imagem única)","headline":"Site no ar, sem dor de cabeça","hl":["sem dor de cabeça"],"sub":"Manutenção e suporte para o seu site ficar atualizado, seguro e funcionando.","caption":"Ter um site não termina no dia da entrega. Atualizações, correções e suporte mantêm tudo funcionando para você cuidar do que importa: o seu negócio.\n\nTemos planos de manutenção e suporte para sites.\n\n👉 Chame no WhatsApp e saiba como funciona.","hashtags":"#manutencaodesites #suportetecnico #sitesseguros #tecnologia #garciadigital"},
-  {"day":9,"theme":"Manual de marca","format":"Carrossel (cores, fontes, regras)","headline":"Marca forte é marca consistente","hl":["consistente"],"sub":"O manual de marca reúne cores, fontes e regras para você comunicar sempre igual.","caption":"Cores diferentes em cada post, logotipo esticado, fontes aleatórias... Isso enfraquece a sua marca.\n\nO manual de marca organiza tudo: cores, fontes, usos corretos e erros a evitar.\n\n👉 Quer padronizar a imagem do seu negócio? Chame no WhatsApp.","hashtags":"#manualdemarca #branding #identidadevisual #marketing #garciadigital"},
-  {"day":10,"theme":"Dica educativa","format":"Carrossel (3 sinais, 1 por tela)","headline":"3 sinais de que você precisa de um site","hl":["3 sinais"],"sub":"Clientes não te acham no Google. Você explica tudo pelo WhatsApp. Seus concorrentes já estão online.","caption":"3 sinais de que o seu negócio precisa de um site:\n\n1️⃣ Clientes não encontram você quando pesquisam no Google.\n2️⃣ Você repete as mesmas explicações toda hora no WhatsApp.\n3️⃣ Seus concorrentes já aparecem online e você não.\n\nSe você se identificou com algum, vamos conversar.\n\n👉 Chame no WhatsApp.","hashtags":"#dicasdemarketing #sitesparaempresas #presencadigital #empreendedorismo #garciadigital"},
-  {"day":11,"theme":"Como trabalhamos","format":"Carrossel (4 etapas)","headline":"Como criamos o seu projeto","hl":["criamos"],"sub":"Conversa, proposta, criação, entrega e suporte. Simples e sem surpresas.","caption":"Nosso processo é simples:\n\n1. Conversa: entendemos o seu negócio.\n2. Proposta: você recebe um orçamento claro.\n3. Criação: desenvolvemos e mostramos o andamento.\n4. Entrega e suporte: publicamos e seguimos ao seu lado.\n\n👉 Vamos começar? Chame no WhatsApp.","hashtags":"#processocriativo #criacaodesites #agenciadigital #garciadigital #tecnologia"},
-  {"day":12,"theme":"Para quem fazemos","format":"Feed (imagem única)","headline":"Para quem quer crescer de verdade","hl":["crescer"],"sub":"Profissionais autônomos, lojas, clínicas e empresas que querem ser encontrados e lembrados.","caption":"Trabalhamos com profissionais autônomos, lojas, clínicas, prestadores de serviço e empresas de todos os tamanhos que querem se destacar no digital.\n\nSe você quer ser encontrado e lembrado pelos seus clientes, podemos ajudar.\n\n👉 Conte sobre o seu negócio no WhatsApp.","hashtags":"#pequenasempresas #empreendedores #negociosdigitais #marketingdigital #garciadigital"},
-  {"day":13,"theme":"Engajamento","format":"Stories com enquete (Sim/Não)","headline":"Sua empresa aparece no Google?","hl":["Google?"],"sub":"Comente SIM ou NÃO e a gente te dá uma dica para melhorar a sua presença online.","caption":"Pergunta rápida: a sua empresa aparece quando alguém pesquisa pelo seu serviço no Google?\n\nComente SIM ou NÃO aqui embaixo. Vamos responder com uma dica para melhorar a sua presença online. 👇\n\n👉 Se preferir, chame no WhatsApp.","hashtags":"#google #presencaonline #seo #empreendedorismo #garciadigital"},
-  {"day":14,"theme":"Orçamento","format":"Feed (imagem única)","headline":"Orçamento sem compromisso","hl":["sem compromisso"],"sub":"Conte o que você precisa e receba uma proposta clara, com tudo detalhado.","caption":"Quer saber como seria o seu projeto? Fazemos um orçamento sem compromisso, claro e detalhado, para você decidir com tranquilidade.\n\n👉 Chame no WhatsApp ou deixe seus dados pelo link da bio.","hashtags":"#orcamento #criacaodesites #agenciadigital #garciadigital #marketingdigital"},
-  {"day":15,"theme":"Convite final","format":"Feed (imagem única) + Stories","headline":"Vamos tirar sua ideia do papel?","hl":["ideia do papel?"],"sub":"A Garcia Digital cuida da parte digital. Você cuida do seu negócio.","caption":"Sites, lojas virtuais, aplicativos, identidade visual e artes para redes sociais. Tudo em um só lugar.\n\nA Garcia Digital cuida da parte digital; você cuida do seu negócio.\n\n👉 Chame no WhatsApp ou acesse o link da bio e peça seu orçamento.","hashtags":"#garciadigital #criacaodesites #lojavirtual #identidadevisual #aplicativos"}
+  {
+    "day": 1,
+    "theme": "Quem somos",
+    "format": "Feed (imagem única)",
+    "headline": "Sua empresa merece brilhar no digital",
+    "hl": [
+      "brilhar"
+    ],
+    "sub": "Sites, lojas, agendamento e sistema feitos para o seu negócio vender.",
+    "caption": "Somos a Garcia Digital 👋 Criamos a presença digital do seu negócio: do logotipo ao site, da loja virtual ao sistema de gestão.\n\nTeste nossa demonstração no celular antes de decidir 👇\nhttps://garcia-crm.vercel.app/demonstracao?o=instagram",
+    "hashtags": "#garciadigital #criacaodesites #marketingdigital #empreendedorismo"
+  },
+  {
+    "day": 2,
+    "theme": "Fabrisia assistente virtual",
+    "format": "Reels (vídeo curto)",
+    "headline": "Converse com a Fabrisia",
+    "hl": [
+      "Fabrisia"
+    ],
+    "sub": "Nossa assistente virtual responde dúvidas e monta seu projeto na hora.",
+    "caption": "A Fabrisia atende a qualquer hora 🤖 Ela explica serviços, mostra valores a partir do catálogo e monta o prompt do seu projeto com você.\n\nFale com ela agora 👇\nhttps://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#assistentevirtual #inteligenciaartificial #atendimentoonline #garciadigital"
+  },
+  {
+    "day": 3,
+    "theme": "Demonstração no celular",
+    "format": "Reels (vídeo curto)",
+    "headline": "Teste antes de decidir",
+    "hl": [
+      "Teste"
+    ],
+    "sub": "Agendamento, loja virtual e CRM funcionando no seu celular.",
+    "caption": "Nada de imaginar: abra a demonstração e teste como fica para o seu cliente 📱\n\n👉 https://garcia-crm.vercel.app/demonstracao?o=instagram",
+    "hashtags": "#demonstracao #agendamentoonline #lojavirtual #garciadigital"
+  },
+  {
+    "day": 4,
+    "theme": "Primeira página em 7 dias",
+    "format": "Feed (imagem única)",
+    "headline": "Sua primeira página em 7 dias",
+    "hl": [
+      "7 dias"
+    ],
+    "sub": "Página profissional para vender pela internet, sem enrolação.",
+    "caption": "Comece com uma página profissional em 7 dias úteis após enviar o conteúdo 🚀 Valores a partir do nosso catálogo, sem compromisso.\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#landingpage #paginadevendas #pequenosnegocios #garciadigital"
+  },
+  {
+    "day": 5,
+    "theme": "Calculador de orçamento",
+    "format": "Carrossel",
+    "headline": "Monte seu orçamento em 1 minuto",
+    "hl": [
+      "1 minuto"
+    ],
+    "sub": "Escolha os serviços e veja a estimativa na hora.",
+    "caption": "Sem esperar retorno para saber a faixa de investimento 🧮 Marque os serviços no calculador e veja a estimativa a partir do catálogo.\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#orcamento #sitesprofissionais #lojavirtual #garciadigital"
+  },
+  {
+    "day": 6,
+    "theme": "Checklist gratuito",
+    "format": "Carrossel",
+    "headline": "Seu negócio está pronto para vender online?",
+    "hl": [
+      "pronto"
+    ],
+    "sub": "Confira 8 pontos em 2 minutos e descubra o que falta.",
+    "caption": "Checklist gratuito da Garcia Digital ✅ Descubra o que falta para seu negócio vender pela internet.\n\n👉 https://garcia-crm.vercel.app/checklist?o=instagram",
+    "hashtags": "#checklist #vendasonline #marketingdigital #garciadigital"
+  },
+  {
+    "day": 7,
+    "theme": "Cartão digital",
+    "format": "Feed (imagem única)",
+    "headline": "Tudo em um link só",
+    "hl": [
+      "um link só"
+    ],
+    "sub": "WhatsApp, demonstração e agendamento no seu cartão digital.",
+    "caption": "Salve e compartilhe: cartão digital com WhatsApp, demonstração e agendamento 🔗\n\n👉 https://garcia-crm.vercel.app/cartao?o=instagram",
+    "hashtags": "#cartaodigital #whatsappbusiness #networking #garciadigital"
+  },
+  {
+    "day": 8,
+    "theme": "Agendamento online",
+    "format": "Feed (imagem única)",
+    "headline": "Seu cliente agendando sozinho",
+    "hl": [
+      "agendando sozinho"
+    ],
+    "sub": "Horários online 24 horas, sem depender de mensagem.",
+    "caption": "Clínicas, barbearias, salões e oficinas: página de agendamento com seus serviços e horários 📅\n\nVeja funcionando 👉 https://garcia-crm.vercel.app/demonstracao?o=instagram",
+    "hashtags": "#agendamentoonline #barbearia #clinica #salao #garciadigital"
+  },
+  {
+    "day": 9,
+    "theme": "Loja virtual no WhatsApp",
+    "format": "Feed (imagem única)",
+    "headline": "Sua loja vendendo pelo WhatsApp",
+    "hl": [
+      "WhatsApp"
+    ],
+    "sub": "Catálogo, carrinho e pedido pronto no seu WhatsApp.",
+    "caption": "Produtos com preço, carrinho e pedido chegando organizado 🛍️\n\nTeste a loja da demonstração 👉 https://garcia-crm.vercel.app/demonstracao?o=instagram",
+    "hashtags": "#lojavirtual #vendaspelowhatsapp #ecommerce #garciadigital"
+  },
+  {
+    "day": 10,
+    "theme": "Garcia CRM",
+    "format": "Carrossel",
+    "headline": "Clientes e cobranças em um sistema só",
+    "hl": [
+      "um sistema só"
+    ],
+    "sub": "Funil de vendas, orçamentos, agenda e financeiro organizados.",
+    "caption": "O Garcia CRM mostra quem chegou, quem está esperando retorno e o que vence 💼\n\nConheça 👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#crm #gestaodeclientes #funildevendas #garciadigital"
+  },
+  {
+    "day": 11,
+    "theme": "Sites profissionais",
+    "format": "Feed (imagem única)",
+    "headline": "Seu site é seu melhor vendedor",
+    "hl": [
+      "melhor vendedor"
+    ],
+    "sub": "Ele apresenta seu serviço 24 horas por dia.",
+    "caption": "Site profissional passa confiança e trabalha enquanto você descansa 🌐\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#sitesprofissionais #criacaodesites #presencadigital #garciadigital"
+  },
+  {
+    "day": 12,
+    "theme": "Landing pages",
+    "format": "Feed (imagem única)",
+    "headline": "Uma página. Um objetivo.",
+    "hl": [
+      "Um objetivo."
+    ],
+    "sub": "Transforme visitantes em contatos e orçamentos.",
+    "caption": "Campanha, serviço ou produto: landing page leva direto ao contato 🎯\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#landingpage #captacaodeclientes #marketingdigital #garciadigital"
+  },
+  {
+    "day": 13,
+    "theme": "Identidade visual",
+    "format": "Carrossel",
+    "headline": "Sua marca é a primeira impressão",
+    "hl": [
+      "primeira impressão"
+    ],
+    "sub": "Logotipo e identidade que fazem seu negócio ser lembrado.",
+    "caption": "Antes do serviço, o cliente conhece sua marca 🎨 Criamos logotipo e identidade sob medida.\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#logotipo #identidadevisual #branding #garciadigital"
+  },
+  {
+    "day": 14,
+    "theme": "Aplicativos",
+    "format": "Feed (imagem única)",
+    "headline": "Seu negócio na tela do celular",
+    "hl": [
+      "celular"
+    ],
+    "sub": "Aplicativos e páginas rápidas pensadas para o cliente.",
+    "caption": "Experiência simples no celular, do primeiro toque ao pedido 📱\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#aplicativos #mobile #tecnologia #garciadigital"
+  },
+  {
+    "day": 15,
+    "theme": "Manutenção e suporte",
+    "format": "Feed (imagem única)",
+    "headline": "Site no ar, sem dor de cabeça",
+    "hl": [
+      "sem dor de cabeça"
+    ],
+    "sub": "Manutenção e suporte para você focar no negócio.",
+    "caption": "Atualizações, ajustes e suporte contínuo para sua presença digital 🛠️\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#manutencaodesites #suporte #sitesprofissionais #garciadigital"
+  },
+  {
+    "day": 16,
+    "theme": "Reserve 15 min",
+    "format": "Feed (imagem única)",
+    "headline": "Reserve 15 min com o Pablo",
+    "hl": [
+      "15 min"
+    ],
+    "sub": "Conversa rápida e sem compromisso sobre seu projeto.",
+    "caption": "Quer tirar dúvidas direto com quem faz? Agende 15 minutos 📅\n\n👉 https://garcia-crm.vercel.app/agendar/garcia-digital?o=instagram",
+    "hashtags": "#consultoria #pequenosnegocios #garciadigital"
+  },
+  {
+    "day": 17,
+    "theme": "Comparativo",
+    "format": "Carrossel",
+    "headline": "Site comum x Garcia Digital",
+    "hl": [
+      "Garcia Digital"
+    ],
+    "sub": "Demonstração, Fabrisia, agendamento e CRM juntos.",
+    "caption": "Não é só uma página bonita: é atendimento, captação e gestão trabalhando juntos ⚖️\n\nVeja a diferença 👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#sitesprofissionais #crm #atendimentoonline #garciadigital"
+  },
+  {
+    "day": 18,
+    "theme": "QR Code",
+    "format": "Feed (imagem única)",
+    "headline": "Aponte a câmera e conheça",
+    "hl": [
+      "Aponte a câmera"
+    ],
+    "sub": "QR Code do cartão digital para balcão, feira e impressão.",
+    "caption": "Cliente escaneia e cai no seu cartão digital com WhatsApp e demonstração 📷\n\n👉 https://garcia-crm.vercel.app/cartao?o=instagram",
+    "hashtags": "#qrcode #cartaodigital #vendas #garciadigital"
+  },
+  {
+    "day": 19,
+    "theme": "Modo feira",
+    "format": "Feed (imagem única)",
+    "headline": "Capte clientes na feira e no evento",
+    "hl": [
+      "feira"
+    ],
+    "sub": "QR grande e cadastro rápido caindo direto no CRM.",
+    "caption": "Em feira, evento ou balcão: a pessoa escaneia, deixa o contato e vira lead organizado 🎪\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#feira #eventos #captacaodeclientes #garciadigital"
+  },
+  {
+    "day": 20,
+    "theme": "Origem por canal",
+    "format": "Carrossel",
+    "headline": "Saiba de onde veio cada cliente",
+    "hl": [
+      "de onde veio"
+    ],
+    "sub": "Status, Google, grupos e Instagram medidos no painel.",
+    "caption": "Divulgar sem medir é chutar 📊 No Garcia CRM você vê qual canal trouxe visita, conversa e lead.\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#marketingdigital #metricas #crm #garciadigital"
+  },
+  {
+    "day": 21,
+    "theme": "Prompt do projeto",
+    "format": "Reels (vídeo curto)",
+    "headline": "Descreva. A Fabrisia monta.",
+    "hl": [
+      "monta"
+    ],
+    "sub": "Seu projeto organizado em prompt, pronto para começar.",
+    "caption": "Conte sua ideia para a Fabrisia e ela organiza páginas, funções e estilo em um prompt do projeto 🤖\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#assistentevirtual #projetodigital #garciadigital"
+  },
+  {
+    "day": 22,
+    "theme": "Para barbearias e salões",
+    "format": "Feed (imagem única)",
+    "headline": "Agenda cheia, sem confusão",
+    "hl": [
+      "Agenda cheia"
+    ],
+    "sub": "Agendamento online para barbearias e salões.",
+    "caption": "Cliente escolhe serviço, profissional e horário sozinho ✂️\n\nTeste 👉 https://garcia-crm.vercel.app/demonstracao?o=instagram",
+    "hashtags": "#barbearia #salao #agendamentoonline #garciadigital"
+  },
+  {
+    "day": 23,
+    "theme": "Para clínicas",
+    "format": "Feed (imagem única)",
+    "headline": "Menos faltas, mais organização",
+    "hl": [
+      "organização"
+    ],
+    "sub": "Agendamento e lembretes para clínicas e consultórios.",
+    "caption": "Horários claros para o paciente e agenda organizada para você 🏥\n\n👉 https://garcia-crm.vercel.app/demonstracao?o=instagram",
+    "hashtags": "#clinica #agendamentoonline #saude #garciadigital"
+  },
+  {
+    "day": 24,
+    "theme": "Para oficinas",
+    "format": "Feed (imagem única)",
+    "headline": "Oficina organizada do orçamento à entrega",
+    "hl": [
+      "organizada"
+    ],
+    "sub": "Agendamento, clientes e cobranças em um sistema só.",
+    "caption": "Menos papel, mais controle da oficina 🔧\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#oficina #gestaodeclientes #crm #garciadigital"
+  },
+  {
+    "day": 25,
+    "theme": "Para lojas e papelarias",
+    "format": "Feed (imagem única)",
+    "headline": "Sua loja aberta 24 horas",
+    "hl": [
+      "24 horas"
+    ],
+    "sub": "Loja virtual com pedido no WhatsApp, todos os dias.",
+    "caption": "Venda fora do horário comercial com catálogo e carrinho 🛍️\n\n👉 https://garcia-crm.vercel.app/demonstracao?o=instagram",
+    "hashtags": "#lojavirtual #papelaria #vendasonline #garciadigital"
+  },
+  {
+    "day": 26,
+    "theme": "Valores transparentes",
+    "format": "Carrossel",
+    "headline": "Valores a partir de, sem surpresa",
+    "hl": [
+      "sem surpresa"
+    ],
+    "sub": "Catálogo com estimativa antes da conversa.",
+    "caption": "Você vê a faixa de investimento no calculador e decide sem pressão 💬\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#orcamento #transparencia #sitesprofissionais #garciadigital"
+  },
+  {
+    "day": 27,
+    "theme": "Atendimento que não dorme",
+    "format": "Reels (vídeo curto)",
+    "headline": "Cliente chamou fora do horário?",
+    "hl": [
+      "fora do horário"
+    ],
+    "sub": "A Fabrisia responde e registra o contato.",
+    "caption": "Enquanto você descansa, a Fabrisia atende, responde e deixa o lead no CRM 🌙\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#atendimentoonline #assistentevirtual #garciadigital"
+  },
+  {
+    "day": 28,
+    "theme": "Do clique ao cliente",
+    "format": "Carrossel",
+    "headline": "Do clique ao cliente, organizado",
+    "hl": [
+      "organizado"
+    ],
+    "sub": "Visita, conversa, lead e WhatsApp direto no painel.",
+    "caption": "Cada etapa registrada: quem visitou, quem conversou e quem deixou contato 📈\n\n👉 https://garcia-crm.vercel.app/apresentacao?o=instagram",
+    "hashtags": "#funildevendas #crm #marketingdigital #garciadigital"
+  },
+  {
+    "day": 29,
+    "theme": "Comece hoje",
+    "format": "Feed (imagem única)",
+    "headline": "Comece hoje, sem compromisso",
+    "hl": [
+      "Comece hoje"
+    ],
+    "sub": "Demonstração gratuita e conversa de 15 minutos.",
+    "caption": "Teste, calcule, converse com a Fabrisia e só então decida 🚀\n\n👉 https://garcia-crm.vercel.app/demonstracao?o=instagram",
+    "hashtags": "#pequenosnegocios #vendasonline #garciadigital"
+  },
+  {
+    "day": 30,
+    "theme": "Garcia Digital",
+    "format": "Feed (imagem única)",
+    "headline": "Garcia Digital: vender mostrando",
+    "hl": [
+      "vender mostrando"
+    ],
+    "sub": "Sites, loja, agendamento, Fabrisia e CRM em um só lugar.",
+    "caption": "Mostre funcionando, atenda a qualquer hora e organize cada cliente 💼\n\nCartão digital 👉 https://garcia-crm.vercel.app/cartao?o=instagram",
+    "hashtags": "#garciadigital #marketingdigital #empreendedorismo #negociosdigitais"
+  }
 ]

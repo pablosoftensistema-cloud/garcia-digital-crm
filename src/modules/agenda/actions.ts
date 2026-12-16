@@ -43,3 +43,13 @@ export async function deleteAppointment(id: string) {
   await supabase.from("appointments").delete().eq("id", id);
   revalidatePath("/agenda");
 }
+
+export async function setBookingStatus(id: string, status: string) {
+  await requireStaff();
+  if (!["scheduled", "confirmed", "cancelled", "done", "no_show"].includes(status)) return;
+  const supabase = await createClient();
+  await supabase.from("appointments")
+    .update({ booking_status: status, done: status === "done" || status === "cancelled" || status === "no_show" })
+    .eq("id", id);
+  revalidatePath("/agenda");
+}

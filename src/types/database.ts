@@ -29,6 +29,12 @@ export type Client = {
   booking_slug: string | null;
   booking_enabled: boolean;
   booking_services: string | null;
+  booking_open_hour: number;
+  booking_close_hour: number;
+  booking_lunch_start: number | null;
+  booking_lunch_end: number | null;
+  booking_professionals: string | null;
+  booking_club_plans: string | null;
   created_at: string;
   updated_at: string;
 };

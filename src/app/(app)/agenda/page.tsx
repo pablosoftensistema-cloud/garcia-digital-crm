@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { AppointmentForm } from "@/modules/agenda/appointment-form";
 import { apptKind } from "@/modules/agenda/constants";
-import { toggleDone, deleteAppointment } from "@/modules/agenda/actions";
+import { toggleDone, deleteAppointment, setBookingStatus } from "@/modules/agenda/actions";
+import { waNumber } from "@/lib/contacts";
 import { formatBRL, formatDate, monthRange } from "@/lib/utils";
 
 const hour = (iso: string) =>
@@ -25,7 +26,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     { data: appts }, { data: clients }, { data: people },
     newClients, newLeads, wonLeads, ticketsOpened, ticketsClosed, received,
   ] = await Promise.all([
-    supabase.from("appointments").select("id, title, kind, starts_at, notes, done, owner_id, clients(name)")
+    supabase.from("appointments").select("id, title, kind, starts_at, notes, done, owner_id, professional, booking_status, manage_token, clients(name), leads(name, phone, birth_date)")
       .gte("starts_at", startTs).lt("starts_at", endTs).order("starts_at"),
     supabase.from("clients").select("id, name").order("name"),
     supabase.from("profiles").select("id, full_name, role").in("role", ["admin", "employee"]).eq("active", true),
@@ -39,9 +40,22 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       : Promise.resolve({ data: null }),
   ]);
 
+  const [{ data: waitlist }, { data: surveys }, { data: club }, { data: birthdayLeads }] = await Promise.all([
+    supabase.from("booking_waitlist").select("id, business_name, name, phone, service, preferred_at, created_at").order("created_at", { ascending: false }).limit(20),
+    supabase.from("satisfaction_surveys").select("id, business_name, name, rating, comment, created_at").order("created_at", { ascending: false }).limit(20),
+    supabase.from("booking_club_members").select("id, business_name, name, phone, plan, created_at").order("created_at", { ascending: false }).limit(20),
+    supabase.from("leads").select("id, name, phone, birth_date").not("birth_date", "is", null).limit(500),
+  ]);
+  const monthNow = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", month: "numeric" }).format(new Date()));
+  const birthdays = (birthdayLeads ?? []).filter((l) => l.birth_date && Number(l.birth_date.slice(5, 7)) === monthNow);
+  const list = appts ?? [];
+  const noShows = list.filter((a) => a.booking_status === "no_show").length;
+  const cancelled = list.filter((a) => a.booking_status === "cancelled").length;
+  const hourCounts = new Map<string, number>();
+  for (const a of list) hourCounts.set(hour(a.starts_at).slice(0, 2) + "h", (hourCounts.get(hour(a.starts_at).slice(0, 2) + "h") ?? 0) + 1);
+  const topHours = [...hourCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   const team = people ?? [];
   const names = new Map(team.map((p) => [p.id, p.full_name]));
-  const list = appts ?? [];
   const done = list.filter((a) => a.done).length;
 
   const indicators = [
@@ -100,12 +114,34 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                           {apptKind(a.kind)}{client ? ` · ${client.name}` : ""}{a.owner_id && names.get(a.owner_id) ? ` · ${names.get(a.owner_id)}` : ""}
                         </p>
                         {a.notes && <p className="mt-1 text-xs text-ink-soft">{a.notes}</p>}
+                        {(() => {
+                          const lead = a.leads as unknown as { name: string; phone: string | null } | null;
+                          const wa = waNumber(lead?.phone ?? a.notes?.match(/[\d()\s-]{10,}/)?.[0]);
+                          const whenTxt = `${formatDate(dayKey(a.starts_at))} às ${hour(a.starts_at)}`;
+                          const first = (lead?.name ?? "").split(" ")[0];
+                          if (!wa || a.done) return null;
+                          return (
+                            <p className="mt-2 flex flex-wrap gap-3 text-xs font-medium">
+                              <a className="text-accent-dark hover:underline" target="_blank" rel="noreferrer"
+                                href={`https://wa.me/${wa}?text=${encodeURIComponent(`Olá, ${first}! Confirmando seu horário: ${whenTxt}. Pode confirmar presença? Se precisar remarcar, é só responder aqui.`)}`}>
+                                Confirmar presença no WhatsApp</a>
+                              <a className="text-accent-dark hover:underline" target="_blank" rel="noreferrer"
+                                href={`https://wa.me/${wa}?text=${encodeURIComponent(`Olá, ${first}! Lembrete do seu horário hoje às ${hour(a.starts_at)}. Te esperamos!`)}`}>
+                                Lembrete 2h antes</a>
+                              {a.manage_token && <a className="text-accent-dark hover:underline" target="_blank" rel="noreferrer"
+                                href={`/avaliar/${a.manage_token}`}>Link de satisfação</a>}
+                            </p>);
+                        })()}
                       </div>
                       <div className="flex items-center gap-3 text-xs">
                         {a.done && <Badge tone="accent">Concluído</Badge>}
                         <form action={toggleDone.bind(null, a.id, a.done)}>
                           <button className="font-medium text-accent-dark hover:underline">{a.done ? "Reabrir" : "Concluir"}</button>
                         </form>
+                        {a.booking_status === "no_show" && <Badge>Faltou</Badge>}
+                        {a.booking_status === "cancelled" && <Badge>Cancelado</Badge>}
+                        {!a.done && <form action={setBookingStatus.bind(null, a.id, "no_show")}>
+                          <button className="font-medium hover:underline">Marcar falta</button></form>}
                         <form action={deleteAppointment.bind(null, a.id)}>
                           <button className="text-danger hover:underline">Excluir</button>
                         </form>
@@ -118,7 +154,51 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
           ))}
         </div>
 
-        <AppointmentForm clients={clients ?? []} team={team} me={profile.id} />
+        <div className="space-y-5">
+          <AppointmentForm clients={clients ?? []} team={team} me={profile.id} />
+          <Card className="p-5">
+            <h2 className="mb-2 font-semibold">Faltas e horários mais procurados</h2>
+            <p className="text-sm text-ink-soft">Faltas no mês: {noShows} · Cancelamentos: {cancelled}</p>
+            <p className="mt-1 text-sm text-ink-soft">{topHours.length ? topHours.map(([h, n]) => `${h}: ${n}`).join(" · ") : "Sem agendamentos no mês."}</p>
+          </Card>
+          <Card className="p-5">
+            <h2 className="mb-2 font-semibold">Aniversariantes do mês 🎂</h2>
+            {birthdays.length === 0 && <p className="text-sm text-ink-soft">Nenhum aniversariante registrado neste mês.</p>}
+            {birthdays.map((l) => { const wa = waNumber(l.phone); return (
+              <p key={l.id} className="flex flex-wrap justify-between gap-2 py-1 text-sm">
+                <span>{l.name} · {l.birth_date?.slice(8, 10)}/{l.birth_date?.slice(5, 7)}</span>
+                {wa && <a className="font-medium text-accent-dark hover:underline" target="_blank" rel="noreferrer"
+                  href={`https://wa.me/${wa}?text=${encodeURIComponent(`Feliz aniversário, ${l.name.split(" ")[0]}! 🎂 Você ganhou um cupom especial neste mês. Chama a gente para usar no seu próximo agendamento.`)}`}>
+                  Enviar cupom no WhatsApp</a>}
+              </p>); })}
+          </Card>
+          <Card className="p-5">
+            <h2 className="mb-2 font-semibold">Lista de espera</h2>
+            {(waitlist ?? []).length === 0 && <p className="text-sm text-ink-soft">Ninguém na lista de espera.</p>}
+            {(waitlist ?? []).map((w) => { const wa = waNumber(w.phone); return (
+              <p key={w.id} className="flex flex-wrap justify-between gap-2 py-1 text-sm">
+                <span>{w.name} · {w.business_name}{w.service ? ` · ${w.service}` : ""}</span>
+                {wa && <a className="font-medium text-accent-dark hover:underline" target="_blank" rel="noreferrer"
+                  href={`https://wa.me/${wa}?text=${encodeURIComponent(`Olá, ${w.name.split(" ")[0]}! Abriu um horário na lista de espera. Quer agendar?`)}`}>Chamar no WhatsApp</a>}
+              </p>); })}
+          </Card>
+          <Card className="p-5">
+            <h2 className="mb-2 font-semibold">Satisfação pós-atendimento</h2>
+            {(surveys ?? []).length === 0 && <p className="text-sm text-ink-soft">Nenhuma avaliação ainda. Envie o link de satisfação depois do atendimento.</p>}
+            {(surveys ?? []).map((sv) => (
+              <p key={sv.id} className="py-1 text-sm">{"★".repeat(sv.rating)}{"☆".repeat(5 - sv.rating)} {sv.name || "Cliente"}{sv.comment ? ` — ${sv.comment}` : ""}</p>))}
+          </Card>
+          <Card className="p-5">
+            <h2 className="mb-2 font-semibold">Clube de assinatura — interessados</h2>
+            {(club ?? []).length === 0 && <p className="text-sm text-ink-soft">Nenhum interessado ainda.</p>}
+            {(club ?? []).map((m) => { const wa = waNumber(m.phone); return (
+              <p key={m.id} className="flex flex-wrap justify-between gap-2 py-1 text-sm">
+                <span>{m.name} · {m.plan}</span>
+                {wa && <a className="font-medium text-accent-dark hover:underline" target="_blank" rel="noreferrer"
+                  href={`https://wa.me/${wa}?text=${encodeURIComponent(`Olá, ${m.name.split(" ")[0]}! Vi seu interesse no clube de assinatura (${m.plan}). Quer que eu te explique como funciona?`)}`}>Chamar no WhatsApp</a>}
+              </p>); })}
+          </Card>
+        </div>
       </div>
     </div>
   );
