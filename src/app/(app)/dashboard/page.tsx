@@ -57,19 +57,41 @@ export default async function DashboardPage() {
 
   let fabrisia: { conversa: number; prompt_montado: number; lead_criado: number } | null = null;
   let demoTabs: Record<string, number> | null = null;
+  let visits: {
+    byPage: Record<string, number>;
+    byChannel: Record<string, number>;
+    total: number;
+    last: { page: string; channel: string | null; at: string }[];
+  } | null = null;
   if (isAdmin) {
     const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const { data: events } = await supabase
       .from("fabrisia_events")
-      .select("event, detail")
+      .select("event, detail, channel, created_at")
       .gte("created_at", monthAgo)
+      .order("created_at", { ascending: false })
       .limit(5000);
     if (events) {
       fabrisia = { conversa: 0, prompt_montado: 0, lead_criado: 0 };
       demoTabs = { agendamento: 0, loja: 0, landing: 0, crm: 0 };
+      visits = {
+        byPage: { apresentacao: 0, cartao: 0, demonstracao: 0, checklist: 0, feira: 0, agendamento: 0 },
+        byChannel: {},
+        total: 0,
+        last: [],
+      };
       for (const e of events) {
         if (e.event in fabrisia) fabrisia[e.event as keyof typeof fabrisia]++;
         if (e.event === "demo_aba" && e.detail && e.detail in demoTabs) demoTabs[e.detail]++;
+        if (e.event === "visita" && e.detail && e.detail in visits.byPage) {
+          visits.byPage[e.detail]++;
+          visits.total++;
+          const ch = e.channel ?? "direto";
+          visits.byChannel[ch] = (visits.byChannel[ch] ?? 0) + 1;
+          if (visits.last.length < 10) {
+            visits.last.push({ page: e.detail, channel: e.channel, at: e.created_at });
+          }
+        }
       }
     }
   }
@@ -232,6 +254,56 @@ export default async function DashboardPage() {
             {fabrisia.conversa + fabrisia.prompt_montado > 0
               ? `Conversão conversa → lead: ${Math.round((fabrisia.lead_criado / Math.max(1, fabrisia.conversa + fabrisia.prompt_montado)) * 100)}%.`
               : "As métricas começam a contar a partir de agora."}
+          </p>
+        </section>
+      )}
+
+      {visits && (
+        <section aria-label="Visitas às páginas" className="mt-8">
+          <h2 className="mb-3 text-lg font-semibold">Visitas às páginas · últimos 30 dias</h2>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { label: "Apresentação", value: visits.byPage.apresentacao },
+              { label: "Cartão digital", value: visits.byPage.cartao },
+              { label: "Demonstração", value: visits.byPage.demonstracao },
+              { label: "Checklist", value: visits.byPage.checklist },
+              { label: "Feira/evento", value: visits.byPage.feira },
+              { label: "Agendamento", value: visits.byPage.agendamento },
+            ].map((m) => (
+              <Card key={m.label} className="p-4">
+                <p className="text-sm text-ink-soft">{m.label}</p>
+                <p className="mt-1 text-3xl font-semibold">{m.value}</p>
+              </Card>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-ink-mute">
+            {visits.total > 0
+              ? `Total: ${visits.total} visita${visits.total === 1 ? "" : "s"} · por canal: ${Object.entries(visits.byChannel)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([ch, n]) => `${ch} ${n}`)
+                  .join(" · ")}.`
+              : "Nenhuma visita registrada ainda. Só de abrir a página já conta, mesmo sem clicar em nada."}
+          </p>
+          {visits.last.length > 0 && (
+            <Card className="mt-3 p-4">
+              <p className="mb-2 text-sm font-medium">Últimas visitas</p>
+              <ul className="space-y-1 text-sm text-ink-soft">
+                {visits.last.map((v, i) => (
+                  <li key={i}>
+                    {new Date(v.at).toLocaleString("pt-BR", {
+                      timeZone: "America/Sao_Paulo",
+                      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+                    })}{" "}
+                    · {v.page}
+                    {v.channel ? ` · veio de: ${v.channel}` : " · acesso direto"}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          <p className="mt-2 text-xs text-ink-mute">
+            Visita é anônima: mostra quantas pessoas abriram cada página e de onde vieram, mas não quem são.
+            Quem deixa nome e telefone aparece na lista de clientes que chegaram, no topo do painel.
           </p>
         </section>
       )}

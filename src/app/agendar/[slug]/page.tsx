@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BookingForm } from "@/components/booking/booking-form";
+import { VisitTracker } from "@/components/visit-tracker";
 export const metadata = { title: "Agendamento online" };
 export default async function BookingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -10,6 +11,7 @@ export default async function BookingPage({ params }: { params: Promise<{ slug: 
   const page = data as { business_name: string; services: {name:string;price:number|null;duration:number}[]; busy: string[] };
   return (
     <main className="min-h-screen bg-paper">
+      <VisitTracker page="agendamento" />
       <header className="bg-black px-6 py-10 text-center text-white">
         <p className="text-xs uppercase tracking-widest text-white/60">Agendamento online</p>
         <h1 className="mt-2 text-2xl font-semibold">{page.business_name}</h1>

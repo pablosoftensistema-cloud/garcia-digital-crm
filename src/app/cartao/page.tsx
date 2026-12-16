@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 import { parseChannel, withChannel } from "@/lib/channel";
+import { VisitTracker } from "@/components/visit-tracker";
 
 export const metadata = {
   title: "Pablo Garcia · Garcia Digital",
@@ -18,6 +19,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
   const btn = "flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold";
   return (
     <main className="min-h-screen bg-paper px-4 py-10">
+      <VisitTracker page="cartao" />
       <section className="mx-auto max-w-md overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
         <div className="bg-black px-6 py-8 text-center text-white">
           <img src="/logo-dark.png" alt="Garcia Digital" className="mx-auto h-28 w-auto" />

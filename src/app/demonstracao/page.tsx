@@ -4,6 +4,7 @@ import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 import { DemoApp } from "@/components/demo/demo-app";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { parseChannel } from "@/lib/channel";
+import { VisitTracker } from "@/components/visit-tracker";
 
 export const metadata = {
   title: "Demonstração Garcia Digital · Agendamento, loja, landing page e CRM",
@@ -30,6 +31,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="min-h-screen bg-paper">
+      <VisitTracker page="demonstracao" />
       <header className="bg-black px-6 py-8 text-center text-white">
         <img src="/logo-dark.png" alt="Garcia Digital" className="mx-auto h-24 w-auto" />
         <h1 className="mx-auto mt-4 max-w-md text-2xl font-semibold leading-tight">
