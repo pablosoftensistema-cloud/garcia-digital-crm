@@ -18,9 +18,12 @@ const templates = (origin: string) => [
 ];
 
 export function MessageComposer({
-  recipients, origin, initialMessage,
-}: { recipients: Recipient[]; origin: string; initialMessage?: string }) {
-  const TEMPLATES = templates(origin);
+  recipients, origin, initialMessage, templates: dbTemplates,
+}: {
+  recipients: Recipient[]; origin: string; initialMessage?: string;
+  templates?: { label: string; text: string }[];
+}) {
+  const TEMPLATES = dbTemplates && dbTemplates.length > 0 ? dbTemplates : templates(origin);
   const [source, setSource] = useState("all");
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -39,7 +42,7 @@ export function MessageComposer({
   const toggle = (k: string) => setPicked((p) => { const n = new Set(p); n.has(k) ? n.delete(k) : n.add(k); return n; });
   const chosen = recipients.filter((r) => picked.has(r.key));
 
-  const personalize = (r: Recipient) => message.replaceAll("{nome}", (r.greet || r.name).split(" ")[0]);
+  const personalize = (r: Recipient) => message.replaceAll("{nome}", (r.greet || r.name).split(" ")[0]).replaceAll("{empresa}", r.name);
   const open = (r: Recipient) => {
     const num = waNumber(r.phone);
     if (!num) return;

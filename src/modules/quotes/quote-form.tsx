@@ -6,7 +6,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { saveQuote } from "./actions";
 import { parseMoney } from "@/lib/form";
 import { quoteTotals } from "@/lib/quotes";
-import { formatBRL } from "@/lib/utils";
+import { formatBRL, todayISO } from "@/lib/utils";
+import { addDaysISO } from "@/lib/crm-forte";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -62,7 +63,7 @@ export function QuoteForm({
         <Field label="Título do orçamento" className="md:col-span-2">
           <Input name="title" required defaultValue={initial?.title ?? defaultTitle} placeholder="Ex.: Site institucional + identidade visual" />
         </Field>
-        <Field label="Válido até"><Input name="valid_until" type="date" defaultValue={initial?.valid_until ?? ""} /></Field>
+        <Field label="Válido até" hint="Padrão: 15 dias. O sistema avisa quando estiver vencendo."><Input name="valid_until" type="date" defaultValue={initial?.valid_until ?? addDaysISO(todayISO(), 15)} /></Field>
       </Card>
 
       <Card className="p-6">

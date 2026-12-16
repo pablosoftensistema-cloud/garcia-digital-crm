@@ -63,8 +63,40 @@ export type Lead = {
   estimated_value: number | null;
   notes: string | null;
   client_id: string | null;
+  // Lote 3 (migration 0013); opcionais para não quebrar antes da migration
+  loss_reason?: string | null;
+  loss_detail?: string | null;
+  stage_changed_at?: string | null;
+  won_at?: string | null;
+  lost_at?: string | null;
+  birth_date?: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type LeadTag = { id: string; name: string; color: string };
+
+export type CrmTask = {
+  id: string;
+  title: string;
+  description: string | null;
+  due_date: string | null;
+  priority: "baixa" | "normal" | "alta";
+  status: "open" | "done";
+  assignee_id: string | null;
+  lead_id: string | null;
+  client_id: string | null;
+  created_by: string | null;
+  completed_at: string | null;
+  created_at: string;
+};
+
+export type MonthlyGoal = {
+  id: string;
+  month: string;
+  leads_goal: number;
+  sales_goal: number;
+  sales_value_goal: number | null;
 };
 
 export type Interaction = {

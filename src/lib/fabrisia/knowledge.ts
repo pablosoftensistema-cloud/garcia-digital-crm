@@ -161,6 +161,30 @@ Se perguntarem sobre mandar WhatsApp para vários contatos, explique a tela de M
 Se perguntarem onde fica a chave Pix que aparece no orçamento, explique que ela fica nos dados da empresa, tela restrita a administradores.`,
   },
 
+
+  {
+    title: "CRM forte: busca, tarefas, etiquetas e metas",
+    roles: STAFF,
+    text: `
+A Busca (menu Busca ou a caixinha no menu lateral) procura em todo o CRM de uma vez: clientes, leads, orçamentos, contratos, chamados, tarefas, agenda, produtos e documentos, por nome, empresa, telefone, e-mail, número do orçamento ou protocolo do chamado.
+Em Tarefas ficam os afazeres com prazo e responsável; dá para filtrar por abertas, minhas, vencidas, para hoje e concluídas, e também criar tarefa dentro da ficha do lead ou do cliente. Tarefas vencidas e do dia aparecem no foco do Painel.
+Na ficha do lead dá para aplicar etiquetas coloridas (como Quente, Morno, Frio e VIP), criar etiquetas novas e filtrar o funil por etiqueta. Ao arrastar um lead para Perdido, o sistema pede o motivo da perda, e os motivos mais comuns aparecem no resumo da tela de Leads, junto com o tempo médio em cada etapa e o valor esperado ponderado pela chance de cada etapa.
+Leads podem ser importados por planilha CSV no botão Importar CSV da tela de Leads: o sistema mostra antes quem já existe pelo telefone ou e-mail para não duplicar, e pede a confirmação de que os contatos autorizaram o contato.
+Na ficha do lead também ficam os anexos (foto, PDF ou áudio, com campo para a transcrição do áudio) e a proposta de 1 página em PDF feita a partir do prompt aceito.
+Os modelos de WhatsApp por situação (primeiro contato, retorno, proposta enviada, negociação, pós-venda e outros) ficam em Modelos WhatsApp e aparecem na ficha do lead, na ficha do cliente e em Mensagens, com a variável {nome} trocada pelo primeiro nome da pessoa. O envio continua assistido, conversa por conversa.
+Lead novo e chamado novo geram aviso no painel (sininho no canto da tela) e, se a pessoa autorizar, notificação do navegador, sem serviço pago.
+O Painel mostra a meta do mês de leads e de vendas fechadas, com barra de progresso; quem define a meta é o administrador, no próprio cartão do Painel.
+Orçamento pode ser duplicado com um clique no botão Duplicar, nasce com validade de 15 dias e o sistema avisa quando está vencido ou vencendo, com botão para prorrogar a validade.
+A ficha do cliente tem o histórico completo em linha do tempo: lead de origem, conversas, orçamentos, contratos, chamados, documentos, compromissos e tarefas em ordem de data.
+O contrato pode ser assinado pelo celular: em Assinar pelo celular, o cliente desenha a assinatura com o dedo, confirma a declaração e o registro fica guardado e aparece no contrato e no documento. É assinatura eletrônica simples, sem certificado ICP-Brasil.`,
+  },
+  {
+    title: "Exportação e backup (somente administrador)",
+    roles: ADMIN,
+    text: `
+Em Exportação e backup, restrito a administradores, dá para baixar o backup completo do CRM em JSON e planilhas CSV por assunto (clientes, leads, orçamentos, contratos, chamados, financeiro e outros). O arquivo contém dados de clientes e do financeiro, então deve ser guardado em lugar seguro. Os arquivos anexados continuam no armazenamento do Supabase; no backup vão os registros deles.`,
+  },
+
   // ---------- Somente administrador ----------
   {
     title: "Financeiro (somente administrador)",

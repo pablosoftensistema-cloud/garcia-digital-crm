@@ -5,6 +5,10 @@ import { Card } from "@/components/ui/card";
 import { formatBRL, todayISO } from "@/lib/utils";
 import { waNumber } from "@/lib/contacts";
 import { cargoLabel } from "@/lib/profile-label";
+import { monthRange } from "@/lib/utils";
+import { quoteExpiry, weightedValue } from "@/lib/crm-forte";
+import { MonthlyGoalCard } from "@/modules/crm-forte/panels";
+import type { MonthlyGoal } from "@/types/database";
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
@@ -37,8 +41,36 @@ export default async function DashboardPage() {
       : Promise.resolve({ data: null }),
   ]);
 
+  const { ym, startTs, endTs } = monthRange();
+  const monthLabel = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" })
+    .format(new Date(`${ym}-15T12:00:00-03:00`));
+  const [
+    { data: goalRow }, leadsMonth, { data: approvedQuotes }, { data: openQuotes }, { data: openTasks },
+  ] = await Promise.all([
+    supabase.from("monthly_goals").select("*").eq("month", `${ym}-01`).maybeSingle(),
+    supabase.from("leads").select("*", count).gte("created_at", startTs).lt("created_at", endTs),
+    supabase.from("quotes").select("id, discount").eq("status", "approved")
+      .gte("approved_at", startTs).lt("approved_at", endTs),
+    supabase.from("quotes").select("id, valid_until, status").in("status", ["draft", "sent"]).not("valid_until", "is", null),
+    supabase.from("crm_tasks").select("id, due_date, assignee_id").eq("status", "open").limit(500),
+  ]);
+  const approvedIds = (approvedQuotes ?? []).map((q) => q.id);
+  const { data: approvedLines } = approvedIds.length
+    ? await supabase.from("quote_items").select("quote_id, quantity, unit_price, recurring").in("quote_id", approvedIds)
+    : { data: [] };
+  const salesValue = (approvedQuotes ?? []).reduce((sum, q) => {
+    const lines = (approvedLines ?? []).filter((l) => l.quote_id === q.id && !l.recurring);
+    const gross = lines.reduce((acc, l) => acc + Number(l.quantity) * Number(l.unit_price), 0);
+    return sum + Math.max(0, gross - Number(q.discount ?? 0));
+  }, 0);
+  const expiringQuotes = (openQuotes ?? []).filter((q) =>
+    ["soon", "expired"].includes(quoteExpiry(q.valid_until, q.status, today).state));
+  const overdueTasks = (openTasks ?? []).filter((t) => t.due_date && t.due_date < today);
+  const todayTasks = (openTasks ?? []).filter((t) => t.due_date === today);
+
   const openLeads = leads.data ?? [];
   const pipelineValue = openLeads.reduce((sum, l) => sum + Number(l.estimated_value ?? 0), 0);
+  const pipelineWeighted = openLeads.reduce((sum, l) => sum + weightedValue(l.estimated_value, l.stage), 0);
   const newLeads = openLeads.filter((l) => l.stage === "new");
   const unassigned = openLeads.filter((l) => !l.owner_id);
   const stale = openLeads.filter((l) => l.updated_at < weekAgo);
@@ -100,6 +132,7 @@ export default async function DashboardPage() {
     { label: "Clientes ativos", value: clients.count ?? 0, href: "/clients" },
     { label: "Leads em negociação", value: openLeads.length, href: "/leads" },
     { label: "Valor em negociação", value: formatBRL(pipelineValue), href: "/leads" },
+    { label: "Valor esperado (ponderado)", value: formatBRL(pipelineWeighted), href: "/leads" },
     { label: "Contratos ativos", value: contracts.count ?? 0, href: "/contracts" },
     { label: "Chamados pendentes", value: tickets.count ?? 0, href: "/tickets" },
     ...(recurring !== null
@@ -137,6 +170,20 @@ export default async function DashboardPage() {
       value: sentQuotes.count ?? 0,
       href: "/quotes?status=sent",
       hint: "Vale um retorno gentil para quem ainda não respondeu.",
+    },
+    {
+      label: "Orçamentos vencidos ou vencendo",
+      value: expiringQuotes.length,
+      href: "/quotes?vencendo=1",
+      hint: "Validade acabando: prorrogue ou cobre uma resposta gentil.",
+    },
+    {
+      label: "Tarefas vencidas ou para hoje",
+      value: overdueTasks.length + todayTasks.length,
+      href: overdueTasks.length > 0 ? "/tarefas?filtro=vencidas" : "/tarefas?filtro=hoje",
+      hint: overdueTasks.length > 0
+        ? `${overdueTasks.length} vencida${overdueTasks.length === 1 ? "" : "s"} · ${todayTasks.length} para hoje.`
+        : "Nenhuma tarefa vencida. Veja as de hoje.",
     },
     {
       label: "Chamados pendentes",
@@ -201,6 +248,18 @@ export default async function DashboardPage() {
             })}
           </div>
         )}
+      </section>
+
+      <section aria-label="Meta do mês" className="mb-8">
+        <MonthlyGoalCard
+          monthLabel={monthLabel}
+          monthValue={ym}
+          goal={(goalRow as MonthlyGoal | null) ?? null}
+          leadsThisMonth={leadsMonth.count ?? 0}
+          salesThisMonth={(approvedQuotes ?? []).length}
+          salesValueThisMonth={salesValue}
+          isAdmin={isAdmin}
+        />
       </section>
 
       <section aria-label="Foco de hoje" className="mb-8">

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users, LogOut, Building2, UserCog } from "lucide-react";
+import { Users, LogOut, Building2, UserCog, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/auth-actions";
 import { NAV_ITEMS as items } from "./nav-items";
 
 export function Sidebar({
-  name, cargo, initials, role, newLeads = 0,
-}: { name: string; cargo: string; initials: string; role: "admin" | "employee"; newLeads?: number }) {
+  name, cargo, initials, role, newLeads = 0, newTickets = 0,
+}: { name: string; cargo: string; initials: string; role: "admin" | "employee"; newLeads?: number; newTickets?: number }) {
   const pathname = usePathname();
   const link = (href: string, label: string, Icon: typeof Users, badge = 0) => {
     const active = pathname === href || pathname.startsWith(href + "/");
@@ -37,8 +37,17 @@ export function Sidebar({
       <Link href="/dashboard" className="block px-5 pb-3 pt-5" aria-label="Garcia Digital — início">
         <img src="/logo.png" alt="Garcia Digital" className="h-auto w-36" />
       </Link>
+      <form action="/busca" method="get" role="search" className="px-3 pt-1">
+        <label className="relative block">
+          <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-white/50" aria-hidden />
+          <input
+            name="q" placeholder="Buscar no CRM..." aria-label="Buscar em todo o CRM"
+            className="h-9 w-full rounded-md border border-white/15 bg-white/10 pl-8 pr-3 text-sm text-white placeholder:text-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          />
+        </label>
+      </form>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pt-2">
-        {items.filter((i) => !i.adminOnly || role === "admin").map((i) => link(i.href, i.label, i.icon, i.href === "/leads" ? newLeads : 0))}
+        {items.filter((i) => !i.adminOnly || role === "admin").map((i) => link(i.href, i.label, i.icon, i.href === "/leads" ? newLeads : i.href === "/tickets" ? newTickets : 0))}
       </nav>
       <div className="space-y-0.5 border-t border-white/10 px-3 pt-3">
         {link("/profile", "Meu perfil", UserCog)}

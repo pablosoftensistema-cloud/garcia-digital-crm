@@ -1,23 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileText, MessageCircle, Pencil, Send } from "lucide-react";
+import { Copy, FileText, MessageCircle, Pencil, Send } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { ApproveForm } from "@/modules/quotes/approve-form";
 import { DeleteQuoteButton } from "@/modules/quotes/delete-quote-button";
-import { createContractFromQuote, markSent, rejectQuote, reopenQuote } from "@/modules/quotes/actions";
+import { createContractFromQuote, duplicateQuote, extendQuoteValidity, markSent, rejectQuote, reopenQuote } from "@/modules/quotes/actions";
 import { quoteStatus, quoteTotals } from "@/lib/quotes";
 import { waNumber } from "@/lib/contacts";
 import { methodLabel } from "@/lib/form";
 import { getOrigin, isLocalOrigin } from "@/lib/origin";
-import { formatBRL, formatDate } from "@/lib/utils";
+import { formatBRL, formatDate, todayISO } from "@/lib/utils";
+import { quoteExpiry } from "@/lib/crm-forte";
 
-export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function QuotePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erro?: string }> }) {
   const profile = await requireStaff();
   const isAdmin = profile.role === "admin";
   const { id } = await params;
+  const { erro } = await searchParams;
   const supabase = await createClient();
 
   const [{ data: q }, { data: lines }, { data: contract }] = await Promise.all([
@@ -35,6 +37,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   const items = (lines ?? []).map((l) => ({ ...l, quantity: Number(l.quantity), unit_price: Number(l.unit_price) }));
   const t = quoteTotals(items, Number(q.discount));
   const approved = q.status === "approved";
+  const expiry = quoteExpiry(q.valid_until, q.status, todayISO());
 
   const origin = await getOrigin();
   const link = `${origin}/o/${q.share_token}`;
@@ -60,6 +63,9 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={`/quotes/${id}/document`} className={linkButtonClass("outline")}><FileText size={15} /> PDF / imprimir</Link>
+          <form action={duplicateQuote.bind(null, id)}>
+            <Button type="submit" variant="outline"><Copy size={15} /> Duplicar</Button>
+          </form>
           {wa && (
             <a href={`https://wa.me/${wa}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener" className={linkButtonClass("outline")}>
               <MessageCircle size={15} /> Enviar com link do PDF
@@ -70,6 +76,29 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
         </div>
       </div>
 
+      {erro === "duplicar" && (
+        <p role="alert" className="mb-4 rounded-md bg-danger-tint p-3 text-sm text-danger">
+          Não foi possível duplicar o orçamento. Tente novamente.
+        </p>
+      )}
+      {(expiry.state === "expired" || expiry.state === "soon") && (
+        <div className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md p-3 text-sm ${expiry.state === "expired" ? "bg-danger-tint text-danger" : "bg-warn-tint text-warn"}`}>
+          <p>
+            <strong>{expiry.label}.</strong>{" "}
+            {expiry.state === "expired"
+              ? "Este orçamento perdeu a validade; prorrogue antes de cobrar uma resposta do cliente."
+              : "A validade está acabando; vale um retorno gentil ao cliente."}
+          </p>
+          <form action={extendQuoteValidity.bind(null, id)}>
+            <Button type="submit" variant="outline">Prorrogar validade (+15 dias)</Button>
+          </form>
+        </div>
+      )}
+      {!q.valid_until && !approved && (
+        <p className="mb-4 rounded-md bg-warn-tint p-3 text-sm text-warn">
+          Este orçamento está sem data de validade. Edite e defina uma validade para o sistema avisar quando estiver vencendo.
+        </p>
+      )}
       {isLocalOrigin(origin) && (
         <p className="mb-4 rounded-md bg-warn-tint p-3 text-sm text-warn">
           O link do PDF enviado ao cliente só abre depois que o CRM estiver publicado na Vercel. Em testes no seu computador, ele não funciona para outras pessoas.

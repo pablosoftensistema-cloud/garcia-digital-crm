@@ -1,10 +1,11 @@
 import { quoteTotals } from "@/lib/quotes";
 import { methodLabel } from "@/lib/form";
-import { formatBRL, formatDate, formatDocument } from "@/lib/utils";
+import { formatBRL, formatDate, formatDocument, todayISO } from "@/lib/utils";
+import { quoteExpiry } from "@/lib/crm-forte";
 
 export type QuoteDoc = {
   number: string; title: string; notes: string | null; valid_until: string | null; discount: number;
-  payment_method: string | null; installments: number | null; created_at: string;
+  payment_method: string | null; installments: number | null; created_at: string; status?: string;
   party_name: string; party_contact: string | null; party_document: string | null;
   party_email: string | null; party_phone: string | null;
   items: { description: string; quantity: number; unit_price: number; recurring: boolean }[];
@@ -29,6 +30,11 @@ export function QuoteDocument({ q }: { q: QuoteDoc }) {
         </div>
       </header>
 
+      {quoteExpiry(q.valid_until, q.status ?? "sent", todayISO()).state === "expired" && (
+        <p className="border-b border-line bg-warn-tint px-8 py-3 text-sm text-warn">
+          Este orçamento venceu em {formatDate(q.valid_until)}. Fale com a Garcia Digital para renovar as condições.
+        </p>
+      )}
       <div className="space-y-6 p-8">
         <section className="grid gap-6 sm:grid-cols-2">
           <div>

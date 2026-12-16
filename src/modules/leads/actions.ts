@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin, requireProfile } from "@/lib/auth";
 import { STAGES } from "./constants";
+import { LOSS_REASONS } from "@/lib/crm-forte";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -33,6 +34,10 @@ export async function saveLead(id: string | null, _prev: FormState, fd: FormData
   }
 
   const stage = String(fd.get("stage"));
+  const lossReason = text(fd, "loss_reason");
+  if (stage === "lost" && !(LOSS_REASONS as readonly string[]).includes(lossReason ?? "")) {
+    return { error: "Informe o motivo da perda para marcar o lead como perdido." };
+  }
   const payload = {
     name,
     company: text(fd, "company"),
@@ -45,6 +50,8 @@ export async function saveLead(id: string | null, _prev: FormState, fd: FormData
     stage: STAGES.some((s) => s.value === stage) ? stage : "new",
     estimated_value: estimated,
     notes: text(fd, "notes"),
+    loss_reason: stage === "lost" ? lossReason : null,
+    loss_detail: stage === "lost" ? text(fd, "loss_detail") : null,
   };
 
   const supabase = await createClient();
@@ -68,12 +75,21 @@ export async function saveLead(id: string | null, _prev: FormState, fd: FormData
   }
 
   let leadId = id;
+  const { loss_reason: _lr, loss_detail: _ld, ...legacyPayload } = payload;
+  const missingColumn = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
   if (id) {
-    const { error } = await supabase.from("leads").update(payload).eq("id", id);
+    let { error } = await supabase.from("leads").update(payload).eq("id", id);
+    if (missingColumn(error)) {
+      // Migration 0013 ainda não aplicada: salva sem os campos novos.
+      ({ error } = await supabase.from("leads").update(legacyPayload).eq("id", id));
+    }
     if (error) return { error: "Não foi possível salvar. Tente novamente." };
   } else {
-    const { data, error } = await supabase.from("leads").insert(payload).select("id").single();
-    if (error) return { error: "Não foi possível salvar. Tente novamente." };
+    let { data, error } = await supabase.from("leads").insert(payload).select("id").single();
+    if (missingColumn(error)) {
+      ({ data, error } = await supabase.from("leads").insert(legacyPayload).select("id").single());
+    }
+    if (error || !data) return { error: "Não foi possível salvar. Tente novamente." };
     leadId = data.id;
   }
 
@@ -85,15 +101,30 @@ export async function changeStage(leadId: string, fd: FormData) {
   const profile = await requireStaff();
   const stage = String(fd.get("stage"));
   if (!STAGES.some((s) => s.value === stage)) return;
+  const lossReason = text(fd, "loss_reason");
+  const lossDetail = text(fd, "loss_detail");
+  if (stage === "lost" && !(LOSS_REASONS as readonly string[]).includes(lossReason ?? "")) {
+    redirect(`/leads/${leadId}?erro=motivo-perda`);
+  }
 
   const supabase = await createClient();
   const { data: before } = await supabase.from("leads").select("stage").eq("id", leadId).single();
   if (!before || before.stage === stage) return;
 
-  await supabase.from("leads").update({ stage }).eq("id", leadId);
+  const update = stage === "lost"
+    ? { stage, loss_reason: lossReason, loss_detail: lossDetail }
+    : { stage, loss_reason: null, loss_detail: null };
+  const { error } = await supabase.from("leads").update(update).eq("id", leadId);
+  if (error?.code === "42703" || error?.code === "PGRST204") {
+    await supabase.from("leads").update({ stage }).eq("id", leadId);
+  }
   const label = STAGES.find((s) => s.value === stage)!.label;
   await supabase.from("interactions").insert({
-    lead_id: leadId, kind: "note", summary: `Estágio alterado para "${label}".`, created_by: profile.id,
+    lead_id: leadId, kind: "note",
+    summary: stage === "lost"
+      ? `Estágio alterado para "Perdido". Motivo: ${lossReason}${lossDetail ? ` — ${lossDetail}` : ""}.`
+      : `Estágio alterado para "${label}".`,
+    created_by: profile.id,
   });
   revalidatePath("/leads");
   revalidatePath(`/leads/${leadId}`);
@@ -163,8 +194,10 @@ export async function deleteLead(leadId: string) {
 }
 
 /** Move o lead de estágio (arrastar e soltar no funil). */
-export async function moveLeadStage(leadId: string, stage: string) {
+export async function moveLeadStage(leadId: string, stage: string, lossReason?: string, lossDetail?: string) {
   const fd = new FormData();
   fd.set("stage", stage);
+  if (lossReason) fd.set("loss_reason", lossReason);
+  if (lossDetail) fd.set("loss_detail", lossDetail);
   await changeStage(leadId, fd);
 }
