@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, Target, FileSignature, LifeBuoy, FolderOpen, Wallet, CalendarDays,
   ReceiptText, Package, MessageCircle, Megaphone, Crosshair, Search, ListTodo,
-  MessagesSquare, DatabaseBackup, MonitorSmartphone, Store, type LucideIcon,
+  MessagesSquare, DatabaseBackup, MonitorSmartphone, Store, TrendingUp, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean };
@@ -24,6 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/messages", label: "Mensagens", icon: MessageCircle },
   { href: "/modelos-whatsapp", label: "Modelos WhatsApp", icon: MessagesSquare },
   { href: "/marketing", label: "Marketing", icon: Megaphone },
+  { href: "/crescimento", label: "Crescimento", icon: TrendingUp, adminOnly: true },
   { href: "/finance", label: "Financeiro", icon: Wallet, adminOnly: true },
   { href: "/agenda", label: "Agenda e relatórios", icon: CalendarDays },
   { href: "/backup", label: "Exportação e backup", icon: DatabaseBackup, adminOnly: true },

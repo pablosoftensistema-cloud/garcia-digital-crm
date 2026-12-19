@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { rateLimited } from "@/lib/fabrisia/session";
 import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
+import { parseChannel } from "@/lib/channel";
 
 export const runtime = "nodejs";
 
@@ -40,15 +41,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Muitos envios em pouco tempo. Aguarde um pouco." }, { status: 429 });
   }
 
-  let body: { name?: unknown; phone?: unknown; interest?: unknown; consent?: unknown; contact_ref?: unknown; origin?: unknown };
+  let body: { name?: unknown; phone?: unknown; interest?: unknown; consent?: unknown; contact_ref?: unknown; origin?: unknown; channel?: unknown };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
   }
 
-  const cfg = ORIGINS[String(body.origin ?? "")];
-  if (!cfg) return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
+  const base = ORIGINS[String(body.origin ?? "")];
+  if (!base) return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
+  // Item 92: canal ?o= da página (ex.: checklist aberto pelo link do
+  // Google) tem prioridade sobre o canal padrão da captação.
+  const channel = parseChannel(typeof body.channel === "string" ? body.channel : null);
+  const cfg = channel
+    ? { ...base, channel, source: `${base.source} (${channel})` }
+    : base;
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
   const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
   const interest = typeof body.interest === "string" ? body.interest.trim().slice(0, 300) : "";

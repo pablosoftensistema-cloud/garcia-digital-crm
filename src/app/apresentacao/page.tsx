@@ -10,6 +10,9 @@ import { BudgetCalculator } from "@/components/presentation/budget-calculator";
 import { ListenPresentation } from "@/components/presentation/listen-presentation";
 import { VisitTracker } from "@/components/visit-tracker";
 import { LANGS, LANG_LABELS, PRESENTATION, parseLang, presentationHref } from "@/lib/i18n";
+import { getPublicGrowth } from "@/lib/growth";
+import { GrowthSections } from "@/components/presentation/growth-sections";
+import { Remarketing } from "@/components/remarketing";
 
 export const metadata = {
   title: "Garcia Digital · Sites, lojas, aplicativos e sistemas para o seu negócio",
@@ -41,8 +44,10 @@ export default async function PresentationPage({ searchParams }: { searchParams:
   const channel = parseChannel(o);
   const name = (n ?? "").replace(/[^\p{L}\s'-]/gu, "").trim().slice(0, 40);
   const supabase = await createClient();
-  const [{ data: co }, { data: products }] = await Promise.all([
+  const [{ data: co }, { data: products }, { growth, blocks }] = await Promise.all([
     supabase.rpc("public_company"), supabase.rpc("public_products"),
+    // Lote 7: seções que dependem de material real (ocultas sem conteúdo)
+    getPublicGrowth(),
   ]);
   const catalog = (Array.isArray(products) ? products : []) as { name: string; price: number; recurring?: boolean; description?: string }[];
   const priceFrom = (kw: string) => {
@@ -87,11 +92,11 @@ export default async function PresentationPage({ searchParams }: { searchParams:
             label={t.buildPrompt}
             className="inline-flex h-11 items-center gap-2 rounded-md border border-white/30 px-6 text-sm font-semibold text-white hover:bg-white/10"
           />
-          <a href="/agendar/garcia-digital" className="inline-flex h-11 items-center gap-2 rounded-md bg-white px-6 text-sm font-semibold text-black hover:bg-white/85">
+          <a href={withChannel("/agendar/garcia-digital", channel)} className="inline-flex h-11 items-center gap-2 rounded-md bg-white px-6 text-sm font-semibold text-black hover:bg-white/85">
             <CalendarCheck size={17} /> {t.reserve}
           </a>
           <ListenPresentation className="inline-flex h-11 items-center gap-2 rounded-md border border-white/30 px-6 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-50" />
-          <a href="/contato?o=apresentacao" className="inline-flex h-11 items-center rounded-md border border-white/30 px-6 text-sm font-semibold hover:bg-white/10">
+          <a href={withChannel("/contato", channel ?? "apresentacao")} className="inline-flex h-11 items-center rounded-md border border-white/30 px-6 text-sm font-semibold hover:bg-white/10">
             {t.quote}
           </a>
         </div>
@@ -130,7 +135,7 @@ export default async function PresentationPage({ searchParams }: { searchParams:
               label={t.offerButton}
               className="inline-flex h-11 items-center gap-2 rounded-md bg-accent px-6 text-sm font-semibold text-white hover:bg-accent-dark"
             />
-            <a href="/agendar/garcia-digital" className="inline-flex h-11 items-center gap-2 rounded-md border border-white/30 px-6 text-sm font-semibold hover:bg-white/10">
+            <a href={withChannel("/agendar/garcia-digital", channel)} className="inline-flex h-11 items-center gap-2 rounded-md border border-white/30 px-6 text-sm font-semibold hover:bg-white/10">
               <CalendarCheck size={17} /> {t.reserve}
             </a>
           </div>
@@ -143,6 +148,10 @@ export default async function PresentationPage({ searchParams }: { searchParams:
           <BudgetCalculator products={catalog} />
         </div>
       </section>
+
+      {/* Lote 7: promoção, avaliações, depoimentos, trabalhos, antes/depois,
+          vídeo e garantia — cada seção só existe com conteúdo real ativado */}
+      <GrowthSections growth={growth} blocks={blocks} />
 
       <section className="mx-auto max-w-5xl px-6 pb-14">
         <h2 className="mb-2 text-center text-2xl font-semibold">{t.examplesTitle}</h2>
@@ -215,7 +224,7 @@ export default async function PresentationPage({ searchParams }: { searchParams:
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
             {t.checklistText}
           </p>
-          <a href="/checklist" className="mt-5 inline-flex h-11 items-center rounded-md bg-black px-6 text-sm font-semibold text-white hover:bg-ink">
+          <a href={withChannel("/checklist", channel)} className="mt-5 inline-flex h-11 items-center rounded-md bg-black px-6 text-sm font-semibold text-white hover:bg-ink">
             {t.checklistButton}
           </a>
         </div>
@@ -242,7 +251,7 @@ export default async function PresentationPage({ searchParams }: { searchParams:
               <MessageCircle size={17} /> {t.whatsapp}
             </a>
           )}
-          <a href="/contato?o=apresentacao" className="inline-flex h-11 items-center rounded-md border border-line bg-white px-6 text-sm font-semibold hover:bg-paper">{t.leaveData}</a>
+          <a href={withChannel("/contato", channel ?? "apresentacao")} className="inline-flex h-11 items-center rounded-md border border-line bg-white px-6 text-sm font-semibold hover:bg-paper">{t.leaveData}</a>
         </div>
       </section>
 
@@ -252,6 +261,12 @@ export default async function PresentationPage({ searchParams }: { searchParams:
 
       <WhatsAppFloat link={waLink} />
       <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} page="apresentacao" />
+      {/* Remarketing (98): sem ID/ligado pelo admin, não renderiza nada;
+          com ID, só carrega após consentimento do visitante */}
+      <Remarketing
+        metaPixelId={growth.remarketing?.meta_pixel_id}
+        googleAdsId={growth.remarketing?.google_ads_id}
+      />
     </main>
   );
 }

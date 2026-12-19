@@ -58,7 +58,11 @@ export async function updateSession(request: NextRequest) {
     path === "/contato" ||
     path === "/checklist" ||
     path === "/feira" ||
-    path === "/api/captacao";
+    path === "/api/captacao" ||
+    // Lote 7 (item 99): página pública do parceiro e sua captação,
+    // com as mesmas proteções das outras páginas de cliente.
+    path.startsWith("/parceiro/") ||
+    path === "/api/parceiro";
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin, requireProfile } from "@/lib/auth";
 import { STAGES } from "./constants";
 import { LOSS_REASONS } from "@/lib/crm-forte";
+import { parseChannel } from "@/lib/channel";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -46,6 +47,8 @@ export async function saveLead(id: string | null, _prev: FormState, fd: FormData
     email: text(fd, "email"),
     phone: text(fd, "phone"),
     source: text(fd, "source"),
+    // Item 92/100: canal explícito ou null (trigger deduz da origem)
+    channel: parseChannel(text(fd, "channel")),
     owner_id: text(fd, "owner_id"),
     stage: STAGES.some((s) => s.value === stage) ? stage : "new",
     estimated_value: estimated,
@@ -75,7 +78,7 @@ export async function saveLead(id: string | null, _prev: FormState, fd: FormData
   }
 
   let leadId = id;
-  const { loss_reason: _lr, loss_detail: _ld, ...legacyPayload } = payload;
+  const { loss_reason: _lr, loss_detail: _ld, channel: _ch, ...legacyPayload } = payload;
   const missingColumn = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
   if (id) {
     let { error } = await supabase.from("leads").update(payload).eq("id", id);

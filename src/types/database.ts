@@ -74,8 +74,62 @@ export type Lead = {
   won_at?: string | null;
   lost_at?: string | null;
   birth_date?: string | null;
+  // Lote 7 (migration 0017); opcionais para não quebrar antes da migration
+  channel?: string | null;
+  partner_id?: string | null;
   created_at: string;
   updated_at: string;
+};
+
+// Lote 7 — Crescimento (migration 0017)
+export type Partner = {
+  id: string;
+  name: string;
+  business_name: string | null;
+  phone: string | null;
+  email: string | null;
+  code: string;
+  commission_note: string | null;
+  notes: string | null;
+  active: boolean;
+  created_at: string;
+};
+
+export type PresentationBlock = {
+  id: string;
+  kind: "depoimento" | "trabalho" | "antes_depois";
+  title: string | null;
+  body: string | null;
+  author_name: string | null;
+  author_business: string | null;
+  rating: number | null;
+  image_url: string | null;
+  image_before_url: string | null;
+  image_after_url: string | null;
+  link_url: string | null;
+  enabled: boolean;
+  position: number;
+  created_at: string;
+};
+
+export type GrowthSettings = {
+  id: boolean;
+  remarketing_enabled: boolean;
+  meta_pixel_id: string | null;
+  google_ads_id: string | null;
+  google_reviews_url: string | null;
+  google_rating: number | null;
+  google_reviews_count: number | null;
+  video_enabled: boolean;
+  video_title: string | null;
+  video_url: string | null;
+  promo_enabled: boolean;
+  promo_title: string | null;
+  promo_text: string | null;
+  promo_ends_at: string | null;
+  guarantee_enabled: boolean;
+  guarantee_title: string | null;
+  guarantee_text: string | null;
 };
 
 export type LeadTag = { id: string; name: string; color: string };

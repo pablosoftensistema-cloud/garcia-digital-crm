@@ -39,6 +39,8 @@ export function PublicLeadForm({
           contact_ref: fd.get("contact_ref"),
           origin,
           interest,
+          // Item 92: canal ?o= da URL acompanha o lead
+          channel: new URLSearchParams(window.location.search).get("o"),
         }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: string; wa?: string | null; error?: string } | null;

@@ -2,17 +2,7 @@ import Link from "next/link";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
-
-const CHANNEL_LABEL: Record<string, string> = {
-  status: "Status do WhatsApp",
-  google: "Google",
-  grupo: "Grupo local",
-  instagram: "Instagram",
-  qr: "QR Code",
-  cartao: "Cartão digital",
-  apresentacao: "Apresentação",
-  demonstracao: "Demonstração",
-};
+import { CHANNEL_LABELS as CHANNEL_LABEL } from "@/lib/channel";
 
 type EventRow = {
   id: number;

@@ -21,4 +21,7 @@ export const KINDS = [
 
 export const kindLabel = (k: string) => KINDS.find((x) => x.value === k)?.label ?? k;
 
-export const SOURCES = ["Indicação", "Instagram", "Google", "WhatsApp", "Site", "Evento", "Outro"];
+export const SOURCES = [
+  "Indicação", "Instagram", "Facebook", "Google", "WhatsApp", "Status do WhatsApp",
+  "Grupo local", "QR Code impresso", "Cartão digital", "Parceiro", "Site", "Evento", "Outro",
+];
