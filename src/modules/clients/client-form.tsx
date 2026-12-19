@@ -38,6 +38,13 @@ export function ClientForm({ client }: { client?: Client }) {
         <Field label="E-mail" className="md:col-span-2">
           <Input name="email" type="email" defaultValue={client?.email ?? ""} />
         </Field>
+        <Field label="Data de nascimento (opcional)" hint="Para a mensagem de aniversário, com autorização.">
+          <Input name="birth_date" type="date" defaultValue={client?.birth_date ?? ""} />
+        </Field>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+          <input type="checkbox" name="birthday_opt_in" defaultChecked={!!client?.birthday_opt_in} className="size-4 accent-accent" />
+          Cliente autorizou mensagem de aniversário
+        </label>
       </Card>
 
       <Card className="grid gap-4 p-6 md:grid-cols-6">

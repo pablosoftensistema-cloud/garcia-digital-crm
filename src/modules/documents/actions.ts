@@ -18,6 +18,13 @@ export async function uploadDocument(_prev: FormState, fd: FormData): Promise<Fo
   if (file.size > MAX_FILE_BYTES) return { error: "O arquivo passa de 10 MB." };
 
   const supabase = await createClient();
+  // 68 · Arquivo do projeto: o projeto precisa ser do mesmo cliente.
+  const project_id = text(fd, "project_id");
+  if (project_id) {
+    const { data: project } = await supabase.from("portal_projects")
+      .select("id").eq("id", project_id).eq("client_id", client_id).maybeSingle();
+    if (!project) return { error: "Esse projeto não é desse cliente." };
+  }
   const path = `${client_id}/${crypto.randomUUID()}-${safeName(file.name)}`;
   const { error: upErr } = await supabase.storage
     .from("documents")
@@ -32,6 +39,7 @@ export async function uploadDocument(_prev: FormState, fd: FormData): Promise<Fo
     mime_type: file.type || null,
     size_bytes: file.size,
     visible_to_client: fd.get("visible_to_client") === "on",
+    project_id,
     uploaded_by: profile.id,
   });
   if (error) {
@@ -40,6 +48,8 @@ export async function uploadDocument(_prev: FormState, fd: FormData): Promise<Fo
   }
 
   revalidatePath("/documents");
+  revalidatePath("/portal/projeto");
+  revalidatePath("/portal-clientes");
   return { ok: "Documento enviado." };
 }
 

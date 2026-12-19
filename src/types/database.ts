@@ -35,6 +35,10 @@ export type Client = {
   booking_lunch_end: number | null;
   booking_professionals: string | null;
   booking_club_plans: string | null;
+  // Lote 5 (migration 0015); opcionais para não quebrar antes da migration
+  birth_date?: string | null;
+  birthday_opt_in?: boolean;
+  birthday_last_sent_year?: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -138,4 +142,62 @@ export type Interaction = {
   summary: string;
   occurred_at: string;
   created_by: string | null;
+};
+
+// ───────── Lote 5 — Portal do cliente (migration 0015) ─────────
+export type PortalProject = {
+  id: string; client_id: string; title: string; description: string | null;
+  status: "active" | "paused" | "done" | "cancelled";
+  visible_to_client: boolean; created_at: string; updated_at: string;
+};
+
+export type PortalProjectStage = {
+  id: string; project_id: string; title: string; description: string | null;
+  status: "pending" | "in_progress" | "done"; position: number;
+  due_date: string | null; completed_at: string | null; created_at: string;
+};
+
+export type PortalApproval = {
+  id: string; client_id: string; project_id: string | null;
+  document_id: string | null; title: string; description: string | null;
+  preview_url: string | null;
+  status: "pending" | "approved" | "changes_requested";
+  client_comment: string | null; decided_at: string | null; created_at: string;
+};
+
+export type PortalMessage = {
+  id: string; client_id: string; author_id: string | null;
+  author_role: "client" | "staff"; body: string;
+  read_by_staff_at: string | null; read_by_client_at: string | null;
+  created_at: string;
+};
+
+export type PortalReferral = {
+  id: string; referrer_client_id: string; referred_name: string;
+  referred_phone: string; referred_email: string | null; notes: string | null;
+  consent: boolean; status: "new" | "contacted" | "converted" | "rejected";
+  lead_id: string | null; created_at: string;
+};
+
+export type PortalSatisfaction = {
+  id: string; client_id: string; rating: number; comment: string | null;
+  allow_contact: boolean; created_at: string;
+};
+
+export type PortalMaintenance = {
+  id: string; client_id: string; title: string; description: string | null;
+  scheduled_date: string; recurrence_months: number | null;
+  status: "scheduled" | "done" | "cancelled"; done_at: string | null;
+  created_at: string;
+};
+
+export type PortalAnnouncement = {
+  id: string; title: string; body: string; link_url: string | null;
+  link_label: string | null; published: boolean;
+  published_at: string | null; expires_at: string | null; created_at: string;
+};
+
+export type PortalTrainingVideo = {
+  id: string; title: string; description: string | null; video_url: string;
+  position: number; published: boolean; created_at: string;
 };

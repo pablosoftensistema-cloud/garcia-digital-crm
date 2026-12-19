@@ -18,23 +18,25 @@ export default async function DocumentsPage({
 
   let query = supabase
     .from("documents")
-    .select("id, name, category, size_bytes, visible_to_client, created_at, clients(name)")
+    .select("id, name, category, size_bytes, visible_to_client, project_id, created_at, clients(name)")
     .order("created_at", { ascending: false })
     .limit(300);
   if (cliente) query = query.eq("client_id", cliente);
   if (categoria) query = query.eq("category", categoria);
 
-  const [{ data: docs }, { data: clients }] = await Promise.all([
+  const [{ data: docs }, { data: clients }, { data: projects }] = await Promise.all([
     query,
     supabase.from("clients").select("id, name").order("name"),
+    supabase.from("portal_projects").select("id, title, client_id").order("created_at", { ascending: false }).limit(200),
   ]);
+  const projectTitle = new Map((projects ?? []).map((p) => [p.id, p.title]));
 
   return (
     <div className="max-w-5xl">
       <h1 className="text-2xl font-semibold">Documentos</h1>
       <p className="mb-6 text-sm text-ink-soft">Contratos, propostas, cadastros e anexos organizados por cliente.</p>
 
-      <UploadForm clients={clients ?? []} defaultClient={cliente || undefined} />
+      <UploadForm clients={clients ?? []} projects={projects ?? []} defaultClient={cliente || undefined} />
 
       <form className="mb-4 flex flex-wrap gap-2">
         <Select name="cliente" defaultValue={cliente} className="max-w-60">
@@ -57,7 +59,7 @@ export default async function DocumentsPage({
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{d.name}</p>
                 <p className="truncate text-xs text-ink-mute">
-                  {client?.name ?? "—"} · {d.category ?? "Sem categoria"} · {formatBytes(d.size_bytes)} · {formatDate(d.created_at)}
+                  {client?.name ?? "—"} · {d.category ?? "Sem categoria"}{d.project_id ? ` · projeto: ${projectTitle.get(d.project_id) ?? "—"}` : ""} · {formatBytes(d.size_bytes)} · {formatDate(d.created_at)}
                 </p>
               </div>
               <div className="flex items-center gap-4 text-xs">

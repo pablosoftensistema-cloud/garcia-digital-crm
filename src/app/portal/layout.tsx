@@ -15,9 +15,13 @@ export default async function PortalLayout({ children }: { children: React.React
           <Link href="/portal" aria-label="Início">
             <img src="/logo.png" alt="Garcia Digital" className="h-11 w-auto sm:h-14" />
           </Link>
-          <nav className="hidden items-center gap-5 text-sm text-white/80 sm:flex">
+          <nav className="hidden flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/80 sm:flex">
             <Link href="/portal" className="hover:text-white">Início</Link>
+            <Link href="/portal/projeto" className="hover:text-white">Meu projeto</Link>
+            <Link href="/portal/chat" className="hover:text-white">Chat</Link>
             <Link href="/portal/mensalidades" className="hover:text-white">Mensalidades</Link>
+            <Link href="/portal/novidades" className="hover:text-white">Novidades</Link>
+            <Link href="/portal/indicar" className="hover:text-white">Indicar e avaliar</Link>
             <Link href="/portal/conta" className="hover:text-white">Conta</Link>
             <form action={signOut}><button className="hover:text-white">Sair</button></form>
           </nav>
