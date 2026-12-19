@@ -201,3 +201,74 @@ export type PortalTrainingVideo = {
   id: string; title: string; description: string | null; video_url: string;
   position: number; published: boolean; created_at: string;
 };
+
+// ───────── Lote 6 — Produtos novos para vender (migration 0016) ─────────
+export type ClientProductConfig = {
+  client_id: string; slug: string; business_name: string;
+  whatsapp_phone: string | null; greeting: string | null;
+  services_text: string | null; knowledge_text: string | null;
+  hours_text: string | null;
+  assistant_enabled: boolean; menu_enabled: boolean; catalog_enabled: boolean;
+  promo_enabled: boolean; loyalty_enabled: boolean; polls_enabled: boolean;
+  gifts_enabled: boolean; assistant_monthly_fee: number | null;
+  created_at: string; updated_at: string;
+};
+
+export type ClientCatalogItem = {
+  id: string; client_id: string; kind: "menu" | "catalog" | "promo";
+  category: string | null; name: string; description: string | null;
+  price: number | null; promo_price: number | null; image_url: string | null;
+  available: boolean; stock_quantity: number | null;
+  starts_at: string | null; ends_at: string | null; position: number;
+  created_at: string;
+};
+
+export type ClientOrder = {
+  id: string; client_id: string; kind: "menu" | "catalog" | "promo";
+  customer_name: string; customer_phone: string;
+  items: { id: string; name: string; qty: number; unit_price: number | null }[];
+  total: number | null; notes: string | null; consent: boolean;
+  status: "new" | "confirmed" | "done" | "cancelled"; created_at: string;
+};
+
+export type ClientServiceOrder = {
+  id: string; client_id: string; customer_name: string;
+  customer_phone: string | null; equipment: string | null;
+  plate_or_serial: string | null; problem: string | null;
+  diagnosis: string | null; budget_amount: number | null;
+  status: "received" | "diagnosing" | "waiting_approval" | "in_progress"
+    | "ready" | "delivered" | "cancelled";
+  promised_date: string | null; internal_notes: string | null;
+  public_token: string; created_at: string;
+};
+
+export type ClientCustomerRecord = {
+  id: string; client_id: string; customer_name: string;
+  customer_phone: string | null; birth_date: string | null;
+  kind: "clinic" | "salon" | "other"; alerts: string | null;
+  preferences: string | null; notes: string | null;
+  last_visit_at: string | null; next_return_at: string | null;
+  created_at: string;
+};
+
+export type ClientInventoryItem = {
+  id: string; client_id: string; sku: string | null; name: string;
+  unit: string; quantity: number; min_quantity: number;
+  cost_amount: number | null; supplier: string | null; created_at: string;
+};
+
+export type ClientLoyaltyCard = {
+  id: string; client_id: string; customer_name: string;
+  customer_phone: string; stamps: number; rewards_redeemed: number;
+  consent: boolean; public_token: string; created_at: string;
+};
+
+export type ClientPoll = {
+  id: string; client_id: string; question: string; enabled: boolean;
+  show_results: boolean; ends_at: string | null; created_at: string;
+};
+
+export type ClientGiftList = {
+  id: string; client_id: string; title: string; event_date: string | null;
+  message: string | null; enabled: boolean; created_at: string;
+};
