@@ -20,6 +20,7 @@ export default async function PortalLayout({ children }: { children: React.React
             <Link href="/portal/projeto" className="hover:text-white">Meu projeto</Link>
             <Link href="/portal/chat" className="hover:text-white">Chat</Link>
             <Link href="/portal/mensalidades" className="hover:text-white">Mensalidades</Link>
+            <Link href="/portal/produtos" className="hover:text-white">Meus produtos</Link>
             <Link href="/portal/novidades" className="hover:text-white">Novidades</Link>
             <Link href="/portal/indicar" className="hover:text-white">Indicar e avaliar</Link>
             <Link href="/portal/conta" className="hover:text-white">Conta</Link>

@@ -47,6 +47,11 @@ export async function updateSession(request: NextRequest) {
     path === "/cartao" ||
     path.startsWith("/agendar/") ||
     path.startsWith("/avaliar/") ||
+    path.startsWith("/negocio/") ||
+    path.startsWith("/os/") ||
+    path.startsWith("/fidelidade/") ||
+    path === "/api/negocio/publico" ||
+    path === "/api/fabrisia/negocio" ||
     path === "/api/agendamento" ||
     path === "/api/agendamento/publico" ||
     path.startsWith("/api/fabrisia/publico") ||
