@@ -185,6 +185,15 @@ O contrato pode ser assinado pelo celular: em Assinar pelo celular, o cliente de
 Em Exportação e backup, restrito a administradores, dá para baixar o backup completo do CRM em JSON e planilhas CSV por assunto (clientes, leads, orçamentos, contratos, chamados, financeiro e outros). O arquivo contém dados de clientes e do financeiro, então deve ser guardado em lugar seguro. Os arquivos anexados continuam no armazenamento do Supabase; no backup vão os registros deles.`,
   },
 
+  {
+    title: "Portal do cliente (gestão pela equipe)",
+    roles: STAFF,
+    text: `
+No menu Portal do cliente a equipe gerencia o que cada cliente vê no painel dele. Filtrando por cliente, dá para criar o projeto e suas etapas (a fazer, em andamento, concluída, com previsão), enviar telas para o cliente aprovar ou pedir ajustes com comentário, conversar pelo chat do portal e programar retornos de manutenção, inclusive recorrentes: ao marcar um retorno como realizado, o próximo é programado automaticamente.
+Os arquivos do projeto são enviados em Documentos, escolhendo o cliente, o projeto e marcando para disponibilizar no portal; sem essa marcação o cliente não enxerga o arquivo.
+Na mesma tela ficam as indicações feitas pelos clientes no portal (com consentimento de quem indicou; a equipe acompanha a situação e pode transformar em lead), as respostas da pesquisa de satisfação da Garcia Digital com a média de estrelas, os aniversários próximos de quem autorizou a mensagem (com texto pronto para revisar e enviar no WhatsApp, marcando depois como enviada) e o mural de novidades publicado para todos os clientes, com link e data de expiração opcionais.
+Os vídeos de treinamento do portal são links cadastrados somente pelo administrador; funcionário e cliente apenas assistem aos publicados. Nenhum conteúdo aparece no portal sem a equipe cadastrar e publicar.`,
+  },
   // ---------- Somente administrador ----------
   {
     title: "Financeiro (somente administrador)",
@@ -226,8 +235,8 @@ Se a pessoa perguntar sobre esses recursos, diga com gentileza que eles são res
     roles: CLIENT,
     text: `
 O cliente entra com o CPF ou o CNPJ e a senha que recebeu da Garcia Digital. Ele vê somente os próprios dados.
-No painel ficam as mensalidades, os contratos, os chamados e os documentos que a Garcia Digital liberou para ele.
-O menu do painel tem Início, Mensalidades e Conta.
+No painel ficam o projeto, as mensalidades, os contratos, os chamados e os documentos que a Garcia Digital liberou para ele.
+O menu do painel tem Início, Meu projeto, Chat, Mensalidades, Novidades, Indicar e avaliar e Conta. No celular, a barra inferior traz Início, Projeto, Chat, Mensalidades e Conta.
 Se o acesso não funcionar ou a senha tiver sido esquecida, o cliente deve falar com a Garcia Digital, que pode criar um novo acesso.`,
   },
   {
@@ -243,6 +252,16 @@ Se houver alguma dúvida sobre um valor ou vencimento específico, o cliente dev
     text: `
 Para pedir ajuda, o cliente abre um novo chamado pelo painel e descreve o que precisa. O chamado recebe um protocolo, e o cliente acompanha o andamento no próprio painel.
 Quanto mais detalhes o cliente escrever no chamado, mais fácil fica para a equipe entender e resolver.`,
+  },
+  {
+    title: "Projeto, chat, novidades e indicação do cliente",
+    roles: CLIENT,
+    text: `
+Em Meu projeto o cliente acompanha as etapas do projeto dele com o percentual concluído, baixa os arquivos liberados, vê os retornos de manutenção programados e aprova as telas que a Garcia Digital enviou, ou pede ajustes escrevendo o comentário.
+No Chat ele conversa direto com a Garcia Digital pelo painel. Para suporte com protocolo, o caminho continua sendo abrir um chamado.
+Em Novidades ficam os avisos da Garcia Digital e os treinamentos em vídeo publicados para os clientes.
+Em Indicar e avaliar ele registra a indicação de uma empresa ou pessoa (confirmando que ela concorda com o contato), acompanha o andamento das indicações e responde à pesquisa de satisfação com estrelas e comentário.
+Na Conta ele pode informar a data de nascimento e autorizar, se quiser, uma mensagem de aniversário.`,
   },
   {
     title: "Documentos e conta do cliente",

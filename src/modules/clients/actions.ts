@@ -25,6 +25,11 @@ export async function saveClient(id: string | null, _prev: FormState, fd: FormDa
     return { error: "CPF deve ter 11 dígitos e CNPJ, 14." };
   }
 
+  const birthDate = text(fd, "birth_date");
+  if (birthDate && !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+    return { error: "Data de nascimento inválida." };
+  }
+
   const payload = {
     type: fd.get("type") === "pf" ? "pf" : "pj",
     name,
@@ -40,6 +45,8 @@ export async function saveClient(id: string | null, _prev: FormState, fd: FormDa
     state: text(fd, "state")?.toUpperCase() ?? null,
     notes: text(fd, "notes"),
     status: fd.get("status") === "inactive" ? "inactive" : "active",
+    birth_date: birthDate,
+    birthday_opt_in: fd.get("birthday_opt_in") === "on" && !!birthDate,
   };
 
   const supabase = await createClient();

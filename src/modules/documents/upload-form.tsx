@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 
-export function UploadForm({ clients, defaultClient }: { clients: { id: string; name: string }[]; defaultClient?: string }) {
+export function UploadForm({ clients, projects = [], defaultClient }: {
+  clients: { id: string; name: string }[];
+  projects?: { id: string; title: string; client_id: string }[];
+  defaultClient?: string;
+}) {
   const [state, action, pending] = useActionState(uploadDocument, undefined);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state?.ok) ref.current?.reset(); }, [state]);
@@ -26,6 +30,14 @@ export function UploadForm({ clients, defaultClient }: { clients: { id: string; 
           <Select name="category" defaultValue="">
             <option value="">Sem categoria</option>
             {DOC_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </Select>
+        </Field>
+        <Field label="Projeto do portal (opcional)" hint="Liga o arquivo ao projeto do cliente no portal.">
+          <Select name="project_id" defaultValue="">
+            <option value="">Sem projeto</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>{p.title} — {clients.find((c) => c.id === p.client_id)?.name ?? "cliente"}</option>
+            ))}
           </Select>
         </Field>
         <Field label="Nome do documento" hint="Opcional. Se vazio, usa o nome do arquivo.">

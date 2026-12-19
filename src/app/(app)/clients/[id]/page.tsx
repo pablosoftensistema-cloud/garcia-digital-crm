@@ -171,6 +171,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           <Link href={`/quotes/new?cliente=${id}`} className={linkButtonClass("outline")}>Novo orçamento</Link>
           <Link href={`/tickets/new?cliente=${id}`} className={linkButtonClass("outline")}>Novo chamado</Link>
           <Link href={`/documents?cliente=${id}`} className={linkButtonClass("outline")}>Documentos</Link>
+          <Link href={`/portal-clientes?cliente=${id}`} className={linkButtonClass("outline")}>Portal do cliente</Link>
           {isAdmin && <Link href={`/contracts/new?cliente=${id}`} className={linkButtonClass("outline")}>Novo contrato</Link>}
           <Link href={`/clients/${id}/edit`} className={linkButtonClass("outline")}><Pencil size={15} /> Editar</Link>
         </div>
