@@ -36,13 +36,21 @@ export function FabrisiaChat({
   whatsappLink = null,
   source = null,
   page = null,
+  businessSlug = null,
+  businessName = null,
 }: {
   mode?: "interno" | "publico";
   whatsappLink?: string | null;
   source?: string | null;
   page?: string | null;
+  // Item 76: Fabrisia de um cliente, na página pública do negócio dele.
+  // Mesma voz e mesmo tom; muda só a base (serviços/itens do negócio) e
+  // some a captação da Garcia Digital (o contato é com o negócio).
+  businessSlug?: string | null;
+  businessName?: string | null;
 }) {
   const publico = mode === "publico";
+  const doCliente = publico && !!businessSlug;
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -169,16 +177,16 @@ export function FabrisiaChat({
     setError(null);
 
     try {
-      const res = await fetch(publico ? "/api/fabrisia/publico" : "/api/fabrisia/chat", {
+      const res = await fetch(doCliente ? "/api/fabrisia/negocio" : publico ? "/api/fabrisia/publico" : "/api/fabrisia/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map(({ role, text }) => ({ role, text })) }),
+        body: JSON.stringify({ messages: next.map(({ role, text }) => ({ role, text })), slug: businessSlug }),
       });
       const data = (await res.json().catch(() => null)) as { text?: string; error?: string } | null;
       if (!res.ok || !data?.text) throw new Error(data?.error ?? "erro");
       const bot: Msg = { id: `a${++seq.current}`, role: "assistant", text: data.text };
       setMsgs((m) => [...m, bot]);
-      if (publico) {
+      if (publico && !doCliente) {
         const event = data.text.includes(PROMPT_START) ? "prompt_montado" : "conversa";
         void fetch("/api/fabrisia/publico/evento", {
           method: "POST",
@@ -287,7 +295,7 @@ export function FabrisiaChat({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">Fabrisia</p>
-          <p className="text-xs text-white/80">{publico ? "Assistente da Garcia Digital" : "Assistente de suporte"}</p>
+          <p className="text-xs text-white/80">{doCliente ? `Assistente de ${businessName ?? "nosso negócio"}` : publico ? "Assistente da Garcia Digital" : "Assistente de suporte"}</p>
         </div>
         <button
           type="button"
@@ -316,7 +324,9 @@ export function FabrisiaChat({
       <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         {msgs.length === 0 && (
           <p className="text-sm text-ink-soft">
-            {publico
+            {doCliente
+              ? `Olá! Eu sou a Fabrisia, assistente de ${businessName ?? "nosso negócio"}. Pergunte sobre nossos serviços, cardápio, catálogo e promoções que eu respondo com todo carinho.`
+              : publico
               ? "Olá! Eu sou a Fabrisia, assistente da Garcia Digital. Conte o que você quer fazer que eu entendo, monto o prompt do seu projeto e, se você aceitar, ele já fica salvo para a Garcia Digital começar exatamente a partir dele. Também respondo sobre serviços, o sistema e os valores."
               : "Olá! Eu sou a Fabrisia. Pergunte como usar qualquer parte do sistema e eu te explico com todo carinho."}
           </p>
@@ -403,7 +413,15 @@ export function FabrisiaChat({
         <div ref={endRef} />
       </div>
 
-      {publico && (
+      {doCliente && whatsappLink && (
+        <div className="border-t border-line bg-white p-3">
+          <a href={whatsappLink} target="_blank" rel="noreferrer"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-dark">
+            <MessageCircle className="h-4 w-4" aria-hidden /> Falar com {businessName ?? "o negócio"} no WhatsApp
+          </a>
+        </div>
+      )}
+      {publico && !doCliente && (
         <div className="border-t border-line bg-white p-3">
           {contactDone ? (
             <div className="space-y-2">
@@ -514,7 +532,14 @@ export function FabrisiaChat({
 
       {msgs.length < 2 && !showContact && (
         <div className="flex flex-wrap gap-2 border-t border-line bg-white px-3 pt-3">
-          {(publico
+          {(doCliente
+            ? [
+                "Quais serviços vocês oferecem?",
+                "Quais são os preços?",
+                "Vocês têm alguma promoção?",
+                "Qual o horário de atendimento?",
+              ]
+            : publico
             ? [
                 "Quero montar o prompt do meu projeto",
                 "Quanto custa um site?",
