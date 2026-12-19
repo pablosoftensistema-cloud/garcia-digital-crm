@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { CHANNELS } from "@/lib/channel";
 
 export type VisitPage =
   | "apresentacao"
@@ -8,11 +9,11 @@ export type VisitPage =
   | "demonstracao"
   | "checklist"
   | "feira"
-  | "agendamento";
+  | "agendamento"
+  | "contato"
+  | "parceiro";
 
-const CHANNELS = new Set([
-  "status", "google", "grupo", "instagram", "qr", "cartao", "apresentacao", "demonstracao",
-]);
+const CHANNEL_SET = new Set<string>(CHANNELS);
 
 /**
  * Contador de visitas: só abrir a página já registra a visita, mesmo sem
@@ -28,7 +29,7 @@ export function VisitTracker({ page }: { page: VisitPage }) {
       if (sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, "1");
       const o = new URLSearchParams(window.location.search).get("o");
-      const channel = o && CHANNELS.has(o) ? o : null;
+      const channel = o && CHANNEL_SET.has(o) ? o : null;
       fetch("/api/fabrisia/publico/evento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -31,7 +31,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
           {waLink && <a href={waLink} className={`${btn} bg-[#25D366] text-white`}><MessageCircle size={18} /> Chamar no WhatsApp</a>}
           <a href={withChannel("/demonstracao", channel)} className={`${btn} bg-black text-white`}><Smartphone size={18} /> Testar a demonstração</a>
           <a href={withChannel("/apresentacao", channel)} className={`${btn} border border-line hover:bg-paper`}><Globe size={18} /> Ver a apresentação</a>
-          <a href="/agendar/garcia-digital" className={`${btn} border border-line hover:bg-paper`}><CalendarCheck size={18} /> Agendar uma conversa</a>
+          <a href={withChannel("/agendar/garcia-digital", channel)} className={`${btn} border border-line hover:bg-paper`}><CalendarCheck size={18} /> Agendar uma conversa</a>
           <a href="https://www.google.com/maps/search/?api=1&query=Garcia+Digital+Jos%C3%A9+Bonif%C3%A1cio+SP"
              target="_blank" rel="noreferrer" className={`${btn} border border-line hover:bg-paper`}>
             <MapPin size={18} /> Garcia Digital no Google</a>

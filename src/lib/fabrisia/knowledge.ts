@@ -134,6 +134,15 @@ A tela traz a estratégia da campanha, o público, que são pequenas e médias e
 Também há um calendário de 15 dias de publicações, com a legenda pronta de cada dia e a opção de baixar a imagem. Quem se cadastra pela campanha entra como lead no funil.`,
   },
   {
+    title: "Crescimento: canais, parceiros e prova social",
+    roles: ADMIN,
+    text: `
+Em Crescimento (menu só do administrador) ficam os links de divulgação por canal: Google, QR Code impresso, status do WhatsApp, grupos locais, Instagram, Facebook, WhatsApp e cartão digital. Cada link carrega a origem, então visita, conversa e lead ficam registrados com o canal certo, e o Painel mostra o ranking mensal de canal, com leads e vendas de cada canal.
+Na mesma tela o administrador cadastra parceiros locais: cada parceiro ganha uma página própria de indicação, no endereço /parceiro/codigo, com visitas e leads registrados. O combinado de comissão é só um texto interno de registro; o sistema não paga nem cobra nada.
+Também em Crescimento ficam as seções da apresentação que dependem de material real: depoimentos, trabalhos com fotos, antes e depois, avaliações do Google, vídeo, promoção com contagem regressiva e garantia/condições. Tudo nasce oculto e só aparece para o visitante depois que o administrador cadastra o conteúdo real e ativa; nada é inventado.
+O remarketing (Meta Pixel e Google Ads) fica desligado por padrão na mesma tela: mesmo ligado com o ID cadastrado, o pixel só carrega depois que o visitante aceita o aviso de cookies. Meta Ads ainda não está ativo: existe só um checklist de preparação, sem conta conectada e sem gasto.`,
+  },
+  {
     title: "Agenda e relatórios",
     roles: STAFF,
     text: `

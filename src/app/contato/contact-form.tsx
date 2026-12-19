@@ -6,7 +6,7 @@ import { submitContact } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 
-export function ContactForm({ origin }: { origin: string }) {
+export function ContactForm({ origin, channel }: { origin: string; channel?: string | null }) {
   const [state, action, pending] = useActionState(submitContact, undefined);
   if (state?.ok) {
     return (
@@ -31,6 +31,7 @@ export function ContactForm({ origin }: { origin: string }) {
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="origin" value={origin} />
+      <input type="hidden" name="channel" value={channel ?? ""} />
       {/* Campo-armadilha contra robôs: pessoas não o veem nem preenchem */}
       <input name="contact_ref" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <Field label="Seu nome"><Input name="name" required autoComplete="name" /></Field>

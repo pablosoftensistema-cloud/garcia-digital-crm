@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { saveLead } from "./actions";
 import { STAGES, SOURCES } from "./constants";
+import { CHANNELS, channelLabel } from "@/lib/channel";
 import { LOSS_REASONS } from "@/lib/crm-forte";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
@@ -38,6 +39,15 @@ export function LeadForm({ lead, staff }: { lead?: Lead; staff: { id: string; fu
           <Select name="source" defaultValue={lead?.source ?? ""}>
             <option value="">Não informada</option>
             {SOURCES.map((s) => <option key={s} value={s}>{s}</option>)}
+            {lead?.source && !SOURCES.includes(lead.source) && (
+              <option value={lead.source}>{lead.source}</option>
+            )}
+          </Select>
+        </Field>
+        <Field label="Canal (ranking do painel)" hint="Automático pela origem; ajuste só se souber o canal certo.">
+          <Select name="channel" defaultValue={lead?.channel ?? ""}>
+            <option value="">Automático pela origem</option>
+            {CHANNELS.map((c) => <option key={c} value={c}>{channelLabel(c)}</option>)}
           </Select>
         </Field>
         <Field label="Responsável">

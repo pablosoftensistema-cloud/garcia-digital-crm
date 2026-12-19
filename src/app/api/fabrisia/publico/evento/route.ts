@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { CHANNELS } from "@/lib/channel";
 
 export const runtime = "nodejs";
 
 const EVENTS = new Set(["conversa", "prompt_montado", "demo_aba", "visita"]);
 const VISIT_PAGES = new Set([
   "apresentacao", "cartao", "demonstracao", "checklist", "feira", "agendamento",
+  "contato", "parceiro",
 ]);
 const DEMO_TABS = new Set(["agendamento", "loja", "landing", "crm"]);
-const CHANNELS = new Set([
-  "status", "google", "grupo", "instagram", "qr", "cartao", "apresentacao", "demonstracao",
-]);
+const CHANNEL_SET = new Set<string>(CHANNELS);
 
 /**
  * Registra métricas do funil da Fabrisia pública com a pergunta do visitante
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
   const channel =
-    typeof body?.channel === "string" && CHANNELS.has(body.channel) ? body.channel : null;
+    typeof body?.channel === "string" && CHANNEL_SET.has(body.channel) ? body.channel : null;
   const supabase = await createClient();
   await supabase.rpc("log_fabrisia_event", {
     p_event: event,

@@ -13,6 +13,10 @@ export default async function MarketingPage() {
   const links = [
     { label: "Link para a bio (formulário de contato)", url: `${origin}/contato?o=instagram`, hint: "Quem preencher vira lead automaticamente, com origem Instagram." },
     { label: "Apresentação dos serviços", url: `${origin}/apresentacao?o=instagram`, hint: "Apresentação com Fabrisia, calculador e valores a partir do catálogo; origem Instagram registrada no painel." },
+    // Itens 92/95/96: link com origem para as postagens do Google
+    // (calendário continua fora do sistema, sem duplicar aqui).
+    { label: "Postagens do Google (apresentação)", url: `${origin}/apresentacao?o=google`, hint: "Cole nas postagens do Perfil da Empresa no Google: quem chegar vira lead com origem Google e entra no ranking do painel." },
+    { label: "QR Code impresso (apresentação)", url: `${origin}/apresentacao?o=qr`, hint: "Endereço do QR para panfleto/balcão; o QR pronto para imprimir fica em Crescimento." },
   ];
 
   return (

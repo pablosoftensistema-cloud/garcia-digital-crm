@@ -9,6 +9,7 @@ import { monthRange } from "@/lib/utils";
 import { quoteExpiry, weightedValue } from "@/lib/crm-forte";
 import { MonthlyGoalCard } from "@/modules/crm-forte/panels";
 import type { MonthlyGoal } from "@/types/database";
+import { channelFromSource, channelLabel } from "@/lib/channel";
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
@@ -49,7 +50,7 @@ export default async function DashboardPage() {
   ] = await Promise.all([
     supabase.from("monthly_goals").select("*").eq("month", `${ym}-01`).maybeSingle(),
     supabase.from("leads").select("*", count).gte("created_at", startTs).lt("created_at", endTs),
-    supabase.from("quotes").select("id, discount").eq("status", "approved")
+    supabase.from("quotes").select("id, discount, lead_id").eq("status", "approved")
       .gte("approved_at", startTs).lt("approved_at", endTs),
     supabase.from("quotes").select("id, valid_until, status").in("status", ["draft", "sent"]).not("valid_until", "is", null),
     supabase.from("crm_tasks").select("id, due_date, assignee_id").eq("status", "open").limit(500),
@@ -75,7 +76,7 @@ export default async function DashboardPage() {
   const unassigned = openLeads.filter((l) => !l.owner_id);
   const stale = openLeads.filter((l) => l.updated_at < weekAgo);
   const todayAppointments = appointments.data ?? [];
-  const arrivals = openLeads.filter((l) => /^(Fabrisia|Agendamento|Checklist|Feira)/.test(l.source ?? "")).slice(0, 10);
+  const arrivals = openLeads.filter((l) => /^(Fabrisia|Agendamento|Checklist|Feira|Parceiro|Contato)/.test(l.source ?? "")).slice(0, 10);
   const overdueRows = overdue.data ?? [];
   const overdueTotal = overdueRows.reduce((sum, p) => sum + Number(p.amount ?? 0), 0);
 
@@ -107,7 +108,7 @@ export default async function DashboardPage() {
       fabrisia = { conversa: 0, prompt_montado: 0, lead_criado: 0 };
       demoTabs = { agendamento: 0, loja: 0, landing: 0, crm: 0 };
       visits = {
-        byPage: { apresentacao: 0, cartao: 0, demonstracao: 0, checklist: 0, feira: 0, agendamento: 0 },
+        byPage: { apresentacao: 0, cartao: 0, demonstracao: 0, checklist: 0, feira: 0, agendamento: 0, contato: 0, parceiro: 0 },
         byChannel: {},
         total: 0,
         last: [],
@@ -126,6 +127,44 @@ export default async function DashboardPage() {
         }
       }
     }
+  }
+
+  // Item 100 — ranking mensal de canal: leads que chegaram no mês e
+  // vendas (orçamentos aprovados no mês) por canal de origem do lead.
+  // Canal vem de leads.channel (migration 0017); antes dela, é deduzido
+  // do texto de origem, sem inventar canal onde não dá para saber.
+  let channelRanking: { channel: string; leads: number; sales: number; salesValue: number }[] | null = null;
+  if (isAdmin) {
+    const [{ data: monthLeads }, { data: saleLeads }] = await Promise.all([
+      supabase.from("leads").select("channel, source")
+        .gte("created_at", startTs).lt("created_at", endTs).limit(5000),
+      (approvedQuotes ?? []).some((q) => q.lead_id)
+        ? supabase.from("leads").select("id, channel, source")
+            .in("id", (approvedQuotes ?? []).map((q) => q.lead_id).filter(Boolean) as string[])
+        : Promise.resolve({ data: [] as { id: string; channel: string | null; source: string | null }[] }),
+    ]);
+    const byChannel = new Map<string, { channel: string; leads: number; sales: number; salesValue: number }>();
+    const row = (ch: string | null) => {
+      const key = ch ?? "sem_canal";
+      if (!byChannel.has(key)) byChannel.set(key, { channel: key, leads: 0, sales: 0, salesValue: 0 });
+      return byChannel.get(key)!;
+    };
+    for (const l of monthLeads ?? []) {
+      row(l.channel ?? channelFromSource(l.source)).leads++;
+    }
+    const leadChannel = new Map(
+      (saleLeads ?? []).map((l) => [l.id, l.channel ?? channelFromSource(l.source)]),
+    );
+    for (const q of approvedQuotes ?? []) {
+      const lines = (approvedLines ?? []).filter((l) => l.quote_id === q.id && !l.recurring);
+      const gross = lines.reduce((acc, l) => acc + Number(l.quantity) * Number(l.unit_price), 0);
+      const r = row(q.lead_id ? (leadChannel.get(q.lead_id) ?? null) : null);
+      r.sales++;
+      r.salesValue += Math.max(0, gross - Number(q.discount ?? 0));
+    }
+    channelRanking = [...byChannel.values()]
+      .filter((r) => r.leads > 0 || r.sales > 0)
+      .sort((a, b) => b.sales - a.sales || b.salesValue - a.salesValue || b.leads - a.leads);
   }
 
   const cards = [
@@ -328,6 +367,8 @@ export default async function DashboardPage() {
               { label: "Checklist", value: visits.byPage.checklist },
               { label: "Feira/evento", value: visits.byPage.feira },
               { label: "Agendamento", value: visits.byPage.agendamento },
+              { label: "Contato", value: visits.byPage.contato },
+              { label: "Parceiro", value: visits.byPage.parceiro },
             ].map((m) => (
               <Card key={m.label} className="p-4">
                 <p className="text-sm text-ink-soft">{m.label}</p>
@@ -339,7 +380,7 @@ export default async function DashboardPage() {
             {visits.total > 0
               ? `Total: ${visits.total} visita${visits.total === 1 ? "" : "s"} · por canal: ${Object.entries(visits.byChannel)
                   .sort((a, b) => b[1] - a[1])
-                  .map(([ch, n]) => `${ch} ${n}`)
+                  .map(([ch, n]) => `${channelLabel(ch === "direto" ? "direto" : ch)} ${n}`)
                   .join(" · ")}.`
               : "Nenhuma visita registrada ainda. Só de abrir a página já conta, mesmo sem clicar em nada."}
           </p>
@@ -354,7 +395,7 @@ export default async function DashboardPage() {
                       day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
                     })}{" "}
                     · {v.page}
-                    {v.channel ? ` · veio de: ${v.channel}` : " · acesso direto"}
+                    {v.channel ? ` · veio de: ${channelLabel(v.channel)}` : " · acesso direto"}
                   </li>
                 ))}
               </ul>
@@ -363,6 +404,49 @@ export default async function DashboardPage() {
           <p className="mt-2 text-xs text-ink-mute">
             Visita é anônima: mostra quantas pessoas abriram cada página e de onde vieram, mas não quem são.
             Quem deixa nome e telefone aparece na lista de clientes que chegaram, no topo do painel.
+          </p>
+        </section>
+      )}
+
+      {channelRanking && (
+        <section aria-label="Ranking de canal do mês" className="mt-8">
+          <h2 className="mb-3 text-lg font-semibold">Ranking de canal · {monthLabel}</h2>
+          {channelRanking.length === 0 ? (
+            <Card className="p-4 text-sm text-ink-soft">
+              Nenhum lead ou venda neste mês ainda. Quando chegarem, aqui aparece qual canal
+              (Google, QR impresso, status, parceiro…) trouxe mais lead e mais venda.
+            </Card>
+          ) : (
+            <Card className="overflow-hidden">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-ink-mute">
+                    <th className="px-4 py-3 font-medium">Canal</th>
+                    <th className="px-4 py-3 text-right font-medium">Leads no mês</th>
+                    <th className="px-4 py-3 text-right font-medium">Vendas no mês</th>
+                    <th className="px-4 py-3 text-right font-medium">Valor vendido</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {channelRanking.map((r, i) => (
+                    <tr key={r.channel} className="border-b border-line last:border-b-0">
+                      <td className="px-4 py-3 font-medium">
+                        {i === 0 && (r.sales > 0 || r.leads > 0) ? "🏆 " : ""}
+                        {channelLabel(r.channel)}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums">{r.leads}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">{r.sales}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">{formatBRL(r.salesValue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          )}
+          <p className="mt-2 text-xs text-ink-mute">
+            Lead conta no mês em que chegou; venda é orçamento aprovado no mês, pelo canal de
+            origem do lead. Links por canal prontos em{" "}
+            <Link href="/crescimento" className="text-accent-dark underline">Crescimento</Link>.
           </p>
         </section>
       )}

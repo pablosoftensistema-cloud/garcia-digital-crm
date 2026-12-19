@@ -3,6 +3,7 @@ import { rateLimited } from "@/lib/fabrisia/session";
 import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { estimateFromPrompt, type EstimateProduct } from "@/lib/fabrisia/project-estimate";
+import { parseChannel } from "@/lib/channel";
 
 export const runtime = "nodejs";
 
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
   const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
   const interest = typeof body.interest === "string" ? body.interest.trim().slice(0, 500) : "";
   const honeypot = typeof body.contact_ref === "string" ? body.contact_ref : "";
-  const channel = ["status","google","grupo","instagram","qr","cartao"].includes(String(body.source ?? "")) ? String(body.source) : null;
+  const channel = parseChannel(typeof body.source === "string" ? body.source : null);
   const leadSource = channel ? `Fabrisia - Apresentação (${channel})` : "Fabrisia - Apresentação";
   const projectPrompt = typeof body.project_prompt === "string" ? body.project_prompt.trim().slice(0, 6000) : "";
 
