@@ -67,7 +67,12 @@ export async function updateSession(request: NextRequest) {
     // Assinatura de contrato pelo celular: página e API públicas,
     // protegidas pelo token de uso único do link.
     path.startsWith("/assinar/") ||
-    path.startsWith("/api/assinatura/");
+    path.startsWith("/api/assinatura/") ||
+    // Agente Instagram: retorno da Meta e webhook chamam sem login,
+    // protegidos por state assinado / token de verificação. A rota
+    // /conectar continua exigindo administrador logado.
+    path === "/api/agente-instagram/callback" ||
+    path === "/api/agente-instagram/webhook";
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

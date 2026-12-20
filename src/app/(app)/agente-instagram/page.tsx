@@ -1,7 +1,8 @@
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, linkButtonClass } from "@/components/ui/button";
+import { metaConfigMissing } from "@/lib/instagram-agent-meta";
 import { formatBRL } from "@/lib/utils";
 import {
   AGENT_PLANS, AGENT_STATUS, ENTRY_FEE, entryInstallment, firstMonthsFee,
@@ -10,11 +11,38 @@ import {
 import { CreateAgentForm, ReportForm } from "@/modules/instagram-agent/agent-form";
 import { setAgentStatus, registerUsage } from "@/modules/instagram-agent/actions";
 
-export default async function AgenteInstagramPage() {
+const ERROS_CONEXAO: Record<string, string> = {
+  config_meta: "Conexão com a Meta ainda não configurada no servidor (falta a chave do app). Avise a Garcia Digital.",
+  autorizacao_cancelada: "A autorização na Meta foi cancelada. É só tentar conectar de novo.",
+  retorno_invalido: "O retorno da Meta expirou ou não confere. Tente conectar de novo.",
+  agente_nao_encontrado: "Cliente do agente não encontrado.",
+  troca_do_codigo: "A Meta não aceitou concluir a conexão. Tente de novo; se repetir, confira a configuração do app.",
+  sem_conta_compartilhada: "Nenhuma conta do Instagram foi compartilhada na autorização. Conecte de novo e selecione a conta da loja.",
+  salvar_conexao: "A conta autorizou, mas não deu para salvar a conexão. Confira se a migration 0022 já foi aplicada.",
+  servidor: "Servidor sem chave de serviço para salvar a conexão.",
+};
+
+export default async function AgenteInstagramPage({
+  searchParams,
+}: { searchParams: Promise<{ conectado?: string; erro?: string }> }) {
   await requireAdmin();
+  const { conectado, erro } = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.from("instagram_agents").select("*").order("created_at", { ascending: false });
-  const agents = (data ?? []) as InstagramAgent[];
+  // access_token fica fora da seleção: token nunca chega à tela.
+  const baseColumns = "id,business_name,instagram_handle,owner_name,owner_whatsapp,plan,monthly_fee,entry_mode,entry_fee,agent_name,voice,tone,post_times,status,contract_start,min_months,posts_today,replies_today,usage_date,notes,created_at";
+  const full = await supabase.from("instagram_agents")
+    .select(`${baseColumns},ig_user_id,ig_username,token_expires_at,connected_at`)
+    .order("created_at", { ascending: false });
+  // Se a migration 0022 ainda não foi aplicada, a tela continua abrindo.
+  const fallback = full.error
+    ? await supabase.from("instagram_agents").select(baseColumns)
+        .order("created_at", { ascending: false })
+    : null;
+  const agents = ((full.data ?? fallback?.data ?? []) as Partial<InstagramAgent>[])
+    .map((a) => ({
+      ig_user_id: null, ig_username: null, token_expires_at: null,
+      connected_at: null, ...a,
+    })) as InstagramAgent[];
   const { data: reps } = await supabase.from("instagram_agent_reports").select("*")
     .order("report_date", { ascending: false }).limit(20);
   const reports = (reps ?? []) as AgentReport[];
@@ -32,8 +60,24 @@ export default async function AgenteInstagramPage() {
         <p className="mt-2 text-sm text-ink-soft">
           Sem seguir/deixar de seguir automático (a API oficial do Instagram não permite), sem DM fria e sem
           fechar preço sozinho — negociação chama o dono. Limite batido oferece upgrade e quem fecha é a Garcia Digital.
-          A conexão oficial com a Meta e a IA paga entram com a implantação do primeiro cliente.
+          A conexão é oficial, pela tela da Meta: o cliente autoriza sem passar a senha. A IA paga entra com a implantação do primeiro cliente.
         </p>
+        {conectado && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm">
+            Instagram conectado com sucesso pela autorização oficial da Meta.
+          </p>
+        )}
+        {erro && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm text-danger">
+            {ERROS_CONEXAO[erro] ?? "Não foi possível conectar. Tente de novo."}
+          </p>
+        )}
+        {metaConfigMissing().length > 0 && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm text-ink-soft">
+            Conexão com a Meta aguardando configuração no servidor ({metaConfigMissing().join(", ")}).
+            O botão Conectar Instagram libera assim que a chave do app for instalada.
+          </p>
+        )}
       </div>
 
       <section className="grid gap-4 md:grid-cols-3">
@@ -87,7 +131,23 @@ export default async function AgenteInstagramPage() {
                 Hoje: <strong>{posts}/{plan.postsPerDay} posts</strong> · <strong>{replies}/{plan.repliesPerDay} respostas</strong>
                 {(overPosts || overReplies) && <span className="text-danger"> — limite do plano batido: oferecer upgrade e chamar a Garcia Digital para fechar.</span>}
               </p>
+              {a.connected_at ? (
+                <p className="mt-2 text-sm">
+                  Conectado na Meta: <strong>@{a.ig_username ?? a.instagram_handle}</strong>
+                  {" "}desde {new Date(a.connected_at).toLocaleDateString("pt-BR")}
+                  {a.token_expires_at
+                    ? ` · autorização válida até ${new Date(a.token_expires_at).toLocaleDateString("pt-BR")}`
+                    : " · autorização sem expiração"}
+                </p>
+              ) : (
+                <p className="mt-2 text-sm text-ink-soft">
+                  Ainda não conectado na Meta. Clique em Conectar Instagram e autorize na tela oficial da Meta, selecionando a conta da loja.
+                </p>
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
+                <a href={`/api/agente-instagram/conectar?agentId=${a.id}`} className={linkButtonClass()}>
+                  {a.connected_at ? "Reconectar Instagram" : "Conectar Instagram"}
+                </a>
                 <form action={registerUsage}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="kind" value="post" /><Button type="submit" variant="outline">+1 post hoje</Button></form>
                 <form action={registerUsage}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="kind" value="reply" /><Button type="submit" variant="outline">+1 resposta hoje</Button></form>
                 {["aguardando_implantacao", "ativo", "pausado", "cancelado"].filter((st) => st !== a.status).map((st) => (

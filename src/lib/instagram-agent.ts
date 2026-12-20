@@ -24,6 +24,10 @@ export type InstagramAgent = {
   post_times: string | null; status: string; contract_start: string | null;
   min_months: number; posts_today: number; replies_today: number;
   usage_date: string; notes: string | null; created_at: string;
+  // Conexão oficial Meta (migration 0022). access_token nunca entra aqui:
+  // a tela não seleciona essa coluna.
+  ig_user_id: string | null; ig_username: string | null;
+  token_expires_at: string | null; connected_at: string | null;
 };
 export type AgentReport = {
   id: string; agent_id: string; report_date: string; posts_published: number;
