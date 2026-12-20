@@ -34,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         cargo={cargoLabel(profile)}
         initials={initials(profile.full_name)}
         role={role}
+        allowedModules={profile.allowed_modules ?? null}
         newLeads={newLeads}
         newTickets={newTickets}
       />
@@ -43,6 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           cargo={cargoLabel(profile)}
           initials={initials(profile.full_name)}
           role={role}
+          allowedModules={profile.allowed_modules ?? null}
           newLeads={newLeads}
           newTickets={newTickets}
         />

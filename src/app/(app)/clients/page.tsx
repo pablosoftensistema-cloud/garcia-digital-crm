@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Plus, Upload } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { requireProfile } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { Card, Badge } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { formatDocument } from "@/lib/utils";
 
 export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  await requireProfile();
+  await requireModule("clients");
   const { q = "" } = await searchParams;
   const term = q.replace(/[,()%*]/g, " ").trim();
 

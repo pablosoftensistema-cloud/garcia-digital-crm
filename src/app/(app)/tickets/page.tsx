@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button, linkButtonClass } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { formatDate } from "@/lib/utils";
 export default async function TicketsPage({
   searchParams,
 }: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  await requireStaff();
+  await requireModule("tickets");
   const { status = "pendentes", q = "" } = await searchParams;
   const term = q.replace(/[,()%*]/g, " ").trim();
 

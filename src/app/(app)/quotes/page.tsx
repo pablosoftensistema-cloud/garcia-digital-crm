@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button, linkButtonClass } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { duplicateQuote } from "@/modules/quotes/actions";
 import { Copy } from "lucide-react";
 
 export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ status?: string; vencendo?: string }> }) {
-  await requireStaff();
+  await requireModule("quotes");
   const { status = "", vencendo = "" } = await searchParams;
   const supabase = await createClient();
 

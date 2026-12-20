@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
+import { canAccessModule } from "@/lib/modules";
 
 /** Retorna o usuário logado e seu perfil, ou envia para o login. */
 export async function requireProfile(): Promise<Profile> {
@@ -10,7 +11,7 @@ export async function requireProfile(): Promise<Profile> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, role, client_id, active, job_title, phone")
+    .select("*")
     .eq("id", user.id)
     .single();
 
@@ -28,7 +29,7 @@ export async function getProfile(): Promise<Profile | null> {
   if (!user) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, role, client_id, active, job_title, phone")
+    .select("*")
     .eq("id", user.id)
     .single();
   if (!profile || !profile.active) return null;
@@ -45,5 +46,12 @@ export async function requireAdmin(): Promise<Profile> {
 export async function requireStaff(): Promise<Profile> {
   const profile = await requireProfile();
   if (profile.role === "client") redirect("/portal");
+  return profile;
+}
+
+/** Equipe com o módulo liberado; sem liberação, volta ao Painel. Admin acessa tudo. */
+export async function requireModule(key: string): Promise<Profile> {
+  const profile = await requireStaff();
+  if (!canAccessModule(profile, key)) redirect("/dashboard");
   return profile;
 }

@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { situationLabel } from "@/lib/crm-forte";
@@ -10,7 +10,7 @@ import { WhatsappTemplateForm } from "@/modules/crm-forte/components";
 // Equipe usa na ficha do lead/cliente e em Mensagens; administrador edita aqui.
 
 export default async function ModelosWhatsappPage() {
-  const profile = await requireStaff();
+  const profile = await requireModule("modelos-whatsapp");
   const isAdmin = profile.role === "admin";
   const supabase = await createClient();
 

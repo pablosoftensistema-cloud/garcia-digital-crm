@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getOrigin } from "@/lib/origin";
 import { GrowthManagement, type PartnerStats } from "@/modules/growth/management";
@@ -10,7 +10,7 @@ import type { GrowthSettings, Partner, PresentationBlock } from "@/types/databas
 // liga o remarketing. Antes da migration 0017, mostra o aviso e as
 // telas vazias, sem quebrar.
 export default async function GrowthPage() {
-  await requireAdmin();
+  await requireModule("crescimento");
   const supabase = await createClient();
   const [origin, settingsRes, blocksRes, partnersRes, referralsRes] = await Promise.all([
     getOrigin(),

@@ -6,10 +6,12 @@ import { Users, LogOut, Building2, UserCog, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/auth-actions";
 import { NAV_ITEMS as items } from "./nav-items";
+import { canAccessModule } from "@/lib/modules";
 
 export function Sidebar({
-  name, cargo, initials, role, newLeads = 0, newTickets = 0,
-}: { name: string; cargo: string; initials: string; role: "admin" | "employee"; newLeads?: number; newTickets?: number }) {
+  name, cargo, initials, role, allowedModules = null, newLeads = 0, newTickets = 0,
+}: { name: string; cargo: string; initials: string; role: "admin" | "employee"; allowedModules?: string[] | null; newLeads?: number; newTickets?: number }) {
+  const can = (key: string) => canAccessModule({ role, allowed_modules: allowedModules }, key);
   const pathname = usePathname();
   const link = (href: string, label: string, Icon: typeof Users, badge = 0) => {
     const active = pathname === href || pathname.startsWith(href + "/");
@@ -47,11 +49,11 @@ export function Sidebar({
         </label>
       </form>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pt-2">
-        {items.filter((i) => !i.adminOnly || role === "admin").map((i) => link(i.href, i.label, i.icon, i.href === "/leads" ? newLeads : i.href === "/tickets" ? newTickets : 0))}
+        {items.filter((i) => can(i.module)).map((i) => link(i.href, i.label, i.icon, i.href === "/leads" ? newLeads : i.href === "/tickets" ? newTickets : 0))}
       </nav>
       <div className="space-y-0.5 border-t border-white/10 px-3 pt-3">
         {link("/profile", "Meu perfil", UserCog)}
-        {role === "admin" && link("/settings/company", "Dados da empresa", Building2)}
+        {can("company") && link("/settings/company", "Dados da empresa", Building2)}
       </div>
       <div className="flex items-center gap-3 p-4">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-semibold">{initials}</span>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MessageCircle, Target } from "lucide-react";
-import { requireProfile } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { waNumber } from "@/lib/contacts";
@@ -16,7 +16,7 @@ import { changeStage } from "@/modules/leads/actions";
  * depois leads novos mais recentes, depois parados há mais tempo.
  */
 export default async function AtacarHojePage() {
-  await requireProfile();
+  await requireModule("atacar-hoje");
   const supabase = await createClient();
   const { data } = await supabase
     .from("leads")

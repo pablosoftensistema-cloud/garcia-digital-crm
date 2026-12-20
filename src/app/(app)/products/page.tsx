@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus, Upload } from "lucide-react";
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { DeleteProductButton } from "@/modules/products/delete-product-button";
 import { formatBRL } from "@/lib/utils";
 
 export default async function ProductsPage() {
-  const profile = await requireStaff();
+  const profile = await requireModule("products");
   const isAdmin = profile.role === "admin";
   const supabase = await createClient();
   const { data } = await supabase.from("products").select("*").order("name");

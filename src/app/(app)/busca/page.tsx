@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { formatBRL, formatDate } from "@/lib/utils";
@@ -23,7 +23,7 @@ export default async function BuscaPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const profile = await requireStaff();
+  const profile = await requireModule("busca");
   const isAdmin = profile.role === "admin";
   const { q = "" } = await searchParams;
   const term = q.trim();
