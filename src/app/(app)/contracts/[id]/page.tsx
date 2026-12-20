@@ -10,6 +10,10 @@ import { GeneratePayments } from "@/modules/contracts/generate-payments";
 import { DeleteContractButton } from "@/modules/contracts/delete-contract-button";
 import { paymentStatus } from "@/modules/finance/constants";
 import { formatBRL, formatDate, formatDateTime } from "@/lib/utils";
+import { getOrigin } from "@/lib/origin";
+import { maskCpfDisplay, SIGNER_ROLE_LABEL } from "@/lib/cpf";
+import { CopyTextButton } from "@/components/copy-text-button";
+import { createSignatureLink, deleteSignatureLink } from "@/modules/contracts/signature-links";
 
 function Row({ label, value }: { label: string; value?: string | null }) {
   return (
@@ -35,10 +39,29 @@ export default async function ContractPage({ params, searchParams }: { params: P
 
   const { data: signatures } = await supabase
     .from("contract_signatures")
-    .select("id, signer_name, signer_document, signature_data, signed_at")
+    .select("id, signer_name, signer_document, signature_data, signed_at, signer_role, selfie_data, document_hash")
     .eq("contract_id", id)
     .order("signed_at", { ascending: false });
   const latestSignature = signatures?.[0] ?? null;
+
+  const [{ data: signatureLinks }, { data: company }, origin] = await Promise.all([
+    supabase
+      .from("signature_links")
+      .select("id, token, signer_role, signer_name, expires_at, used_at, created_at")
+      .eq("contract_id", id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("company_settings")
+      .select("representative_name, representative2_name")
+      .eq("id", true)
+      .single(),
+    getOrigin(),
+  ]);
+  const signerButtons = [
+    { role: "cliente", label: `Cliente${client ? ` (${client.name})` : ""}` },
+    { role: "proprietario", label: company?.representative_name || "Proprietário" },
+    { role: "ceo", label: company?.representative2_name ? `${company.representative2_name} (CEO)` : "CEO" },
+  ];
 
   const { data: payments } = isAdmin
     ? await supabase.from("payments").select("id, description, amount, due_date, status").eq("contract_id", id).order("due_date")
@@ -104,6 +127,91 @@ export default async function ContractPage({ params, searchParams }: { params: P
               </ul>
             </Card>
           )}
+
+
+          <Card className="p-6">
+            <h2 className="mb-1 font-semibold">Assinatura pelo celular</h2>
+            <p className="mb-3 text-sm text-ink-soft">
+              Gere um link para cada pessoa assinar pelo próprio celular, com CPF, selfie e assinatura na tela.
+              Cada link vale por 7 dias e só pode ser usado uma vez.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {signerButtons.map((b) => (
+                <form key={b.role} action={createSignatureLink.bind(null, id, b.role)}>
+                  <button type="submit" className={linkButtonClass("outline")}>
+                    Gerar link: {b.label}
+                  </button>
+                </form>
+              ))}
+            </div>
+
+            {(signatureLinks ?? []).length > 0 && (
+              <ul className="mt-4 space-y-3">
+                {(signatureLinks ?? []).map((l) => {
+                  const url = `${origin}/assinar/${l.token}`;
+                  const expired = !l.used_at && l.expires_at && new Date(l.expires_at) < new Date();
+                  const status = l.used_at ? "Assinado" : expired ? "Expirado" : "Aguardando assinatura";
+                  const waText = encodeURIComponent(
+                    `Olá${l.signer_name ? `, ${l.signer_name}` : ""}! Segue o link para assinar o contrato "${c.title}" pelo celular, sem imprimir nada: ${url}`,
+                  );
+                  return (
+                    <li key={l.id} className="rounded-md border border-line p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-medium">
+                          {SIGNER_ROLE_LABEL[l.signer_role] ?? l.signer_role}
+                          {l.signer_name ? ` — ${l.signer_name}` : ""}
+                        </span>
+                        <Badge tone={l.used_at ? "accent" : expired ? "danger" : "neutral"}>{status}</Badge>
+                      </div>
+                      <p className="mt-1 break-all text-xs text-ink-soft">{url}</p>
+                      {!l.used_at && !expired && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <CopyTextButton text={url} label="Copiar link" />
+                          <a href={`https://wa.me/?text=${waText}`} target="_blank" rel="noreferrer"
+                            className={linkButtonClass("outline")}>
+                            Enviar no WhatsApp
+                          </a>
+                          <form action={deleteSignatureLink.bind(null, id, l.id)}>
+                            <button type="submit" className={linkButtonClass("outline")}>Apagar link</button>
+                          </form>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {(signatures ?? []).length > 0 && (
+              <div className="mt-5">
+                <h3 className="mb-2 text-sm font-semibold">Assinaturas registradas</h3>
+                <ul className="space-y-3">
+                  {(signatures ?? []).map((sig) => (
+                    <li key={sig.id} className="flex flex-wrap items-center gap-3 rounded-md border border-line p-3 text-sm">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={sig.signature_data} alt={`Assinatura de ${sig.signer_name}`}
+                        className="h-12 w-auto rounded border border-line bg-white p-1" />
+                      {sig.selfie_data && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img src={sig.selfie_data} alt={`Selfie de ${sig.signer_name}`}
+                          className="h-12 w-12 rounded object-cover" />
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-medium">
+                          {sig.signer_name}
+                          {sig.signer_role ? ` · ${SIGNER_ROLE_LABEL[sig.signer_role] ?? sig.signer_role}` : ""}
+                        </p>
+                        <p className="text-xs text-ink-soft">
+                          CPF {maskCpfDisplay(sig.signer_document)} · {formatDateTime(sig.signed_at)}
+                          {sig.document_hash ? ` · hash ${sig.document_hash.slice(0, 12)}…` : ""}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Card>
 
           <Card className="p-6">
             <h2 className="mb-2 font-semibold">Assinatura do cliente</h2>

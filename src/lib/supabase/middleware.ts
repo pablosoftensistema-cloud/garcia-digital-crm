@@ -62,7 +62,11 @@ export async function updateSession(request: NextRequest) {
     // Lote 7 (item 99): página pública do parceiro e sua captação,
     // com as mesmas proteções das outras páginas de cliente.
     path.startsWith("/parceiro/") ||
-    path === "/api/parceiro";
+    path === "/api/parceiro" ||
+    // Assinatura de contrato pelo celular: página e API públicas,
+    // protegidas pelo token de uso único do link.
+    path.startsWith("/assinar/") ||
+    path.startsWith("/api/assinatura/");
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
