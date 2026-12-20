@@ -1,0 +1,79 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth";
+import { AGENT_PLANS, ENTRY_FEE, type AgentPlan } from "@/lib/instagram-agent";
+
+export type AgentState = { error?: string; ok?: string } | undefined;
+const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+
+export async function createAgent(_prev: AgentState, fd: FormData): Promise<AgentState> {
+  await requireAdmin();
+  const business = s(fd, "business_name");
+  const handle = s(fd, "instagram_handle").replace(/^@/, "");
+  const plan = s(fd, "plan") as AgentPlan;
+  if (business.length < 2) return { error: "Informe o nome da empresa." };
+  if (!handle) return { error: "Informe o Instagram do cliente (sem @)." };
+  if (!(plan in AGENT_PLANS)) return { error: "Escolha o plano." };
+  const fee = Number(s(fd, "monthly_fee").replace(",", ".")) || AGENT_PLANS[plan].fee;
+  const supabase = await createClient();
+  const { error } = await supabase.from("instagram_agents").insert({
+    business_name: business, instagram_handle: handle,
+    owner_name: s(fd, "owner_name") || null,
+    owner_whatsapp: s(fd, "owner_whatsapp") || null,
+    plan, monthly_fee: fee,
+    entry_mode: s(fd, "entry_mode") === "sem_entrada" ? "sem_entrada" : "com_entrada",
+    entry_fee: ENTRY_FEE,
+    agent_name: s(fd, "agent_name") || null,
+    voice: s(fd, "voice") === "homem" ? "homem" : "mulher",
+    tone: s(fd, "tone") || null, post_times: s(fd, "post_times") || null,
+    contract_start: s(fd, "contract_start") || null,
+    notes: s(fd, "notes") || null,
+  });
+  if (error) return { error: "Não foi possível salvar. Confira se a migration 0021 já foi aplicada." };
+  revalidatePath("/agente-instagram");
+  return { ok: "Cliente do agente cadastrado." };
+}
+
+export async function setAgentStatus(fd: FormData) {
+  await requireAdmin();
+  const id = s(fd, "id"); const status = s(fd, "status");
+  if (!id || !["aguardando_implantacao", "ativo", "pausado", "cancelado"].includes(status)) return;
+  const supabase = await createClient();
+  await supabase.from("instagram_agents").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+  revalidatePath("/agente-instagram");
+}
+
+export async function registerUsage(fd: FormData) {
+  await requireAdmin();
+  const id = s(fd, "id"); const kind = s(fd, "kind");
+  const supabase = await createClient();
+  const { data } = await supabase.from("instagram_agents").select("*").eq("id", id).single();
+  if (!data) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const fresh = data.usage_date !== today;
+  await supabase.from("instagram_agents").update({
+    usage_date: today,
+    posts_today: (fresh ? 0 : data.posts_today) + (kind === "post" ? 1 : 0),
+    replies_today: (fresh ? 0 : data.replies_today) + (kind === "reply" ? 1 : 0),
+    updated_at: new Date().toISOString(),
+  }).eq("id", id);
+  revalidatePath("/agente-instagram");
+}
+
+export async function addReport(_prev: AgentState, fd: FormData): Promise<AgentState> {
+  await requireAdmin();
+  const agentId = s(fd, "agent_id");
+  if (!agentId) return { error: "Escolha o cliente." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("instagram_agent_reports").insert({
+    agent_id: agentId,
+    posts_published: Number(s(fd, "posts_published")) || 0,
+    replies_done: Number(s(fd, "replies_done")) || 0,
+    pending_negotiations: s(fd, "pending_negotiations") || null,
+    summary: s(fd, "summary") || null,
+  });
+  if (error) return { error: "Não foi possível salvar o relatório." };
+  revalidatePath("/agente-instagram");
+  return { ok: "Relatório do dia registrado." };
+}

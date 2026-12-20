@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, Target, FileSignature, LifeBuoy, FolderOpen, Wallet, CalendarDays,
   ReceiptText, Package, MessageCircle, Megaphone, Crosshair, Search, ListTodo,
-  MessagesSquare, DatabaseBackup, MonitorSmartphone, Store, TrendingUp, ShieldCheck, type LucideIcon,
+  MessagesSquare, DatabaseBackup, MonitorSmartphone, Store, TrendingUp, ShieldCheck, Bot, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean; module: string };
@@ -29,4 +29,5 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/agenda", label: "Agenda e relatórios", module: "agenda", icon: CalendarDays },
   { href: "/backup", label: "Exportação e backup", module: "backup", icon: DatabaseBackup, adminOnly: true },
   { href: "/usuarios", label: "Usuários", module: "usuarios", icon: ShieldCheck, adminOnly: true },
+  { href: "/agente-instagram", label: "Agente Instagram", module: "agente-instagram", icon: Bot, adminOnly: true },
 ];
