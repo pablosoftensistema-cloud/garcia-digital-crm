@@ -89,7 +89,9 @@ export default async function ContractDocumentPage({ params }: { params: Promise
             <strong>CONTRATADA:</strong> <strong>{fill(co?.legal_name || co?.trade_name, "razão social")}</strong>, pessoa jurídica de direito privado,
             inscrita no CNPJ sob o nº {fill(co?.cnpj, "CNPJ")}, com sede em {fill(companyAddress, "endereço da empresa")},
             neste ato representada por {fill(co?.representative_name, "representante")}, {co?.representative_role || "sócio-administrador"},
-            CPF nº {fill(co?.representative_document, "CPF do representante")}, doravante denominada simplesmente <strong>CONTRATADA</strong>.
+            CPF nº {fill(co?.representative_document, "CPF do representante")}
+            {co?.representative2_name ? <>, e por {co.representative2_name}, {co?.representative2_role || "CEO"}{co?.representative2_document ? <>, CPF nº {co.representative2_document}</> : null}</> : null},
+            doravante denominada simplesmente <strong>CONTRATADA</strong>.
           </p>
           <p>
             <strong>CONTRATANTE:</strong> <strong>{cl.name}</strong>,{" "}
@@ -224,7 +226,8 @@ export default async function ContractDocumentPage({ params }: { params: Promise
           <div className="text-center">
             <div className="border-t border-ink pt-1">
               <p className="font-semibold">{co?.legal_name || co?.trade_name || "CONTRATADA"}</p>
-              <p className="text-xs">{co?.representative_name || <Blank label="representante" />}</p>
+              <p className="text-xs">{co?.representative_name || <Blank label="representante" />}{co?.representative_role ? ` — ${co.representative_role}` : ""}</p>
+              {co?.representative2_name && <p className="text-xs">{co.representative2_name} — {co?.representative2_role || "CEO"}</p>}
               <p className="text-xs">CONTRATADA</p>
             </div>
           </div>
