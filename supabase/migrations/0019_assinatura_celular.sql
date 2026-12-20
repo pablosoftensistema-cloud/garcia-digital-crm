@@ -3,6 +3,29 @@
 -- selfie e assinatura desenhada. Evidências: IP, user agent, data/hora e
 -- hash SHA-256 do documento. Idempotente.
 
+-- A tabela de assinaturas pode nao existir se a 0013 nao rodou inteira:
+-- cria completa aqui (idempotente) antes de acrescentar as colunas novas.
+create table if not exists public.contract_signatures (
+  id              uuid primary key default gen_random_uuid(),
+  contract_id     uuid not null references public.contracts(id) on delete cascade,
+  signer_name     text not null,
+  signer_document text,
+  signature_data  text not null,
+  consent_text    text not null,
+  user_agent      text,
+  collected_by    uuid references public.profiles(id),
+  signed_at       timestamptz not null default now()
+);
+create index if not exists contract_signatures_contract_idx
+  on public.contract_signatures (contract_id, signed_at desc);
+alter table public.contract_signatures enable row level security;
+drop policy if exists contract_signatures_select on public.contract_signatures;
+create policy contract_signatures_select on public.contract_signatures for select using (is_staff());
+drop policy if exists contract_signatures_insert on public.contract_signatures;
+create policy contract_signatures_insert on public.contract_signatures for insert with check (is_staff());
+drop policy if exists contract_signatures_delete on public.contract_signatures;
+create policy contract_signatures_delete on public.contract_signatures for delete using (is_admin());
+
 alter table public.contract_signatures add column if not exists signer_role text;
 alter table public.contract_signatures add column if not exists selfie_data text;
 alter table public.contract_signatures add column if not exists ip_address text;
