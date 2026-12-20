@@ -7,9 +7,9 @@ import { parseChannel } from "@/lib/channel";
 import { VisitTracker } from "@/components/visit-tracker";
 
 export const metadata = {
-  title: "Demonstração Garcia Digital · Agendamento, loja, landing page e CRM",
+  title: "Demonstração Garcia Digital · Agendamento, loja, landing page, CRM e Agente Instagram",
   description:
-    "Teste no celular como funciona uma página de agendamento, uma loja virtual, uma landing page e o Garcia CRM. Toque, agende, monte um pedido e fale com a Fabrisia.",
+    "Teste no celular como funciona uma página de agendamento, uma loja virtual, uma landing page, o Garcia CRM e o Agente Virtual do Instagram. Toque, agende, monte um pedido e fale com a Fabrisia.",
   openGraph: {
     title: "Demonstração Garcia Digital",
     description: "Veja e teste no celular o que a Garcia Digital cria para o seu negócio.",
@@ -38,7 +38,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
           {empresa ? `${empresa}, veja como pode ficar o seu negócio` : "Veja funcionando, direto no seu celular"}
         </h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-white/70">
-          Agendamento, loja virtual, landing page e gestão — toque nas abas e teste como o seu cliente testaria.
+          Agendamento, loja virtual, landing page, gestão e o Agente Virtual do Instagram — toque nas abas e teste como o seu cliente testaria.
         </p>
       </header>
 

@@ -4,10 +4,11 @@ import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 import { parseChannel, withChannel } from "@/lib/channel";
 import { VisitTracker } from "@/components/visit-tracker";
+import { InstagramAgentSection } from "@/components/instagram-agent-section";
 
 export const metadata = {
   title: "Pablo Garcia · Garcia Digital",
-  description: "Cartão de visita digital da Garcia Digital: WhatsApp, demonstração, apresentação e agendamento.",
+  description: "Cartão de visita digital da Garcia Digital: WhatsApp, demonstração, apresentação, agendamento e Agente Virtual do Instagram.",
 };
 
 export default async function CardPage({ searchParams }: { searchParams: Promise<{ o?: string }> }) {
@@ -37,9 +38,10 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <MapPin size={18} /> Garcia Digital no Google</a>
           <a href="/qr-cartao.png" download="garcia-digital-qr-cartao.png" className={`${btn} border border-line hover:bg-paper`}>
             <QrCode size={18} /> QR Code para imprimir</a>
-          <p className="pt-2 text-center text-xs text-ink-mute">Sites, lojas virtuais, agendamento online e o Garcia CRM.</p>
+          <p className="pt-2 text-center text-xs text-ink-mute">Sites, lojas virtuais, agendamento online, Garcia CRM e Agente Virtual do Instagram.</p>
         </div>
       </section>
+      <div className="mx-auto mt-6 max-w-md"><InstagramAgentSection compact /></div>
       <FabrisiaChat mode="publico" whatsappLink={waLink} source={channel} page="cartao" />
     </main>
   );
