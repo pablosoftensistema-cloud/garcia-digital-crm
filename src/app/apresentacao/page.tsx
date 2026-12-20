@@ -12,12 +12,13 @@ import { VisitTracker } from "@/components/visit-tracker";
 import { LANGS, LANG_LABELS, PRESENTATION, parseLang, presentationHref } from "@/lib/i18n";
 import { getPublicGrowth } from "@/lib/growth";
 import { GrowthSections } from "@/components/presentation/growth-sections";
+import { InstagramAgentSection } from "@/components/instagram-agent-section";
 import { Remarketing } from "@/components/remarketing";
 
 export const metadata = {
   title: "Garcia Digital · Sites, lojas, aplicativos e sistemas para o seu negócio",
   description:
-    "Sites profissionais, landing pages, lojas virtuais, aplicativos, identidade visual e o Garcia CRM. Conte sua ideia para a Fabrisia, monte o prompt do seu projeto e receba um orçamento sem compromisso.",
+    "Sites profissionais, landing pages, lojas virtuais, aplicativos, identidade visual, o Garcia CRM e o Agente Virtual do Instagram. Conte sua ideia para a Fabrisia, monte o prompt do seu projeto e receba um orçamento sem compromisso.",
   openGraph: {
     title: "Garcia Digital · Presença digital que vende",
     description:
@@ -121,6 +122,8 @@ export default async function PresentationPage({ searchParams }: { searchParams:
           ); })}
         </div>
       </section>
+
+      <InstagramAgentSection />
 
       <section className="mx-auto max-w-5xl px-6 pb-14">
         <div className="rounded-2xl bg-black px-6 py-10 text-center text-white">

@@ -11,11 +11,12 @@ import {
   ShoppingCart,
   Sparkles,
   Trash2,
+  Bot,
 } from "lucide-react";
 import { AskFabrisiaButton } from "@/components/fabrisia/ask-button";
 import { formatBRL } from "@/lib/utils";
 
-type Tab = "agendamento" | "loja" | "landing" | "crm";
+type Tab = "agendamento" | "loja" | "landing" | "crm" | "agente";
 
 const SEGMENTS = {
   clinica: {
@@ -458,11 +459,52 @@ function CrmTour() {
   );
 }
 
+
+function InstagramAgentDemo() {
+  const rows = [
+    ["10h", "Post publicado", "Arte e legenda criadas no estilo da loja"],
+    ["14h", "Comentário respondido", "\u201cVocês entregam no bairro?\u201d — respondido e direcionado ao WhatsApp"],
+    ["17h", "Carrossel publicado", "3 telas com os produtos da semana"],
+    ["21h", "Relatório do dia", "2 posts, 18 respostas e 1 negociação aguardando você"],
+  ];
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl bg-black p-5 text-white">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/60"><Bot size={15} /> Agente Virtual do Instagram</p>
+        <h2 className="mt-2 text-lg font-semibold">Seu Instagram trabalhando sozinho</h2>
+        <p className="mt-1 text-sm text-white/70">
+          Ele cria post, carrossel e story, publica nos horários combinados, responde comentários e mensagens
+          de quem chamou a loja e manda o relatório do dia. Você escolhe o nome e a voz — mulher ou homem.
+          Não precisa ter Garcia CRM nem site.
+        </p>
+      </div>
+      <div className="space-y-2">
+        {rows.map(([hora, titulo, texto]) => (
+          <div key={hora} className="flex gap-3 rounded-xl border border-line bg-white p-4 text-sm">
+            <span className="font-semibold text-accent-dark">{hora}</span>
+            <span><strong>{titulo}.</strong> <span className="text-ink-soft">{texto}</span></span>
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-3 gap-2 text-center text-xs">
+        {[["Pequena", "R$ 249/mês", "1 post/dia · 50 respostas"], ["Média", "R$ 499/mês", "até 3 posts · 120 respostas"], ["Grande", "R$ 899+/mês", "200+ respostas · 24h"]].map(([n, v, d]) => (
+          <div key={n} className="rounded-xl border border-line bg-white p-3">
+            <p className="font-semibold">{n}</p><p className="font-semibold text-accent-dark">{v}</p><p className="text-ink-soft">{d}</p>
+          </div>
+        ))}
+      </div>
+      <p className="text-center text-xs text-ink-soft">Entrada de R$ 150 ou sem entrada, dividida nas 6 primeiras mensalidades. Contrato mínimo de 6 meses.</p>
+      <Cta question="Vi a demonstração do Agente Virtual do Instagram e quero um assim para o meu negócio. Pode me ajudar a escolher o plano?" />
+    </div>
+  );
+}
+
 const TABS: { key: Tab; label: string; icon: typeof CalendarCheck }[] = [
   { key: "agendamento", label: "Agendamento", icon: CalendarCheck },
   { key: "loja", label: "Loja virtual", icon: ShoppingBag },
   { key: "landing", label: "Landing page", icon: LayoutTemplate },
   { key: "crm", label: "Garcia CRM", icon: Sparkles },
+  { key: "agente", label: "Agente Instagram", icon: Bot },
 ];
 
 export function DemoApp({ empresa, channel }: { empresa?: string; channel?: string | null }) {
@@ -479,7 +521,7 @@ export function DemoApp({ empresa, channel }: { empresa?: string; channel?: stri
   return (
     <div className="mx-auto w-full max-w-md px-4 pb-28">
       <div className="sticky top-0 z-30 -mx-4 bg-paper/95 px-4 py-3 backdrop-blur">
-        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-white p-1 shadow-sm" role="tablist" aria-label="Demonstrações">
+        <div className="grid grid-cols-5 gap-1 rounded-2xl border border-line bg-white p-1 shadow-sm" role="tablist" aria-label="Demonstrações">
           {TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -504,6 +546,7 @@ export function DemoApp({ empresa, channel }: { empresa?: string; channel?: stri
       {tab === "loja" && <Store empresa={empresa} />}
       {tab === "landing" && <Landing empresa={empresa} />}
       {tab === "crm" && <CrmTour />}
+      {tab === "agente" && <InstagramAgentDemo />}
     </div>
   );
 }
