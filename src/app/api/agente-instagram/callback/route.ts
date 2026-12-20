@@ -4,6 +4,7 @@ import {
   META_STATE_COOKIE, exchangeMetaCode, fetchConnectedInstagram,
   metaConfig, verifyMetaState,
 } from "@/lib/instagram-agent-meta";
+import { activateInstagramWebhookReceiving } from "@/lib/instagram-agent-webhook";
 
 export const dynamic = "force-dynamic";
 
@@ -58,5 +59,13 @@ export async function GET(request: NextRequest) {
     updated_at: new Date().toISOString(),
   }).eq("id", agentId);
   if (error) return back(request, "erro=salvar_conexao");
-  return back(request, "conectado=1");
+
+  // Ativa comentários/mensagens na conta. Se a Meta recusar, a conexão
+  // continua válida e o erro fica no card para tentar pelo botão.
+  const receiving = await activateInstagramWebhookReceiving(agentId)
+    .catch(() => ({ ok: false }));
+  return back(
+    request,
+    `conectado=1&recebimento=${receiving.ok ? "ativo" : "erro"}`,
+  );
 }

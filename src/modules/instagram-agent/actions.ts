@@ -1,8 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { AGENT_PLANS, ENTRY_FEE, type AgentPlan } from "@/lib/instagram-agent";
+import { activateInstagramWebhookReceiving } from "@/lib/instagram-agent-webhook";
 
 export type AgentState = { error?: string; ok?: string } | undefined;
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -76,4 +78,15 @@ export async function addReport(_prev: AgentState, fd: FormData): Promise<AgentS
   if (error) return { error: "Não foi possível salvar o relatório." };
   revalidatePath("/agente-instagram");
   return { ok: "Relatório do dia registrado." };
+}
+
+/** Ativa comentários/mensagens (subscribed_apps) na conta já conectada. */
+export async function activateAgentReceiving(fd: FormData) {
+  await requireAdmin();
+  const id = s(fd, "id");
+  const result = id
+    ? await activateInstagramWebhookReceiving(id).catch(() => ({ ok: false }))
+    : { ok: false };
+  revalidatePath("/agente-instagram");
+  redirect(`/agente-instagram?recebimento=${result.ok ? "ativo" : "erro"}`);
 }

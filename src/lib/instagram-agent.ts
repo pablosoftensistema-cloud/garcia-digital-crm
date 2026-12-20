@@ -28,6 +28,22 @@ export type InstagramAgent = {
   // a tela não seleciona essa coluna.
   ig_user_id: string | null; ig_username: string | null;
   token_expires_at: string | null; connected_at: string | null;
+  // Recebimento via webhook (migration 0023).
+  webhook_subscribed_at: string | null; webhook_fields: string | null;
+  webhook_last_attempt_at: string | null; webhook_last_error: string | null;
+};
+export type InstagramAgentEvent = {
+  id: string; agent_id: string | null; ig_user_id: string | null;
+  field: string; sender_id: string | null; sender_username: string | null;
+  text: string | null; event_at: string | null; created_at: string;
+};
+export const AGENT_EVENT_LABELS: Record<string, string> = {
+  messages: "Mensagem", message_echo: "Mensagem enviada pela conta",
+  comments: "Comentário", mentions: "Menção",
+  message_reactions: "Reação", messaging_postbacks: "Botão da conversa",
+  messaging_seen: "Mensagem visualizada",
+  messaging_referral: "Chegou por anúncio/link",
+  messaging_delivery: "Entrega de mensagem", standby: "Mensagem em espera",
 };
 export type AgentReport = {
   id: string; agent_id: string; report_date: string; posts_published: number;

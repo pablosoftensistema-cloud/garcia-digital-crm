@@ -5,11 +5,14 @@ import { Button, linkButtonClass } from "@/components/ui/button";
 import { metaConfigMissing } from "@/lib/instagram-agent-meta";
 import { formatBRL } from "@/lib/utils";
 import {
-  AGENT_PLANS, AGENT_STATUS, ENTRY_FEE, entryInstallment, firstMonthsFee,
-  type InstagramAgent, type AgentReport,
+  AGENT_EVENT_LABELS, AGENT_PLANS, AGENT_STATUS, ENTRY_FEE,
+  entryInstallment, firstMonthsFee,
+  type InstagramAgent, type AgentReport, type InstagramAgentEvent,
 } from "@/lib/instagram-agent";
 import { CreateAgentForm, ReportForm } from "@/modules/instagram-agent/agent-form";
-import { setAgentStatus, registerUsage } from "@/modules/instagram-agent/actions";
+import {
+  activateAgentReceiving, setAgentStatus, registerUsage,
+} from "@/modules/instagram-agent/actions";
 
 const ERROS_CONEXAO: Record<string, string> = {
   config_meta: "Conexão com a Meta ainda não configurada no servidor (falta a chave do app). Avise a Garcia Digital.",
@@ -22,27 +25,57 @@ const ERROS_CONEXAO: Record<string, string> = {
   servidor: "Servidor sem chave de serviço para salvar a conexão.",
 };
 
+function formatDateTime(iso: string) {
+  return new Date(iso).toLocaleString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
+  });
+}
+
+function maskedId(id: string | null) {
+  if (!id) return "remetente não identificado";
+  return id.length > 8 ? `ID …${id.slice(-6)}` : `ID ${id}`;
+}
+
 export default async function AgenteInstagramPage({
   searchParams,
-}: { searchParams: Promise<{ conectado?: string; erro?: string }> }) {
+}: {
+  searchParams: Promise<{
+    conectado?: string; erro?: string; recebimento?: string;
+  }>;
+}) {
   await requireAdmin();
-  const { conectado, erro } = await searchParams;
+  const { conectado, erro, recebimento } = await searchParams;
   const supabase = await createClient();
   // access_token fica fora da seleção: token nunca chega à tela.
   const baseColumns = "id,business_name,instagram_handle,owner_name,owner_whatsapp,plan,monthly_fee,entry_mode,entry_fee,agent_name,voice,tone,post_times,status,contract_start,min_months,posts_today,replies_today,usage_date,notes,created_at";
+  const connectionColumns = "ig_user_id,ig_username,token_expires_at,connected_at";
+  const webhookColumns =
+    "webhook_subscribed_at,webhook_fields,webhook_last_attempt_at,webhook_last_error";
   const full = await supabase.from("instagram_agents")
-    .select(`${baseColumns},ig_user_id,ig_username,token_expires_at,connected_at`)
+    .select(`${baseColumns},${connectionColumns},${webhookColumns}`)
     .order("created_at", { ascending: false });
-  // Se a migration 0022 ainda não foi aplicada, a tela continua abrindo.
-  const fallback = full.error
+  // Se as migrations 0022/0023 ainda não foram aplicadas, a tela continua abrindo.
+  const connectionOnly = full.error
+    ? await supabase.from("instagram_agents")
+        .select(`${baseColumns},${connectionColumns}`)
+        .order("created_at", { ascending: false })
+    : null;
+  const fallback = connectionOnly?.error
     ? await supabase.from("instagram_agents").select(baseColumns)
         .order("created_at", { ascending: false })
     : null;
-  const agents = ((full.data ?? fallback?.data ?? []) as Partial<InstagramAgent>[])
+  const agents = ((full.data ?? connectionOnly?.data ?? fallback?.data ?? []) as Partial<InstagramAgent>[])
     .map((a) => ({
       ig_user_id: null, ig_username: null, token_expires_at: null,
-      connected_at: null, ...a,
+      connected_at: null, webhook_subscribed_at: null, webhook_fields: null,
+      webhook_last_attempt_at: null, webhook_last_error: null, ...a,
     })) as InstagramAgent[];
+  const eventsResult = await supabase.from("instagram_agent_events")
+    .select("id,agent_id,ig_user_id,field,sender_id,sender_username,text,event_at,created_at")
+    .order("created_at", { ascending: false }).limit(20);
+  const events = (eventsResult.data ?? []) as InstagramAgentEvent[];
   const { data: reps } = await supabase.from("instagram_agent_reports").select("*")
     .order("report_date", { ascending: false }).limit(20);
   const reports = (reps ?? []) as AgentReport[];
@@ -70,6 +103,18 @@ export default async function AgenteInstagramPage({
         {erro && (
           <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm text-danger">
             {ERROS_CONEXAO[erro] ?? "Não foi possível conectar. Tente de novo."}
+          </p>
+        )}
+        {recebimento === "ativo" && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm">
+            Recebimento ativado na Meta: comentários e mensagens desta conta
+            passam a chegar aqui no CRM.
+          </p>
+        )}
+        {recebimento === "erro" && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm text-danger">
+            A conexão está salva, mas o recebimento ainda não ativou. Veja o
+            motivo no card do cliente e tente pelo botão Ativar recebimento.
           </p>
         )}
         {metaConfigMissing().length > 0 && (
@@ -144,10 +189,33 @@ export default async function AgenteInstagramPage({
                   Ainda não conectado na Meta. Clique em Conectar Instagram e autorize na tela oficial da Meta, selecionando a conta da loja.
                 </p>
               )}
+              {a.connected_at && (
+                a.webhook_subscribed_at ? (
+                  <p className="mt-1 text-sm">
+                    Recebimento ativo desde {formatDateTime(a.webhook_subscribed_at)}
+                    {" "}· comentários e mensagens chegam no CRM.
+                  </p>
+                ) : (
+                  <p className="mt-1 text-sm text-ink-soft">
+                    Recebimento ainda não ativado nesta conta.
+                  </p>
+                )
+              )}
+              {a.webhook_last_error && (
+                <p className="mt-1 text-sm text-danger">{a.webhook_last_error}</p>
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
                 <a href={`/api/agente-instagram/conectar?agentId=${a.id}`} className={linkButtonClass()}>
                   {a.connected_at ? "Reconectar Instagram" : "Conectar Instagram"}
                 </a>
+                {a.connected_at && (
+                  <form action={activateAgentReceiving}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <Button type="submit" variant="outline">
+                      {a.webhook_subscribed_at ? "Reativar recebimento" : "Ativar recebimento"}
+                    </Button>
+                  </form>
+                )}
                 <form action={registerUsage}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="kind" value="post" /><Button type="submit" variant="outline">+1 post hoje</Button></form>
                 <form action={registerUsage}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="kind" value="reply" /><Button type="submit" variant="outline">+1 resposta hoje</Button></form>
                 {["aguardando_implantacao", "ativo", "pausado", "cancelado"].filter((st) => st !== a.status).map((st) => (
@@ -161,6 +229,53 @@ export default async function AgenteInstagramPage({
           );
         })}
       </section>
+
+      <Card className="p-6">
+        <h2 className="font-semibold">Últimos recebidos do Instagram</h2>
+        <p className="mb-4 text-sm text-ink-soft">
+          Mensagens e comentários que a Meta entregou ao CRM, do mais recente
+          para o mais antigo.
+        </p>
+        <div className="space-y-3">
+          {events.map((event) => {
+            const agent = agents.find((a) => a.id === event.agent_id);
+            const account = agent
+              ? `@${agent.ig_username ?? agent.instagram_handle}`
+              : maskedId(event.ig_user_id);
+            const sender = event.sender_username
+              ? `@${event.sender_username}`
+              : maskedId(event.sender_id);
+            return (
+              <div key={event.id} className="rounded-md border border-line p-4 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="accent">
+                    {AGENT_EVENT_LABELS[event.field] ?? event.field}
+                  </Badge>
+                  <strong>{account}</strong>
+                  <span className="text-ink-soft">
+                    {formatDateTime(event.event_at ?? event.created_at)}
+                  </span>
+                </div>
+                <p className="mt-2 text-ink-soft">De: {sender}</p>
+                {event.text && (
+                  <p className="mt-1">
+                    {event.text.length > 280
+                      ? `${event.text.slice(0, 280)}…`
+                      : event.text}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          {events.length === 0 && (
+            <p className="text-sm text-ink-soft">
+              Nenhuma mensagem ou comentário recebido ainda. Depois de ativar
+              o recebimento, mande uma mensagem de teste para a conta e
+              recarregue esta página.
+            </p>
+          )}
+        </div>
+      </Card>
 
       <Card className="p-6">
         <h2 className="mb-4 font-semibold">Relatório diário</h2>
