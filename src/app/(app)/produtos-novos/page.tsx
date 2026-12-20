@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getOrigin } from "@/lib/origin";
 import { ClientProductsManagement } from "@/modules/client-products/management";
@@ -7,7 +7,7 @@ import { ClientProductsManagement } from "@/modules/client-products/management";
 export default async function ClientProductsPage({
   searchParams,
 }: { searchParams: Promise<{ cliente?: string }> }) {
-  await requireStaff();
+  await requireModule("produtos-novos");
   const { cliente = "" } = await searchParams;
   const supabase = await createClient();
   const [{ data: clients }, origin] = await Promise.all([

@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ const dayKey = (iso: string) =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
 
 export default async function AgendaPage({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
-  const profile = await requireStaff();
+  const profile = await requireModule("agenda");
   const isAdmin = profile.role === "admin";
   const { mes } = await searchParams;
   const { ym, startDate, endDate, startTs, endTs } = monthRange(mes);

@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { BACKUP_DATASETS } from "@/lib/backup-datasets";
 
@@ -7,7 +7,7 @@ import { BACKUP_DATASETS } from "@/lib/backup-datasets";
 // porque o backup completo inclui o financeiro.
 
 export default async function BackupPage() {
-  await requireAdmin();
+  await requireModule("backup");
   return (
     <div className="max-w-4xl">
       <h1 className="text-2xl font-semibold">Exportação e backup</h1>

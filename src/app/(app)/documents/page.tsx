@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { formatBytes, formatDate } from "@/lib/utils";
 export default async function DocumentsPage({
   searchParams,
 }: { searchParams: Promise<{ cliente?: string; categoria?: string }> }) {
-  const profile = await requireStaff();
+  const profile = await requireModule("documents");
   const { cliente = "", categoria = "" } = await searchParams;
   const supabase = await createClient();
 

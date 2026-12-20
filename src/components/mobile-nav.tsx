@@ -7,23 +7,25 @@ import { Menu, X, LogOut, UserCog, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/auth-actions";
 import { NAV_ITEMS } from "./nav-items";
+import { canAccessModule } from "@/lib/modules";
 import { InstallPrompt } from "./pwa/install-prompt";
 
-type Props = { name: string; cargo: string; initials: string; role: "admin" | "employee"; newLeads?: number; newTickets?: number };
+type Props = { name: string; cargo: string; initials: string; role: "admin" | "employee"; allowedModules?: string[] | null; newLeads?: number; newTickets?: number };
 
 // Abas fixas da barra de baixo (as demais ficam no menu "Mais")
 const TABS = ["/dashboard", "/clients", "/leads", "/agenda"];
 const TAB_LABEL: Record<string, string> = { "/agenda": "Agenda" };
-const EXTRA_TITLES: Record<string, string> = { "/profile": "Meu perfil", "/settings/company": "Dados da empresa" };
+const EXTRA_TITLES: Record<string, string> = { "/profile": "Meu perfil", "/settings/company": "Dados da empresa", "/usuarios": "Usuários" };
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 
 /** Celular: cabeçalho no topo + barra de abas embaixo + folha "Mais". Escondido no computador. */
-export function MobileNav({ name, cargo, initials, role, newLeads = 0, newTickets = 0 }: Props) {
+export function MobileNav({ name, cargo, initials, role, allowedModules = null, newLeads = 0, newTickets = 0 }: Props) {
+  const can = (key: string) => canAccessModule({ role, allowed_modules: allowedModules }, key);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const items = NAV_ITEMS.filter((i) => !i.adminOnly || role === "admin");
+  const items = NAV_ITEMS.filter((i) => can(i.module));
   const tabs = TABS.map((href) => items.find((i) => i.href === href)).filter((i): i is NonNullable<typeof i> => i !== undefined);
   const rest = items.filter((i) => !TABS.includes(i.href));
 
@@ -159,7 +161,7 @@ export function MobileNav({ name, cargo, initials, role, newLeads = 0, newTicket
               <Link href="/profile" className="flex h-12 items-center gap-3 rounded-lg px-2 text-sm active:bg-paper">
                 <UserCog size={18} className="text-ink-soft" /> Meu perfil
               </Link>
-              {role === "admin" && (
+              {can("company") && (
                 <Link href="/settings/company" className="flex h-12 items-center gap-3 rounded-lg px-2 text-sm active:bg-paper">
                   <Building2 size={18} className="text-ink-soft" /> Dados da empresa
                 </Link>

@@ -1,4 +1,4 @@
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getOrigin } from "@/lib/origin";
 import { MessageComposer, type Recipient } from "@/modules/messages/composer";
@@ -6,7 +6,7 @@ import { getWhatsappTemplates } from "@/modules/crm-forte/data";
 import { applyTemplate, situationLabel } from "@/lib/crm-forte";
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ texto?: string }> }) {
-  await requireStaff();
+  await requireModule("messages");
   const { texto } = await searchParams;
   const origin = await getOrigin();
   const supabase = await createClient();

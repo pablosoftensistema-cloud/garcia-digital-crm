@@ -8,6 +8,10 @@ export type Profile = {
   active: boolean;
   job_title: string | null;
   phone: string | null;
+  // Usuários/permissões (migration 0020); opcionais antes da migration
+  email?: string | null;
+  department?: string | null;
+  allowed_modules?: string[] | null;
 };
 
 export type Client = {

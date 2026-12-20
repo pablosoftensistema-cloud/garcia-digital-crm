@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus, Search, Upload } from "lucide-react";
-import { requireProfile } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
@@ -17,7 +17,7 @@ export default async function LeadsPage({
   searchParams: Promise<{ q?: string; origem?: string; responsavel?: string; parados?: string; etiqueta?: string }>;
 }) {
   const { q = "", origem = "", responsavel = "", parados = "", etiqueta = "" } = await searchParams;
-  await requireProfile();
+  await requireModule("leads");
   const supabase = await createClient();
 
   const [{ data }, { data: staff }] = await Promise.all([

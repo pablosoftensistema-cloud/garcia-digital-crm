@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Download, Send } from "lucide-react";
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { getOrigin, isLocalOrigin } from "@/lib/origin";
 import { Card, Badge } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { CopyButton } from "@/modules/marketing/copy-button";
 import posts from "@/modules/marketing/posts.json";
 
 export default async function MarketingPage() {
-  await requireStaff();
+  await requireModule("marketing");
   const origin = await getOrigin();
   const links = [
     { label: "Link para a bio (formulário de contato)", url: `${origin}/contato?o=instagram`, hint: "Quem preencher vira lead automaticamente, com origem Instagram." },
@@ -45,7 +45,7 @@ export default async function MarketingPage() {
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {posts.map((p) => {
-          const file = `dia-${String(p.day).padStart(2, "0")}.svg`;
+          const file = `dia-${String(p.day).padStart(2, "0")}.png`;
           const caption = `${p.caption}\n\n${p.hashtags}`;
           const whats = `Olá, {nome}! ${p.headline}\n${p.sub}\n\nConheça a Garcia Digital: ${origin}/apresentacao`;
           return (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus, Receipt } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button, linkButtonClass } from "@/components/ui/button";
@@ -25,7 +25,7 @@ type PaymentRow = {
 export default async function FinancePage({
   searchParams,
 }: { searchParams: Promise<{ mes?: string; status?: string }> }) {
-  await requireAdmin();
+  await requireModule("finance");
   const sp = await searchParams;
   const { ym, startDate, endDate } = monthRange(sp.mes);
   const statusFilter = PAYMENT_STATUS.some((s) => s.value === sp.status) ? sp.status : "";

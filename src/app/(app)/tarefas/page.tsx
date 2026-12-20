@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { todayISO } from "@/lib/utils";
@@ -23,7 +23,7 @@ export default async function TarefasPage({
 }: {
   searchParams: Promise<{ filtro?: string }>;
 }) {
-  const profile = await requireStaff();
+  const profile = await requireModule("tarefas");
   const { filtro = "" } = await searchParams;
   const supabase = await createClient();
   const today = todayISO();

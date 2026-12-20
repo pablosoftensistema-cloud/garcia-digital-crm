@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { contractStatus } from "@/modules/contracts/constants";
 import { formatBRL, formatDate } from "@/lib/utils";
 
 export default async function ContractsPage() {
-  const profile = await requireStaff();
+  const profile = await requireModule("contracts");
   const supabase = await createClient();
   const { data } = await supabase
     .from("contracts")

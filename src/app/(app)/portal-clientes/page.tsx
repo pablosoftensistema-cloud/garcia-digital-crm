@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Cake, Download, ExternalLink, MessageCircle, Star } from "lucide-react";
-import { requireStaff } from "@/lib/auth";
+import { requireModule } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ import { formatDate, formatDateTime, todayISO } from "@/lib/utils";
 export default async function PortalClientsPage({
   searchParams,
 }: { searchParams: Promise<{ cliente?: string }> }) {
-  const profile = await requireStaff();
+  const profile = await requireModule("portal-clientes");
   const isAdmin = profile.role === "admin";
   const { cliente = "" } = await searchParams;
   const supabase = await createClient();
