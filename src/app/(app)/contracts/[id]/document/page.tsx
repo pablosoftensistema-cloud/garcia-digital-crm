@@ -6,6 +6,7 @@ import { PrintButton } from "@/components/print-button";
 import { quoteTotals } from "@/lib/quotes";
 import { methodLabel } from "@/lib/form";
 import { formatBRL, formatDate, formatDocument } from "@/lib/utils";
+import { SIGNER_ROLE_LABEL } from "@/lib/cpf";
 
 const Blank = ({ label }: { label: string }) => (
   <mark className="print-exact rounded bg-yellow-200 px-1 text-ink">[{label}]</mark>
@@ -26,10 +27,9 @@ export default async function ContractDocumentPage({ params }: { params: Promise
   ]);
   const { data: signatureRows } = await supabase
     .from("contract_signatures")
-    .select("signer_name, signer_document, signature_data, signed_at")
+    .select("signer_name, signer_document, signature_data, signed_at, signer_role, document_hash")
     .eq("contract_id", id)
-    .order("signed_at", { ascending: false })
-    .limit(1);
+    .order("signed_at", { ascending: true });
   const signature = signatureRows?.[0] ?? null;
 
   const cl = c.clients as {
@@ -257,6 +257,36 @@ export default async function ContractDocumentPage({ params }: { params: Promise
             </div>
           ))}
         </section>
+
+        {(signatureRows ?? []).length > 0 && (
+          <section className="space-y-3 pt-8" style={{ breakInside: "avoid" }}>
+            <h2 className="font-bold">ASSINATURAS ELETRÔNICAS REGISTRADAS</h2>
+            <div className="grid gap-6 sm:grid-cols-3">
+              {(signatureRows ?? []).map((sig, i) => (
+                <div key={i} className="text-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={sig.signature_data} alt={`Assinatura de ${sig.signer_name}`}
+                    className="mx-auto max-h-16 w-auto" />
+                  <div className="border-t border-ink pt-1">
+                    <p className="text-sm font-semibold">{sig.signer_name}</p>
+                    <p className="text-xs">
+                      {sig.signer_role ? (SIGNER_ROLE_LABEL[sig.signer_role] ?? sig.signer_role) : "Assinante"}
+                      {" · "}
+                      {new Date(sig.signed_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+                    </p>
+                    {sig.document_hash && (
+                      <p className="break-all text-[10px] text-ink-soft">Hash do documento: {sig.document_hash}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-ink-soft">
+              Assinaturas eletrônicas coletadas pelo celular, com nome, CPF, selfie e registro de data, hora e IP
+              guardados no sistema da Garcia Digital.
+            </p>
+          </section>
+        )}
       </article>
     </div>
   );
