@@ -7,7 +7,7 @@ import { text, type FormState } from "@/lib/form";
 
 const FIELDS = [
   "trade_name", "legal_name", "cnpj", "address", "city", "state", "email", "phone",
-  "representative_name", "representative_document", "representative_role", "court_city", "pix_key",
+  "representative_name", "representative_document", "representative_role", "representative2_name", "representative2_document", "representative2_role", "court_city", "pix_key",
 ] as const;
 
 export async function saveCompany(_prev: FormState, fd: FormData): Promise<FormState> {

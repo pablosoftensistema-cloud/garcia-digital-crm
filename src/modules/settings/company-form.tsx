@@ -30,6 +30,9 @@ export function CompanyForm({ company }: { company: Company }) {
         <Field label="Nome do representante"><Input name="representative_name" defaultValue={v("representative_name")} /></Field>
         <Field label="CPF do representante"><Input name="representative_document" defaultValue={v("representative_document")} /></Field>
         <Field label="Cargo do representante"><Input name="representative_role" defaultValue={v("representative_role")} /></Field>
+        <Field label="Nome do segundo representante (CEO)"><Input name="representative2_name" defaultValue={v("representative2_name")} placeholder="Ex.: Leticia Sicutti" /></Field>
+        <Field label="CPF do segundo representante"><Input name="representative2_document" defaultValue={v("representative2_document")} /></Field>
+        <Field label="Cargo do segundo representante"><Input name="representative2_role" defaultValue={v("representative2_role")} placeholder="Ex.: CEO" /></Field>
         <Field label="Cidade do foro" hint="Cidade que resolve eventuais disputas do contrato."><Input name="court_city" defaultValue={v("court_city")} /></Field>
       </Card>
 
