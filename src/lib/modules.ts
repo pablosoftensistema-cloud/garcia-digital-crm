@@ -25,6 +25,7 @@ export const MODULES: ModuleDef[] = [
   { key: "backup", label: "Exportação e backup", href: "/backup", adminOnly: true },
   { key: "company", label: "Dados da empresa", href: "/settings/company", adminOnly: true },
   { key: "usuarios", label: "Usuários", href: "/usuarios", adminOnly: true },
+  { key: "agente-instagram", label: "Agente Instagram", href: "/agente-instagram", adminOnly: true },
 ];
 
 export const MODULE_KEYS = MODULES.map((m) => m.key);
