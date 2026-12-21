@@ -171,7 +171,12 @@ export function parseInstagramWebhook(payload: unknown): ParsedInstagramEvent[] 
   return events;
 }
 
-/** Salva eventos recebidos, ignorando retries duplicados da Meta. */
+/**
+ * Salva eventos recebidos, ignorando retries duplicados da Meta.
+ * Evento de conta sem agente conectado no CRM é descartado: depois da
+ * retirada de um agente, notificação atrasada ou teste da Meta (id 0)
+ * não volta a poluir “Últimos recebidos”.
+ */
 export async function storeInstagramWebhookEvents(payload: unknown) {
   const events = parseInstagramWebhook(payload);
   if (events.length === 0) return { ok: true, stored: 0 };
@@ -182,11 +187,18 @@ export async function storeInstagramWebhookEvents(payload: unknown) {
   const accountIds = [...new Set(events.map((e) => e.ig_user_id).filter(Boolean))];
   const agentByAccount = new Map<string, string>();
   if (accountIds.length > 0) {
-    const { data } = await admin
+    const { data, error: lookupError } = await admin
       .from("instagram_agents")
       .select("id, ig_user_id, connected_at")
       .in("ig_user_id", accountIds)
       .order("connected_at", { ascending: false, nullsFirst: false });
+    if (lookupError) {
+      console.error("instagram webhook: falha ao localizar agente da conta", {
+        events: events.length,
+        code: lookupError.code ?? null,
+      });
+      return { ok: false, stored: 0, error: "consultar_agentes" };
+    }
     for (const agent of data ?? []) {
       if (agent.ig_user_id && !agentByAccount.has(agent.ig_user_id)) {
         agentByAccount.set(agent.ig_user_id, agent.id);
@@ -194,12 +206,13 @@ export async function storeInstagramWebhookEvents(payload: unknown) {
     }
   }
 
-  const rows = events.map((event) => ({
-    ...event,
-    agent_id: event.ig_user_id
-      ? (agentByAccount.get(event.ig_user_id) ?? null)
-      : null,
-  }));
+  const rows = events.flatMap((event) => {
+    const agentId = event.ig_user_id
+      ? agentByAccount.get(event.ig_user_id)
+      : undefined;
+    return agentId ? [{ ...event, agent_id: agentId }] : [];
+  });
+  if (rows.length === 0) return { ok: true, stored: 0 };
   const { error } = await admin
     .from("instagram_agent_events")
     .upsert(rows, { onConflict: "dedupe_key", ignoreDuplicates: true });
@@ -213,21 +226,29 @@ export async function storeInstagramWebhookEvents(payload: unknown) {
   return { ok: true, stored: rows.length };
 }
 
-function friendlyMetaError(data: unknown, status: number): string {
+function friendlyMetaError(
+  data: unknown,
+  status: number,
+  action: "ativar" | "desativar" = "ativar",
+): string {
   const error = record(record(data).error);
   const code = Number(error.code);
   if (code === 190) {
-    return "A autorização da Meta expirou ou foi revogada. Reconecte o Instagram.";
+    return action === "ativar"
+      ? "A autorização da Meta expirou ou foi revogada. Reconecte o Instagram."
+      : "A autorização da Meta expirou ou foi revogada, então ela não confirmou a desativação do recebimento.";
   }
   if (code === 10 || code === 200) {
-    return "A Meta ainda não liberou comentários/mensagens para este app ou conta. Confira as permissões e os campos do webhook no painel da Meta.";
+    return action === "ativar"
+      ? "A Meta ainda não liberou comentários/mensagens para este app ou conta. Confira as permissões e os campos do webhook no painel da Meta."
+      : "A Meta não confirmou a desativação do recebimento para esta conta.";
   }
   const message = textValue(error.message)
     ?.replace(/access_token=[^&\s]+/gi, "access_token=[oculto]")
     .slice(0, 220);
   return message
-    ? `A Meta recusou ativar o recebimento: ${message}`
-    : `A Meta recusou ativar o recebimento (HTTP ${status}).`;
+    ? `A Meta recusou ${action} o recebimento: ${message}`
+    : `A Meta recusou ${action} o recebimento (HTTP ${status}).`;
 }
 
 export type WebhookActivationResult = {
@@ -330,4 +351,46 @@ export async function activateInstagramWebhookReceiving(
     }
   }
   return result;
+}
+
+export type WebhookDeactivationResult = {
+  ok: boolean;
+  skipped?: boolean;
+  error?: string;
+};
+
+/**
+ * Desativa comentários/mensagens (subscribed_apps) da conta conectada,
+ * antes de apagar o token do CRM. Sem conta/token salvos, não há o que
+ * desativar na Meta. O token vai no cabeçalho Authorization, nunca na URL.
+ */
+export async function deactivateInstagramWebhookReceiving(
+  igUserId: string | null | undefined,
+  accessToken: string | null | undefined,
+): Promise<WebhookDeactivationResult> {
+  if (!igUserId || !accessToken) return { ok: true, skipped: true };
+
+  try {
+    const response = await fetch(
+      `https://graph.facebook.com/${META_GRAPH_VERSION}/${encodeURIComponent(igUserId)}/subscribed_apps`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+    const data = await response.json().catch(() => null);
+    if (response.ok && record(data).success !== false) return { ok: true };
+    return {
+      ok: false,
+      error: friendlyMetaError(data, response.status, "desativar"),
+    };
+  } catch {
+    return {
+      ok: false,
+      error:
+        "Não foi possível falar com a Meta para desativar o recebimento agora.",
+    };
+  }
 }

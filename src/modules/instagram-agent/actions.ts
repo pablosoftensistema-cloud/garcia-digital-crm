@@ -2,9 +2,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth";
 import { AGENT_PLANS, ENTRY_FEE, type AgentPlan } from "@/lib/instagram-agent";
-import { activateInstagramWebhookReceiving } from "@/lib/instagram-agent-webhook";
+import {
+  activateInstagramWebhookReceiving,
+  deactivateInstagramWebhookReceiving,
+} from "@/lib/instagram-agent-webhook";
 
 export type AgentState = { error?: string; ok?: string } | undefined;
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -89,4 +93,88 @@ export async function activateAgentReceiving(fd: FormData) {
     : { ok: false };
   revalidatePath("/agente-instagram");
   redirect(`/agente-instagram?recebimento=${result.ok ? "ativo" : "erro"}`);
+}
+
+/**
+ * Retira o agente do CRM por completo: desativa o recebimento na Meta,
+ * apaga eventos recebidos e o cadastro (com a conexão/token). Relatórios
+ * caem por cascade. Não apaga o Instagram da pessoa nem o módulo/produto.
+ * Se a Meta não confirmar a desativação, a retirada no CRM acontece mesmo
+ * assim, com aviso — token não fica para trás por erro da Meta.
+ */
+export async function removeAgent(fd: FormData) {
+  await requireAdmin();
+  const id = s(fd, "id");
+  if (!id || s(fd, "confirm") !== "sim") {
+    redirect("/agente-instagram?retirada=confirmacao");
+  }
+
+  const admin = createAdminClient();
+  if (!admin) redirect("/agente-instagram?retirada=erro");
+
+  const { data: agent, error: readError } = await admin
+    .from("instagram_agents")
+    .select("id, ig_user_id, access_token")
+    .eq("id", id)
+    .maybeSingle();
+  if (readError || !agent) {
+    if (readError) {
+      console.error("agente instagram: falha ao localizar agente para retirar", {
+        code: readError.code ?? null,
+      });
+    }
+    redirect("/agente-instagram?retirada=erro");
+  }
+
+  const deactivation = await deactivateInstagramWebhookReceiving(
+    agent.ig_user_id,
+    agent.access_token,
+  ).catch(() => ({
+    ok: false,
+    error: "Não foi possível falar com a Meta para desativar o recebimento agora.",
+  }));
+
+  // Eventos do agente, da conta conectada e órfãos de teste da Meta (id 0).
+  // A FK de eventos é "set null", então precisam sair antes do cadastro.
+  const eventDeletes = [
+    admin.from("instagram_agent_events").delete().eq("agent_id", id),
+    ...(agent.ig_user_id
+      ? [
+          admin
+            .from("instagram_agent_events")
+            .delete()
+            .eq("ig_user_id", agent.ig_user_id),
+        ]
+      : []),
+    admin.from("instagram_agent_events").delete().eq("ig_user_id", "0"),
+  ];
+  for (const deletion of eventDeletes) {
+    const { error } = await deletion;
+    if (error) {
+      console.error("agente instagram: falha ao apagar eventos na retirada", {
+        code: error.code ?? null,
+      });
+      revalidatePath("/agente-instagram");
+      redirect("/agente-instagram?retirada=erro");
+    }
+  }
+
+  const { data: removed, error: deleteError } = await admin
+    .from("instagram_agents")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (deleteError || !removed) {
+    console.error("agente instagram: falha ao retirar agente", {
+      code: deleteError?.code ?? null,
+    });
+    revalidatePath("/agente-instagram");
+    redirect("/agente-instagram?retirada=erro");
+  }
+
+  revalidatePath("/agente-instagram");
+  redirect(
+    `/agente-instagram?retirada=${deactivation.ok ? "ok" : "aviso_meta"}`,
+  );
 }
