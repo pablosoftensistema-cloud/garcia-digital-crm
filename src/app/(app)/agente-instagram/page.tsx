@@ -11,7 +11,7 @@ import {
 } from "@/lib/instagram-agent";
 import { CreateAgentForm, ReportForm } from "@/modules/instagram-agent/agent-form";
 import {
-  activateAgentReceiving, setAgentStatus, registerUsage,
+  activateAgentReceiving, setAgentStatus, registerUsage, removeAgent,
 } from "@/modules/instagram-agent/actions";
 
 const ERROS_CONEXAO: Record<string, string> = {
@@ -43,10 +43,11 @@ export default async function AgenteInstagramPage({
 }: {
   searchParams: Promise<{
     conectado?: string; erro?: string; recebimento?: string;
+    retirada?: string;
   }>;
 }) {
   await requireAdmin();
-  const { conectado, erro, recebimento } = await searchParams;
+  const { conectado, erro, recebimento, retirada } = await searchParams;
   const supabase = await createClient();
   // access_token fica fora da seleção: token nunca chega à tela.
   const baseColumns = "id,business_name,instagram_handle,owner_name,owner_whatsapp,plan,monthly_fee,entry_mode,entry_fee,agent_name,voice,tone,post_times,status,contract_start,min_months,posts_today,replies_today,usage_date,notes,created_at";
@@ -115,6 +116,30 @@ export default async function AgenteInstagramPage({
           <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm text-danger">
             A conexão está salva, mas o recebimento ainda não ativou. Veja o
             motivo no card do cliente e tente pelo botão Ativar recebimento.
+          </p>
+        )}
+        {retirada === "ok" && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm">
+            Agente retirado do CRM e Instagram desconectado.
+          </p>
+        )}
+        {retirada === "aviso_meta" && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm">
+            Agente retirado do CRM e conexão apagada, mas a Meta não
+            confirmou a desativação do recebimento. Se alguma notificação
+            atrasada chegar, ela não será guardada sem agente conectado.
+          </p>
+        )}
+        {retirada === "confirmacao" && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm text-danger">
+            Para retirar, abra “Retirar agente e desconectar” no card e
+            marque a confirmação antes de enviar.
+          </p>
+        )}
+        {retirada === "erro" && (
+          <p className="mt-3 rounded-md border border-line bg-paper p-3 text-sm text-danger">
+            Não foi possível retirar o agente do CRM. Confira se ele ainda
+            está na lista abaixo e tente de novo.
           </p>
         )}
         {metaConfigMissing().length > 0 && (
@@ -225,6 +250,37 @@ export default async function AgenteInstagramPage({
                   </form>
                 ))}
               </div>
+              <details className="mt-4 border-t border-line pt-4">
+                <summary className="cursor-pointer text-sm font-medium text-danger">
+                  Retirar agente e desconectar
+                </summary>
+                <form action={removeAgent} className="mt-3 space-y-3">
+                  <input type="hidden" name="id" value={a.id} />
+                  <p className="text-sm text-ink-soft">
+                    Remove deste CRM o cadastro de {a.business_name}, a
+                    conexão/token do Instagram e os eventos recebidos deste
+                    agente. Não apaga o Instagram da pessoa nem o módulo
+                    Agente Virtual. Para voltar, é só cadastrar e conectar
+                    de novo quando surgir cliente.
+                  </p>
+                  <label className="flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      name="confirm"
+                      value="sim"
+                      required
+                      className="mt-1"
+                    />
+                    <span>
+                      Confirmo retirar este agente, a conexão e os eventos
+                      recebidos
+                    </span>
+                  </label>
+                  <Button type="submit" variant="danger">
+                    Retirar agente e desconectar
+                  </Button>
+                </form>
+              </details>
             </Card>
           );
         })}
