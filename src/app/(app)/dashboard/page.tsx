@@ -10,6 +10,7 @@ import { quoteExpiry, weightedValue } from "@/lib/crm-forte";
 import { MonthlyGoalCard } from "@/modules/crm-forte/panels";
 import type { MonthlyGoal } from "@/types/database";
 import { channelFromSource, channelLabel } from "@/lib/channel";
+import { changeStage } from "@/modules/leads/actions";
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
@@ -76,7 +77,11 @@ export default async function DashboardPage() {
   const unassigned = openLeads.filter((l) => !l.owner_id);
   const stale = openLeads.filter((l) => l.updated_at < weekAgo);
   const todayAppointments = appointments.data ?? [];
-  const arrivals = openLeads.filter((l) => /^(Fabrisia|Agendamento|Checklist|Feira|Parceiro|Contato)/.test(l.source ?? "")).slice(0, 10);
+  // Só quem chegou e ainda NÃO foi contactado (etapa Novo). Importação
+  // "Contatos do celular" não entra aqui; ao virar Contato feito, some.
+  const arrivals = openLeads
+    .filter((l) => l.stage === "new" && /^(Fabrisia|Agendamento|Checklist|Feira|Parceiro)/.test(l.source ?? ""))
+    .slice(0, 10);
   const overdueRows = overdue.data ?? [];
   const overdueTotal = overdueRows.reduce((sum, p) => sum + Number(p.amount ?? 0), 0);
 
@@ -251,8 +256,8 @@ export default async function DashboardPage() {
         <h2 className="mb-3 text-lg font-semibold">🔔 Clientes que chegaram pela Fabrisia e pelo agendamento</h2>
         {arrivals.length === 0 ? (
           <Card className="p-4 text-sm text-ink-soft">
-            Ninguém chegou ainda por aqui. Quando um cliente deixar nome e telefone com a Fabrisia ou agendar um
-            horário, ele aparece nesta lista com botão direto para você conversar no WhatsApp.
+            Ninguém esperando primeiro contato. Quando um cliente deixar nome e telefone com a Fabrisia ou agendar
+            um horário, ele aparece nesta lista; depois que você marcar como contactado, ele sai daqui.
           </Card>
         ) : (
           <div className="space-y-3">
@@ -282,6 +287,12 @@ export default async function DashboardPage() {
                   <Link href={`/leads/${l.id}`} className="inline-flex h-10 items-center rounded-md border border-line bg-white px-4 text-sm font-semibold hover:bg-paper">
                     Abrir cadastro
                   </Link>
+                  <form action={changeStage.bind(null, l.id)}>
+                    <input type="hidden" name="stage" value="contacted" />
+                    <button type="submit" className="inline-flex h-10 items-center rounded-md border border-line bg-white px-4 text-sm font-semibold hover:bg-paper">
+                      Marcar como contactado
+                    </button>
+                  </form>
                 </Card>
               );
             })}

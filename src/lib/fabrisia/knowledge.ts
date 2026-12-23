@@ -49,7 +49,7 @@ O cliente é a entidade central: é a ele que se ligam orçamentos, contratos, c
     roles: STAFF,
     text: `
 No computador o menu fica na lateral; no celular, na barra inferior e no menu de mais opções. Os menus são Painel, Clientes, Leads, Orçamentos, Contratos, Chamados, Portal do cliente, Produtos, Mensagens, Crescimento, Financeiro e Agenda e relatórios. Documentos não é mais menu separado: é uma aba dentro de Contratos. Produtos novos é uma aba dentro de Produtos. Modelos WhatsApp é uma aba dentro de Mensagens. Marketing (campanha de 30 dias) é uma aba dentro de Crescimento. Cada aba só aparece para quem tem o módulo dela liberado. Embaixo ficam Meu perfil e, para administradores, Dados da empresa.
-O Painel é a tela inicial e resume a operação com indicadores: clientes ativos, leads em negociação, valor em negociação, contratos ativos, chamados pendentes e receita recorrente mensal. Os detalhes de cada número ficam no módulo correspondente.
+O Painel é a tela inicial e resume a operação com indicadores: clientes ativos, leads em negociação, valor em negociação, contratos ativos, chamados pendentes e receita recorrente mensal. Os detalhes de cada número ficam no módulo correspondente. No topo, a seção "Clientes que chegaram pela Fabrisia e pelo agendamento" mostra só quem chegou e ainda não foi contactado (lead na etapa Novo vindo da Fabrisia, agendamento, checklist, feira ou parceiro); contatos importados do celular não entram nessa lista. Ao clicar em "Marcar como contactado" ou mover o lead para Contato feito, ele sai da seção.
 O sistema pode ser aberto no celular como um aplicativo.
 Quando chegam pedidos de orçamento pelo formulário do site ou do Instagram que ainda não foram atendidos, aparece um aviso no menu de Leads.`,
   },

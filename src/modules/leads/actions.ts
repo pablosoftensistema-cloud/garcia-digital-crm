@@ -131,6 +131,7 @@ export async function changeStage(leadId: string, fd: FormData) {
   });
   revalidatePath("/leads");
   revalidatePath(`/leads/${leadId}`);
+  revalidatePath("/dashboard");
 }
 
 export async function addInteraction(leadId: string, _prev: FormState, fd: FormData): Promise<FormState> {
