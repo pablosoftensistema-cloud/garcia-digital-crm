@@ -1,4 +1,6 @@
 import { requireModule } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { situationLabel } from "@/lib/crm-forte";
@@ -25,6 +27,7 @@ export default async function ModelosWhatsappPage() {
 
   return (
     <div className="max-w-4xl">
+      <SectionTabs tabs={SECTION_TABS.mensagens} activeHref="/modelos-whatsapp" profile={profile} />
       <h1 className="text-2xl font-semibold">Modelos de WhatsApp</h1>
       <p className="mb-6 text-sm text-ink-soft">
         Mensagens prontas por situação. Use <code>{"{nome}"}</code> para o primeiro nome da pessoa,{" "}

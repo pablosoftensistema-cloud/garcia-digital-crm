@@ -1,4 +1,6 @@
 import { requireModule } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { createClient } from "@/lib/supabase/server";
 import { getOrigin } from "@/lib/origin";
 import { GrowthManagement, type PartnerStats } from "@/modules/growth/management";
@@ -10,7 +12,7 @@ import type { GrowthSettings, Partner, PresentationBlock } from "@/types/databas
 // liga o remarketing. Antes da migration 0017, mostra o aviso e as
 // telas vazias, sem quebrar.
 export default async function GrowthPage() {
-  await requireModule("crescimento");
+  const profile = await requireModule("crescimento");
   const supabase = await createClient();
   const [origin, settingsRes, blocksRes, partnersRes, referralsRes] = await Promise.all([
     getOrigin(),
@@ -64,12 +66,15 @@ export default async function GrowthPage() {
   });
 
   return (
-    <GrowthManagement
+    <div>
+      <SectionTabs tabs={SECTION_TABS.crescimento} activeHref="/crescimento" profile={profile} />
+      <GrowthManagement
       origin={origin}
       settings={(settingsRes.data as GrowthSettings | null) ?? null}
       blocks={(blocksRes.data ?? []) as PresentationBlock[]}
       partners={stats}
       migrationPending={migrationPending}
-    />
+      />
+    </div>
   );
 }

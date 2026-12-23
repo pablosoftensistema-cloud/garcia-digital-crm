@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Users, LogOut, Building2, UserCog, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/auth-actions";
-import { NAV_ITEMS as items } from "./nav-items";
+import { NAV_ITEMS as items, resolveNavItem } from "./nav-items";
 import { canAccessModule } from "@/lib/modules";
 
 export function Sidebar({
@@ -13,8 +13,8 @@ export function Sidebar({
 }: { name: string; cargo: string; initials: string; role: "admin" | "employee"; allowedModules?: string[] | null; newLeads?: number; newTickets?: number }) {
   const can = (key: string) => canAccessModule({ role, allowed_modules: allowedModules }, key);
   const pathname = usePathname();
-  const link = (href: string, label: string, Icon: typeof Users, badge = 0) => {
-    const active = pathname === href || pathname.startsWith(href + "/");
+  const link = (href: string, label: string, Icon: typeof Users, badge = 0, activeHrefs: string[] = [href]) => {
+    const active = activeHrefs.some((h) => pathname === h || pathname.startsWith(h + "/"));
     return (
       <Link
         key={href}
@@ -49,7 +49,7 @@ export function Sidebar({
         </label>
       </form>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pt-2">
-        {items.filter((i) => can(i.module)).map((i) => link(i.href, i.label, i.icon, i.href === "/leads" ? newLeads : i.href === "/tickets" ? newTickets : 0))}
+        {items.map((i) => resolveNavItem(i, can)).filter((i): i is NonNullable<typeof i> => i !== null).map((i) => link(i.href, i.label, i.icon, i.href === "/leads" ? newLeads : i.href === "/tickets" ? newTickets : 0, i.activeHrefs))}
       </nav>
       <div className="space-y-0.5 border-t border-white/10 px-3 pt-3">
         {link("/profile", "Meu perfil", UserCog)}
