@@ -1,4 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button, linkButtonClass } from "@/components/ui/button";
@@ -46,7 +48,7 @@ export default async function AgenteInstagramPage({
     retirada?: string;
   }>;
 }) {
-  await requireAdmin();
+  const profile = await requireAdmin();
   const { conectado, erro, recebimento, retirada } = await searchParams;
   const supabase = await createClient();
   // access_token fica fora da seleção: token nunca chega à tela.
@@ -84,6 +86,7 @@ export default async function AgenteInstagramPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
+      <SectionTabs tabs={SECTION_TABS.crescimento} activeHref="/agente-instagram" profile={profile} />
       <div>
         <h1 className="text-2xl font-semibold">Agente Virtual do Instagram</h1>
         <p className="text-sm text-ink-soft">

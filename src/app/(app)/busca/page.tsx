@@ -7,6 +7,8 @@ import { formatBRL, formatDate } from "@/lib/utils";
 import { stageLabel } from "@/modules/leads/constants";
 import { quoteStatus } from "@/lib/quotes";
 import { contractStatus } from "@/modules/contracts/constants";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 
 // 37 · Busca global no CRM: clientes, leads, orçamentos, contratos,
 // chamados, produtos, documentos, compromissos e tarefas (financeiro só admin).
@@ -155,6 +157,7 @@ export default async function BuscaPage({
 
   return (
     <div className="max-w-4xl">
+      <SectionTabs tabs={SECTION_TABS.painel} activeHref="/busca" profile={profile} />
       <h1 className="text-2xl font-semibold">Busca no CRM</h1>
       <p className="mb-6 text-sm text-ink-soft">
         Procura em clientes, leads, orçamentos, contratos, chamados, tarefas, agenda, produtos e documentos

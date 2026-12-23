@@ -49,7 +49,7 @@ export function Sidebar({
         </label>
       </form>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pt-2">
-        {items.map((i) => resolveNavItem(i, can)).filter((i): i is NonNullable<typeof i> => i !== null).map((i) => link(i.href, i.label, i.icon, i.href === "/leads" ? newLeads : i.href === "/tickets" ? newTickets : 0, i.activeHrefs))}
+        {items.map((i) => resolveNavItem(i, can, role === "admin")).filter((i): i is NonNullable<typeof i> => i !== null).map((i) => link(i.href, i.label, i.icon, i.activeHrefs.includes("/leads") ? newLeads : i.activeHrefs.includes("/tickets") ? newTickets : 0, i.activeHrefs))}
       </nav>
       <div className="space-y-0.5 border-t border-white/10 px-3 pt-3">
         {link("/profile", "Meu perfil", UserCog)}

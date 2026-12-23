@@ -7,6 +7,8 @@ import { waNumber } from "@/lib/contacts";
 import { formatBRL } from "@/lib/utils";
 import { stageLabel } from "@/modules/leads/constants";
 import { changeStage } from "@/modules/leads/actions";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 
 /**
  * Item 36 — Fila "atacar hoje": até 20 leads priorizados para o primeiro
@@ -16,7 +18,7 @@ import { changeStage } from "@/modules/leads/actions";
  * depois leads novos mais recentes, depois parados há mais tempo.
  */
 export default async function AtacarHojePage() {
-  await requireModule("atacar-hoje");
+  const profile = await requireModule("atacar-hoje");
   const supabase = await createClient();
   const { data } = await supabase
     .from("leads")
@@ -43,6 +45,7 @@ export default async function AtacarHojePage() {
 
   return (
     <div className="max-w-4xl">
+      <SectionTabs tabs={SECTION_TABS.leads} activeHref="/atacar-hoje" profile={profile} />
       <h1 className="flex items-center gap-2 text-2xl font-semibold">
         <Target size={24} className="text-accent-dark" /> Atacar hoje
       </h1>

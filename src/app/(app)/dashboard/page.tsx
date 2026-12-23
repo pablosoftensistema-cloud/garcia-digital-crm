@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card";
 import { formatBRL, todayISO } from "@/lib/utils";
 import { waNumber } from "@/lib/contacts";
 import { cargoLabel } from "@/lib/profile-label";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { monthRange } from "@/lib/utils";
 import { quoteExpiry, weightedValue } from "@/lib/crm-forte";
 import { MonthlyGoalCard } from "@/modules/crm-forte/panels";
@@ -250,7 +252,8 @@ export default async function DashboardPage() {
   return (
     <div className="max-w-5xl">
       <h1 className="text-2xl font-semibold">Olá, {profile.full_name}</h1>
-      <p className="mb-8 text-ink-soft">{cargoLabel(profile)}</p>
+      <p className="mb-6 text-ink-soft">{cargoLabel(profile)}</p>
+      <SectionTabs tabs={SECTION_TABS.painel} activeHref="/dashboard" profile={profile} />
 
       <section aria-label="Clientes que chegaram" className="mb-8">
         <h2 className="mb-3 text-lg font-semibold">🔔 Clientes que chegaram pela Fabrisia e pelo agendamento</h2>

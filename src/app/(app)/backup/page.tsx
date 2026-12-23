@@ -2,14 +2,17 @@ import { Download } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { BACKUP_DATASETS } from "@/lib/backup-datasets";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 
 // 40 · Exportação/backup dos dados (CSV/JSON). Somente administrador,
 // porque o backup completo inclui o financeiro.
 
 export default async function BackupPage() {
-  await requireModule("backup");
+  const profile = await requireModule("backup");
   return (
     <div className="max-w-4xl">
+      <SectionTabs tabs={SECTION_TABS.usuarios} activeHref="/backup" profile={profile} />
       <h1 className="text-2xl font-semibold">Exportação e backup</h1>
       <p className="mb-6 text-sm text-ink-soft">
         Baixe uma cópia dos dados do CRM. Guarde o arquivo em lugar seguro: ele contém dados de clientes

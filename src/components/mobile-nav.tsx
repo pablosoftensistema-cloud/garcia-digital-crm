@@ -27,9 +27,9 @@ export function MobileNav({ name, cargo, initials, role, allowedModules = null, 
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const items = NAV_ITEMS.map((i) => resolveNavItem(i, can)).filter((i): i is NonNullable<typeof i> => i !== null);
-  const tabs = TABS.map((href) => items.find((i) => i.href === href)).filter((i): i is NonNullable<typeof i> => i !== undefined);
-  const rest = items.filter((i) => !TABS.includes(i.href));
+  const items = NAV_ITEMS.map((i) => resolveNavItem(i, can, role === "admin")).filter((i): i is NonNullable<typeof i> => i !== null);
+  const tabs = TABS.map((href) => items.find((i) => i.activeHrefs.includes(href))).filter((i): i is NonNullable<typeof i> => i !== undefined);
+  const rest = items.filter((i) => !TABS.some((href) => i.activeHrefs.includes(href)));
 
   const current = items.find((i) => isItemActive(pathname, i));
   const title =
@@ -76,7 +76,7 @@ export function MobileNav({ name, cargo, initials, role, allowedModules = null, 
       >
         <ul className="grid grid-cols-5">
           {tabs.map((t) => {
-            const active = isActive(pathname, t.href);
+            const active = isItemActive(pathname, t);
             const Icon = t.icon;
             return (
               <li key={t.href}>
@@ -91,7 +91,7 @@ export function MobileNav({ name, cargo, initials, role, allowedModules = null, 
                   {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" />}
                   <span className="relative">
                     <Icon size={21} strokeWidth={active ? 2.4 : 1.8} />
-                    {t.href === "/leads" && newLeads > 0 && (
+                    {t.activeHrefs.includes("/leads") && newLeads > 0 && (
                       <span className="absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-[#F5B301] px-1 text-[10px] font-bold leading-4 text-black">
                         {newLeads}
                       </span>
@@ -147,9 +147,9 @@ export function MobileNav({ name, cargo, initials, role, allowedModules = null, 
                   >
                     <span className="relative">
                       <Icon size={22} className="text-accent" />
-                      {((i.href === "/tickets" && newTickets > 0) || (i.href === "/leads" && newLeads > 0)) && (
+                      {((i.activeHrefs.includes("/tickets") && newTickets > 0) || (i.activeHrefs.includes("/leads") && newLeads > 0)) && (
                         <span className="absolute -right-3 -top-2 grid min-w-4 place-items-center rounded-full bg-[#F5B301] px-1 text-[10px] font-bold leading-4 text-black">
-                          {i.href === "/tickets" ? newTickets : newLeads}
+                          {i.activeHrefs.includes("/tickets") ? newTickets : newLeads}
                         </span>
                       )}
                     </span>

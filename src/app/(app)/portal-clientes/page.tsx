@@ -23,6 +23,8 @@ import {
 } from "@/modules/portal/constants";
 import { waNumber } from "@/lib/contacts";
 import { formatDate, formatDateTime, todayISO } from "@/lib/utils";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 
 // Lote 5 — gestão do portal do cliente pela equipe (itens 66–75).
 // Filtre por cliente para projeto/etapas/aprovações/chat/manutenção;
@@ -134,6 +136,7 @@ export default async function PortalClientsPage({
 
   return (
     <div className="max-w-5xl space-y-10">
+      <SectionTabs tabs={SECTION_TABS.portal} activeHref="/portal-clientes" profile={profile} />
       <div>
         <h1 className="text-2xl font-semibold">Portal do cliente</h1>
         <p className="text-sm text-ink-soft">

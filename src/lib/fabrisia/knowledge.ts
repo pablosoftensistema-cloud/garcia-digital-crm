@@ -48,7 +48,7 @@ O cliente é a entidade central: é a ele que se ligam orçamentos, contratos, c
     title: "Menu e painel",
     roles: STAFF,
     text: `
-No computador o menu fica na lateral; no celular, na barra inferior e no menu de mais opções. Os menus são Painel, Clientes, Leads, Orçamentos, Contratos, Chamados, Portal do cliente, Produtos, Mensagens, Crescimento, Financeiro e Agenda e relatórios. Documentos não é mais menu separado: é uma aba dentro de Contratos. Produtos novos é uma aba dentro de Produtos. Modelos WhatsApp é uma aba dentro de Mensagens. Marketing (campanha de 30 dias) é uma aba dentro de Crescimento. Cada aba só aparece para quem tem o módulo dela liberado. Embaixo ficam Meu perfil e, para administradores, Dados da empresa.
+No computador o menu fica na lateral; no celular, na barra inferior e no menu de mais opções. Os menus são Painel, Clientes, Leads, Orçamentos, Contratos, Portal do cliente, Produtos, Mensagens, Crescimento, Financeiro, Agenda e relatórios e Usuários. Busca e Tarefas são abas dentro do Painel (a busca também tem a caixinha no menu lateral). Atacar hoje é uma aba dentro de Leads. Documentos é uma aba dentro de Contratos. Chamados é uma aba dentro de Portal do cliente. Produtos novos é uma aba dentro de Produtos. Modelos WhatsApp é uma aba dentro de Mensagens. Marketing (campanha de 30 dias) e Agente Instagram são abas dentro de Crescimento. Exportação e backup é uma aba dentro de Usuários. Cada aba só aparece para quem tem o módulo dela liberado. Embaixo ficam Meu perfil e, para administradores, Dados da empresa.
 O Painel é a tela inicial e resume a operação com indicadores: clientes ativos, leads em negociação, valor em negociação, contratos ativos, chamados pendentes e receita recorrente mensal. Os detalhes de cada número ficam no módulo correspondente. No topo, a seção "Clientes que chegaram pela Fabrisia e pelo agendamento" mostra só quem chegou e ainda não foi contactado (lead na etapa Novo vindo da Fabrisia, agendamento, checklist, feira ou parceiro); contatos importados do celular não entram nessa lista. Ao clicar em "Marcar como contactado" ou mover o lead para Contato feito, ele sai da seção.
 O sistema pode ser aberto no celular como um aplicativo.
 Quando chegam pedidos de orçamento pelo formulário do site ou do Instagram que ainda não foram atendidos, aparece um aviso no menu de Leads.`,
@@ -93,7 +93,7 @@ Funcionários consultam os contratos; só administradores criam e alteram contra
     title: "Chamados",
     roles: STAFF,
     text: `
-Em Chamados ficam os pedidos de ajuda e suporte dos clientes. Dá para filtrar por todos, abertos, em andamento, resolvidos e fechados. A lista mostra assunto, cliente, prioridade, status e data.
+Chamados é uma aba dentro do menu Portal do cliente. Nela ficam os pedidos de ajuda e suporte dos clientes. Dá para filtrar por todos, abertos, em andamento, resolvidos e fechados. A lista mostra assunto, cliente, prioridade, status e data.
 Para abrir um chamado pela equipe, o cliente e o assunto são obrigatórios. Também podem ser preenchidos a descrição, a prioridade, que pode ser baixa, normal, alta ou urgente, e o status, que pode ser aberto, em andamento, resolvido ou fechado.
 Cada chamado tem protocolo, prioridade e responsável. A equipe pode escrever notas internas, que o cliente não vê.
 O cliente também abre e acompanha os chamados pelo painel dele.`,
@@ -175,8 +175,8 @@ Se perguntarem onde fica a chave Pix que aparece no orçamento, explique que ela
     title: "CRM forte: busca, tarefas, etiquetas e metas",
     roles: STAFF,
     text: `
-A Busca (menu Busca ou a caixinha no menu lateral) procura em todo o CRM de uma vez: clientes, leads, orçamentos, contratos, chamados, tarefas, agenda, produtos e documentos, por nome, empresa, telefone, e-mail, número do orçamento ou protocolo do chamado.
-Em Tarefas ficam os afazeres com prazo e responsável; dá para filtrar por abertas, minhas, vencidas, para hoje e concluídas, e também criar tarefa dentro da ficha do lead ou do cliente. Tarefas vencidas e do dia aparecem no foco do Painel.
+A Busca (aba Busca dentro do Painel ou a caixinha no menu lateral) procura em todo o CRM de uma vez: clientes, leads, orçamentos, contratos, chamados, tarefas, agenda, produtos e documentos, por nome, empresa, telefone, e-mail, número do orçamento ou protocolo do chamado.
+Tarefas é uma aba dentro do Painel. Nela ficam os afazeres com prazo e responsável; dá para filtrar por abertas, minhas, vencidas, para hoje e concluídas, e também criar tarefa dentro da ficha do lead ou do cliente. Tarefas vencidas e do dia aparecem no foco do Painel.
 Na ficha do lead dá para aplicar etiquetas coloridas (como Quente, Morno, Frio e VIP), criar etiquetas novas e filtrar o funil por etiqueta. Ao arrastar um lead para Perdido, o sistema pede o motivo da perda, e os motivos mais comuns aparecem no resumo da tela de Leads, junto com o tempo médio em cada etapa e o valor esperado ponderado pela chance de cada etapa.
 Leads podem ser importados por planilha CSV no botão Importar CSV da tela de Leads: o sistema mostra antes quem já existe pelo telefone ou e-mail para não duplicar, e pede a confirmação de que os contatos autorizaram o contato.
 Na ficha do lead também ficam os anexos (foto, PDF ou áudio, com campo para a transcrição do áudio) e a proposta de 1 página em PDF feita a partir do prompt aceito.
@@ -191,7 +191,7 @@ O contrato pode ser assinado pelo celular: em Assinar pelo celular, o cliente de
     title: "Exportação e backup (somente administrador)",
     roles: ADMIN,
     text: `
-Em Exportação e backup, restrito a administradores, dá para baixar o backup completo do CRM em JSON e planilhas CSV por assunto (clientes, leads, orçamentos, contratos, chamados, financeiro e outros). O arquivo contém dados de clientes e do financeiro, então deve ser guardado em lugar seguro. Os arquivos anexados continuam no armazenamento do Supabase; no backup vão os registros deles.`,
+Exportação e backup é uma aba dentro do menu Usuários, restrita a administradores. Nela dá para baixar o backup completo do CRM em JSON e planilhas CSV por assunto (clientes, leads, orçamentos, contratos, chamados, financeiro e outros). O arquivo contém dados de clientes e do financeiro, então deve ser guardado em lugar seguro. Os arquivos anexados continuam no armazenamento do Supabase; no backup vão os registros deles.`,
   },
 
   {
