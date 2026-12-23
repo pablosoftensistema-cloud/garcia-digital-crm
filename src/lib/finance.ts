@@ -220,9 +220,19 @@ export type CashPayment = {
   status: string;
 };
 
-export type CashWeek = { label: string; previsto: number; recebido: number; saldoAcumulado: number };
+export type CashExpense = {
+  amount: number;
+  due_date: string;
+  paid_at: string | null;
+  status: string;
+};
 
-export function cashFlow(rows: CashPayment[], ym: string) {
+export type CashWeek = {
+  label: string; previsto: number; recebido: number;
+  despesasPrevistas: number; despesasPagas: number; saldoAcumulado: number;
+};
+
+export function cashFlow(rows: CashPayment[], ym: string, expenses: CashExpense[] = []) {
   const inMonth = (d: string | null) => !!d && d.slice(0, 7) === ym;
   const valid = rows.filter((r) => r.status !== "cancelled");
   const previsto = cents(
@@ -250,6 +260,21 @@ export function cashFlow(rows: CashPayment[], ym: string) {
     { label: "Dias 15–21", from: 15, to: 21 },
     { label: "Dia 22 até o fim", from: 22, to: 31 },
   ];
+  const validExpenses = expenses.filter((e) => e.status !== "cancelled");
+  const despesasPrevistas = cents(
+    validExpenses.filter((e) => inMonth(e.due_date)).reduce((s, e) => s + Number(e.amount), 0),
+  );
+  const despesasPagas = cents(
+    validExpenses
+      .filter((e) => e.status === "paid" && inMonth(e.paid_at))
+      .reduce((s, e) => s + Number(e.amount), 0),
+  );
+  const despesasAPagar = cents(
+    validExpenses
+      .filter((e) => e.status !== "paid" && inMonth(e.due_date))
+      .reduce((s, e) => s + Number(e.amount), 0),
+  );
+
   let acumulado = 0;
   const weeks: CashWeek[] = buckets.map((b) => {
     const day = (d: string) => Number(d.slice(8, 10));
@@ -269,8 +294,28 @@ export function cashFlow(rows: CashPayment[], ym: string) {
         )
         .reduce((s, r) => s + Number(r.amount) - Number(r.discount_amount ?? 0), 0),
     );
-    acumulado = cents(acumulado + rec - p);
-    return { label: b.label, previsto: p, recebido: rec, saldoAcumulado: acumulado };
+    const despPrev = cents(
+      validExpenses
+        .filter((e) => inMonth(e.due_date) && day(e.due_date) >= b.from && day(e.due_date) <= b.to)
+        .reduce((s, e) => s + Number(e.amount), 0),
+    );
+    const despPagas = cents(
+      validExpenses
+        .filter(
+          (e) =>
+            e.status === "paid" &&
+            inMonth(e.paid_at) &&
+            day(e.paid_at!) >= b.from &&
+            day(e.paid_at!) <= b.to,
+        )
+        .reduce((s, e) => s + Number(e.amount), 0),
+    );
+    // Saldo de caixa do período: o que entrou menos as despesas efetivamente pagas.
+    acumulado = cents(acumulado + rec - despPagas);
+    return {
+      label: b.label, previsto: p, recebido: rec,
+      despesasPrevistas: despPrev, despesasPagas: despPagas, saldoAcumulado: acumulado,
+    };
   });
 
   return {
@@ -278,6 +323,13 @@ export function cashFlow(rows: CashPayment[], ym: string) {
     recebido,
     aReceber,
     descontos,
+    despesasPrevistas,
+    despesasPagas,
+    despesasAPagar,
+    /** Saldo do mês: recebido menos despesas pagas (caixa realizado). */
+    saldoMes: cents(recebido - despesasPagas),
+    /** Previsto líquido: previsto a receber menos despesas previstas do mês. */
+    previstoLiquido: cents(previsto - despesasPrevistas),
     /** Quanto do previsto do mês já entrou (pode passar de 100% se pagaram adiantado/atrasado). */
     percentRecebido: previsto > 0 ? Math.round((recebido / previsto) * 100) : null,
     weeks,
@@ -474,4 +526,42 @@ export function receiptText(r: ReceiptInput): string {
   }
   lines.push(``, `Obrigado pela parceria!`);
   return lines.join("\n");
+}
+
+// ───────── Contas a pagar / despesas — resumo ─────────
+export type ExpenseRow = CashExpense & { category?: string | null };
+
+export function expenseSummary(rows: ExpenseRow[], ym: string, today: string) {
+  const inMonth = (d: string | null) => !!d && d.slice(0, 7) === ym;
+  const valid = rows.filter((e) => e.status !== "cancelled");
+  const open = valid.filter((e) => e.status !== "paid");
+  const sum = (list: ExpenseRow[]) => cents(list.reduce((s, e) => s + Number(e.amount), 0));
+  const overdue = open.filter((e) => e.due_date < today);
+  const dueToday = open.filter((e) => e.due_date === today);
+  const dueNext7 = open.filter((e) => {
+    const d = diffDays(today, e.due_date);
+    return d > 0 && d <= 7;
+  });
+  const byCategory = new Map<string, number>();
+  for (const e of valid.filter((x) => inMonth(x.due_date))) {
+    const key = e.category ?? "outros";
+    byCategory.set(key, cents((byCategory.get(key) ?? 0) + Number(e.amount)));
+  }
+  return {
+    /** Despesas com vencimento no mês (previstas, pagas ou não). */
+    previstasMes: sum(valid.filter((e) => inMonth(e.due_date))),
+    /** Ainda a pagar com vencimento no mês. */
+    aPagarMes: sum(open.filter((e) => inMonth(e.due_date))),
+    /** Pagas no mês, pela data do pagamento. */
+    pagasMes: sum(valid.filter((e) => e.status === "paid" && inMonth(e.paid_at))),
+    vencidas: sum(overdue),
+    vencidasCount: overdue.length,
+    venceHoje: sum(dueToday),
+    venceHojeCount: dueToday.length,
+    proximos7: sum(dueNext7),
+    proximos7Count: dueNext7.length,
+    byCategory: [...byCategory.entries()]
+      .map(([category, total]) => ({ category, total }))
+      .sort((a, b) => b.total - a.total),
+  };
 }
