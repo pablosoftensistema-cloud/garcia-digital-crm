@@ -216,30 +216,47 @@ export async function markExpensePaid(id: string, fd: FormData) {
     .single();
   if (!expense || expense.status === "paid" || expense.status === "cancelled") return;
 
-  const { error } = await supabase.from("expenses").update({
+  // Guarda pelo status lido: clique duplo/concorrência não paga duas vezes.
+  const { data: updated, error } = await supabase.from("expenses").update({
     status: "paid",
     paid_at: isDate(paidAt) ? paidAt : todayISO(),
     payment_method: expenseMethod(text(fd, "payment_method")),
     updated_at: new Date().toISOString(),
-  }).eq("id", id);
-  if (error) return;
+  }).eq("id", id).eq("status", expense.status).select("id");
+  if (error || !updated?.length) return;
 
   if (expense.recurring) {
-    await supabase.from("expenses").upsert(
-      {
+    // Sem upsert: o índice único é parcial (where recurrence_parent_id is
+    // not null) e o Postgres não infere esse conflito sem o predicado, o
+    // que fazia a geração falhar em silêncio. Verifica antes e insere;
+    // o índice continua barrando duplicidade em corrida (23505 = já existe).
+    const nextDue = addMonths(expense.due_date, 1);
+    const { data: existing, error: checkError } = await supabase
+      .from("expenses")
+      .select("id")
+      .eq("recurrence_parent_id", expense.id)
+      .eq("due_date", nextDue)
+      .maybeSingle();
+    if (checkError) {
+      console.error("contas-a-pagar: falha ao verificar recorrência", checkError.code, checkError.message);
+    } else if (!existing) {
+      const { error: insertError } = await supabase.from("expenses").insert({
         description: expense.description,
         supplier: expense.supplier,
         category: expense.category,
         amount: expense.amount,
-        due_date: addMonths(expense.due_date, 1),
+        due_date: nextDue,
         status: "pending",
         recurring: true,
         recurrence_parent_id: expense.id,
         notes: expense.notes,
         created_by: profile.id,
-      },
-      { onConflict: "recurrence_parent_id,due_date", ignoreDuplicates: true },
-    );
+      });
+      if (insertError && insertError.code !== "23505") {
+        // A conta paga permanece; o erro fica registrado para diagnóstico.
+        console.error("contas-a-pagar: falha ao gerar mês seguinte", insertError.code, insertError.message);
+      }
+    }
   }
   revalidatePath("/finance");
   revalidatePath("/dashboard");

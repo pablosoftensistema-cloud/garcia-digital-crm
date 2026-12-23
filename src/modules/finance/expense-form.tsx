@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { deleteExpense, saveExpense } from "./actions";
 import { EXPENSE_CATEGORIES } from "./constants";
 import { Button } from "@/components/ui/button";
@@ -73,13 +73,37 @@ export function ExpenseForm({ expense }: { expense?: ExpenseFormData }) {
   );
 }
 
+/**
+ * Exclusão em dois passos inline (sem window.confirm, que trava no celular
+ * e na automação): Excluir → Confirmar exclusão / Cancelar.
+ */
 export function DeleteExpenseButton({ id }: { id: string }) {
+  const [confirming, setConfirming] = useState(false);
+  if (!confirming) {
+    return (
+      <button
+        type="button"
+        className="text-ink-soft hover:underline"
+        onClick={() => setConfirming(true)}
+      >
+        Excluir
+      </button>
+    );
+  }
   return (
-    <form
-      action={deleteExpense.bind(null, id)}
-      onSubmit={(e) => { if (!window.confirm("Excluir esta despesa?")) e.preventDefault(); }}
-    >
-      <button className="text-ink-soft hover:underline">Excluir</button>
-    </form>
+    <span className="inline-flex items-center gap-2">
+      <form action={deleteExpense.bind(null, id)}>
+        <button type="submit" className="font-medium text-danger hover:underline">
+          Confirmar exclusão
+        </button>
+      </form>
+      <button
+        type="button"
+        className="text-ink-soft hover:underline"
+        onClick={() => setConfirming(false)}
+      >
+        Cancelar
+      </button>
+    </span>
   );
 }
