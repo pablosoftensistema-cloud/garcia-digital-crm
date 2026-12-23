@@ -12,6 +12,7 @@ import { VisitTracker } from "@/components/visit-tracker";
 import { LANGS, LANG_LABELS, PRESENTATION, parseLang, presentationHref } from "@/lib/i18n";
 import { getPublicGrowth } from "@/lib/growth";
 import { GrowthSections } from "@/components/presentation/growth-sections";
+import { FabrisiaOfferSection } from "@/components/fabrisia-offer-section";
 import { InstagramAgentSection } from "@/components/instagram-agent-section";
 import { Remarketing } from "@/components/remarketing";
 
@@ -122,6 +123,8 @@ export default async function PresentationPage({ searchParams }: { searchParams:
           ); })}
         </div>
       </section>
+
+      <FabrisiaOfferSection />
 
       <InstagramAgentSection />
 
