@@ -4,10 +4,12 @@ import { canAccessModule } from "@/lib/modules";
 import type { SectionTab } from "./nav-items";
 
 /**
- * Barra de abas no topo das telas agrupadas (Contratos|Documentos,
+ * Barra de abas no topo das telas agrupadas (Painel|Busca|Tarefas,
+ * Leads|Atacar hoje, Contratos|Documentos, Portal|Chamados,
  * Produtos|Produtos novos, Mensagens|Modelos WhatsApp,
- * Crescimento|Marketing). Cada aba só aparece para quem tem o módulo
- * dela liberado; a rota de cada aba continua protegida pelo requireModule.
+ * Crescimento|Marketing|Agente Instagram, Usuários|Backup). Cada aba só
+ * aparece para quem tem o módulo dela liberado (aba adminOnly, só para
+ * administrador); a rota de cada aba continua protegida pelo requireModule.
  */
 export function SectionTabs({
   tabs,
@@ -18,7 +20,7 @@ export function SectionTabs({
   activeHref: string;
   profile: { role: string; allowed_modules?: string[] | null };
 }) {
-  const visible = tabs.filter((t) => canAccessModule(profile, t.module));
+  const visible = tabs.filter((t) => canAccessModule(profile, t.module) && (!t.adminOnly || profile.role === "admin"));
   if (visible.length < 2) return null;
   return (
     <nav aria-label="Abas da seção" className="mb-6 flex gap-2 overflow-x-auto pb-1">

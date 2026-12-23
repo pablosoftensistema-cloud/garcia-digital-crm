@@ -1,4 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { MODULES, moduleLabel } from "@/lib/modules";
@@ -18,6 +20,7 @@ export default async function UsuariosPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
+      <SectionTabs tabs={SECTION_TABS.usuarios} activeHref="/usuarios" profile={me} />
       <div>
         <h1 className="text-2xl font-semibold">Usuários e funcionários</h1>
         <p className="text-sm text-ink-soft">

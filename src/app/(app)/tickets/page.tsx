@@ -7,11 +7,13 @@ import { Button, linkButtonClass } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { OPEN_STATUSES, TICKET_STATUS, ticketPriority, ticketStatus } from "@/modules/tickets/constants";
 import { formatDate } from "@/lib/utils";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 
 export default async function TicketsPage({
   searchParams,
 }: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  await requireModule("tickets");
+  const profile = await requireModule("tickets");
   const { status = "pendentes", q = "" } = await searchParams;
   const term = q.replace(/[,()%*]/g, " ").trim();
 
@@ -29,6 +31,7 @@ export default async function TicketsPage({
 
   return (
     <div className="max-w-6xl">
+      <SectionTabs tabs={SECTION_TABS.portal} activeHref="/tickets" profile={profile} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Chamados</h1>

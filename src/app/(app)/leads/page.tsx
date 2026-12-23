@@ -10,6 +10,8 @@ import { STAGES, stageLabel } from "@/modules/leads/constants";
 import { stageProbabilityLabel, weightedValue } from "@/lib/crm-forte";
 import { getLeadTags } from "@/modules/crm-forte/data";
 import { formatBRL } from "@/lib/utils";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 
 export default async function LeadsPage({
   searchParams,
@@ -17,7 +19,7 @@ export default async function LeadsPage({
   searchParams: Promise<{ q?: string; origem?: string; responsavel?: string; parados?: string; etiqueta?: string }>;
 }) {
   const { q = "", origem = "", responsavel = "", parados = "", etiqueta = "" } = await searchParams;
-  await requireModule("leads");
+  const profile = await requireModule("leads");
   const supabase = await createClient();
 
   const [{ data }, { data: staff }] = await Promise.all([
@@ -87,6 +89,7 @@ export default async function LeadsPage({
 
   return (
     <div>
+      <SectionTabs tabs={SECTION_TABS.leads} activeHref="/leads" profile={profile} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Leads</h1>

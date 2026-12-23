@@ -6,6 +6,8 @@ import { todayISO } from "@/lib/utils";
 import type { CrmTask } from "@/types/database";
 import { TaskRow } from "@/modules/crm-forte/panels";
 import { TaskForm } from "@/modules/crm-forte/components";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 
 // 49 · Tarefas com prazo e responsável.
 
@@ -57,6 +59,7 @@ export default async function TarefasPage({
 
   return (
     <div className="max-w-4xl">
+      <SectionTabs tabs={SECTION_TABS.painel} activeHref="/tarefas" profile={profile} />
       <h1 className="text-2xl font-semibold">Tarefas</h1>
       <p className="mb-6 text-sm text-ink-soft">
         {openCount} aberta{openCount === 1 ? "" : "s"}
