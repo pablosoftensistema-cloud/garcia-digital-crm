@@ -1,4 +1,6 @@
 import { requireModule } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,8 +35,9 @@ export default async function DocumentsPage({
 
   return (
     <div className="max-w-5xl">
+      <SectionTabs tabs={SECTION_TABS.contratos} activeHref="/documents" profile={profile} />
       <h1 className="text-2xl font-semibold">Documentos</h1>
-      <p className="mb-6 text-sm text-ink-soft">Contratos, propostas, cadastros e anexos organizados por cliente.</p>
+      <p className="mb-6 text-sm text-ink-soft">Aba de Contratos: contratos, propostas, cadastros e anexos vinculados ao cliente (e ao projeto, quando houver). Na ficha do contrato, o botão “Ver documentos do cliente” abre esta lista já filtrada.</p>
 
       <UploadForm clients={clients ?? []} projects={projects ?? []} defaultClient={cliente || undefined} />
 

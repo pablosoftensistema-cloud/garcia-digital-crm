@@ -1,4 +1,6 @@
 import { requireModule } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { createClient } from "@/lib/supabase/server";
 import { getOrigin } from "@/lib/origin";
 import { ClientProductsManagement } from "@/modules/client-products/management";
@@ -7,7 +9,7 @@ import { ClientProductsManagement } from "@/modules/client-products/management";
 export default async function ClientProductsPage({
   searchParams,
 }: { searchParams: Promise<{ cliente?: string }> }) {
-  await requireModule("produtos-novos");
+  const profile = await requireModule("produtos-novos");
   const { cliente = "" } = await searchParams;
   const supabase = await createClient();
   const [{ data: clients }, origin] = await Promise.all([
@@ -17,8 +19,11 @@ export default async function ClientProductsPage({
   const options = (clients ?? []).map((c) => ({ id: c.id, name: c.name }));
   const selected = cliente && options.some((c) => c.id === cliente) ? cliente : "";
   return (
-    <ClientProductsManagement
-      clients={options} selected={selected} isStaff origin={origin} basePath="/produtos-novos"
-    />
+    <div className="max-w-5xl">
+      <SectionTabs tabs={SECTION_TABS.produtos} activeHref="/produtos-novos" profile={profile} />
+      <ClientProductsManagement
+        clients={options} selected={selected} isStaff origin={origin} basePath="/produtos-novos"
+      />
+    </div>
   );
 }

@@ -1,4 +1,6 @@
 import { requireModule } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { createClient } from "@/lib/supabase/server";
 import { getOrigin } from "@/lib/origin";
 import { MessageComposer, type Recipient } from "@/modules/messages/composer";
@@ -6,7 +8,7 @@ import { getWhatsappTemplates } from "@/modules/crm-forte/data";
 import { applyTemplate, situationLabel } from "@/lib/crm-forte";
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ texto?: string }> }) {
-  await requireModule("messages");
+  const profile = await requireModule("messages");
   const { texto } = await searchParams;
   const origin = await getOrigin();
   const supabase = await createClient();
@@ -31,6 +33,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="max-w-6xl">
+      <SectionTabs tabs={SECTION_TABS.mensagens} activeHref="/messages" profile={profile} />
       <h1 className="text-2xl font-semibold">Mensagens</h1>
       <p className="mb-6 text-sm text-ink-soft">Escolha os contatos e o texto. O WhatsApp abre com a mensagem pronta e cada envio fica no histórico.</p>
       <MessageComposer recipients={recipients} origin={origin} initialMessage={texto?.slice(0, 1500)} templates={messageTemplates} />

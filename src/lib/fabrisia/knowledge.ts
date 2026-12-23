@@ -48,7 +48,7 @@ O cliente é a entidade central: é a ele que se ligam orçamentos, contratos, c
     title: "Menu e painel",
     roles: STAFF,
     text: `
-No computador o menu fica na lateral; no celular, na barra inferior e no menu de mais opções. Os menus são Painel, Clientes, Leads, Orçamentos, Contratos, Chamados, Documentos, Produtos, Mensagens, Marketing, Financeiro e Agenda e relatórios. Embaixo ficam Meu perfil e, para administradores, Dados da empresa.
+No computador o menu fica na lateral; no celular, na barra inferior e no menu de mais opções. Os menus são Painel, Clientes, Leads, Orçamentos, Contratos, Chamados, Portal do cliente, Produtos, Mensagens, Crescimento, Financeiro e Agenda e relatórios. Documentos não é mais menu separado: é uma aba dentro de Contratos. Produtos novos é uma aba dentro de Produtos. Modelos WhatsApp é uma aba dentro de Mensagens. Marketing (campanha de 30 dias) é uma aba dentro de Crescimento. Cada aba só aparece para quem tem o módulo dela liberado. Embaixo ficam Meu perfil e, para administradores, Dados da empresa.
 O Painel é a tela inicial e resume a operação com indicadores: clientes ativos, leads em negociação, valor em negociação, contratos ativos, chamados pendentes e receita recorrente mensal. Os detalhes de cada número ficam no módulo correspondente.
 O sistema pode ser aberto no celular como um aplicativo.
 Quando chegam pedidos de orçamento pelo formulário do site ou do Instagram que ainda não foram atendidos, aparece um aviso no menu de Leads.`,
@@ -102,7 +102,7 @@ O cliente também abre e acompanha os chamados pelo painel dele.`,
     title: "Documentos",
     roles: STAFF,
     text: `
-Em Documentos ficam os arquivos vinculados aos clientes, e dá para filtrar por cliente.
+Documentos é uma aba dentro de Contratos. Nela ficam os arquivos vinculados aos clientes (e ao projeto, quando houver), e dá para filtrar por cliente e categoria. Na ficha de um contrato, o botão “Ver documentos do cliente” abre a aba Documentos já filtrada por aquele cliente.
 Para enviar um documento, o cliente é obrigatório. Escolhe-se a categoria, que pode ser contrato, proposta, nota fiscal, identificação, financeiro ou outro, escreve-se o título e anexa-se o arquivo em PDF ou imagem, com no máximo 10 MB.
 Documentos podem ser baixados com segurança. Há a opção de liberar um documento para o cliente ver no painel dele; sem essa liberação, o cliente não o enxerga.
 Excluir um documento é uma ação restrita a administradores.`,
@@ -111,17 +111,17 @@ Excluir um documento é uma ação restrita a administradores.`,
     title: "Produtos e serviços",
     roles: STAFF,
     text: `
-Em Produtos fica o catálogo de produtos e serviços da Garcia Digital, com nome, descrição e preço de cada item. É esse catálogo que alimenta os itens dos orçamentos.
+Em Produtos, na aba Catálogo, fica o catálogo de produtos e serviços da Garcia Digital, com nome, descrição e preço de cada item. É esse catálogo que alimenta os itens dos orçamentos.
 Um produto pode ser marcado como mensalidade, ou seja, um valor recorrente mensal, e pode estar ativo ou inativo.
 O catálogo pode ser importado por uma planilha em formato CSV.
-A equipe consulta o catálogo; só administradores criam, editam e importam produtos.`,
+A equipe consulta o catálogo; só administradores criam, editam e importam produtos. Na aba Produtos novos, dentro de Produtos, ficam os produtos para vender aos clientes (Fabrisia do cliente, cardápio, catálogo, ordem de serviço, estoque, fidelidade e outros), gerenciados por cliente.`,
   },
   {
     title: "Mensagens pelo WhatsApp",
     roles: STAFF,
     text: `
 Em Mensagens, a equipe prepara mensagens de WhatsApp para clientes e leads. Dá para escolher a origem dos contatos, entre todos, clientes ou leads, buscar contatos e selecionar vários de uma vez.
-Existem modelos prontos de mensagem: apresentação, novidade, retorno e lembrete. No texto, a variável {nome} é trocada automaticamente pelo nome de cada contato. Quando perguntarem a sintaxe exata, mostre por escrito exatamente assim: {nome}.
+Os modelos ficam na aba Modelos WhatsApp, dentro de Mensagens. Existem modelos prontos de mensagem: apresentação, novidade, retorno e lembrete. No texto, a variável {nome} é trocada automaticamente pelo nome de cada contato. Quando perguntarem a sintaxe exata, mostre por escrito exatamente assim: {nome}.
 O envio é assistido: o sistema abre cada conversa do WhatsApp com o texto já pronto e a pessoa só precisa tocar em enviar. As mensagens não saem sozinhas.
 É importante respeitar o consentimento de cada contato, como pede a LGPD: só enviar para quem autorizou receber mensagens.`,
   },
@@ -129,15 +129,15 @@ O envio é assistido: o sistema abre cada conversa do WhatsApp com o texto já p
     title: "Marketing",
     roles: STAFF,
     text: `
-Em Marketing fica a campanha de captação da Garcia Digital, com duração de 15 dias. Lá estão os links de captação, o site e o formulário de leads, com botões para baixar o site, abrir o formulário e abrir o link.
+Marketing é uma aba dentro de Crescimento. Nela fica a campanha de captação da Garcia Digital, de 30 dias, com arte, legenda e hashtags prontas. Lá estão os links de captação, o site e o formulário de leads, com botões para baixar o site, abrir o formulário e abrir o link.
 A tela traz a estratégia da campanha, o público, que são pequenas e médias empresas, e os canais: Instagram, Facebook, WhatsApp, Google e indicação.
-Também há um calendário de 15 dias de publicações, com a legenda pronta de cada dia e a opção de baixar a imagem. Quem se cadastra pela campanha entra como lead no funil.`,
+Também há o calendário de 30 dias de publicações, com arte, legenda e hashtags de cada dia, opção de baixar a imagem e enviar pelo WhatsApp. Quem se cadastra pela campanha entra como lead no funil. A aba Marketing aparece para quem tem o módulo Marketing liberado, mesmo sem acesso à aba Crescimento, que é só do administrador.`,
   },
   {
     title: "Crescimento: canais, parceiros e prova social",
     roles: ADMIN,
     text: `
-Em Crescimento (menu só do administrador) ficam os links de divulgação por canal: Google, QR Code impresso, status do WhatsApp, grupos locais, Instagram, Facebook, WhatsApp e cartão digital. Cada link carrega a origem, então visita, conversa e lead ficam registrados com o canal certo, e o Painel mostra o ranking mensal de canal, com leads e vendas de cada canal.
+Em Crescimento, na aba Crescimento (só do administrador), ficam os links de divulgação por canal: Google, QR Code impresso, status do WhatsApp, grupos locais, Instagram, Facebook, WhatsApp e cartão digital. Cada link carrega a origem, então visita, conversa e lead ficam registrados com o canal certo, e o Painel mostra o ranking mensal de canal, com leads e vendas de cada canal.
 Na mesma tela o administrador cadastra parceiros locais: cada parceiro ganha uma página própria de indicação, no endereço /parceiro/codigo, com visitas e leads registrados. O combinado de comissão é só um texto interno de registro; o sistema não paga nem cobra nada.
 Também em Crescimento ficam as seções da apresentação que dependem de material real: depoimentos, trabalhos com fotos, antes e depois, avaliações do Google, vídeo, promoção com contagem regressiva e garantia/condições. Tudo nasce oculto e só aparece para o visitante depois que o administrador cadastra o conteúdo real e ativa; nada é inventado.
 O remarketing (Meta Pixel e Google Ads) fica desligado por padrão na mesma tela: mesmo ligado com o ID cadastrado, o pixel só carrega depois que o visitante aceita o aviso de cookies. Meta Ads ainda não está ativo: existe só um checklist de preparação, sem conta conectada e sem gasto.`,

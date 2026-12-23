@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { requireModule } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
@@ -19,6 +21,7 @@ export default async function ContractsPage() {
 
   return (
     <div className="max-w-6xl">
+      <SectionTabs tabs={SECTION_TABS.contratos} activeHref="/contracts" profile={profile} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Contratos</h1>

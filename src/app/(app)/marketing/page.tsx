@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Download, Send } from "lucide-react";
 import { requireModule } from "@/lib/auth";
+import { SectionTabs } from "@/components/section-tabs";
+import { SECTION_TABS } from "@/components/nav-items";
 import { getOrigin, isLocalOrigin } from "@/lib/origin";
 import { Card, Badge } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
@@ -8,7 +10,7 @@ import { CopyButton } from "@/modules/marketing/copy-button";
 import posts from "@/modules/marketing/posts.json";
 
 export default async function MarketingPage() {
-  await requireModule("marketing");
+  const profile = await requireModule("marketing");
   const origin = await getOrigin();
   const links = [
     { label: "Link para a bio (formulário de contato)", url: `${origin}/contato?o=instagram`, hint: "Quem preencher vira lead automaticamente, com origem Instagram." },
@@ -21,6 +23,7 @@ export default async function MarketingPage() {
 
   return (
     <div className="max-w-6xl">
+      <SectionTabs tabs={SECTION_TABS.crescimento} activeHref="/marketing" profile={profile} />
       <h1 className="text-2xl font-semibold">Marketing</h1>
       <p className="mb-6 text-sm text-ink-soft">Campanha de 30 dias para redes sociais, com arte, legenda e hashtags prontas para postar e para enviar pelo WhatsApp.</p>
 

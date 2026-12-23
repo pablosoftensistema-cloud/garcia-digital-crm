@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Menu, X, LogOut, UserCog, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/auth-actions";
-import { NAV_ITEMS } from "./nav-items";
+import { NAV_ITEMS, resolveNavItem } from "./nav-items";
 import { canAccessModule } from "@/lib/modules";
 import { InstallPrompt } from "./pwa/install-prompt";
 
@@ -18,6 +18,8 @@ const TAB_LABEL: Record<string, string> = { "/agenda": "Agenda" };
 const EXTRA_TITLES: Record<string, string> = { "/profile": "Meu perfil", "/settings/company": "Dados da empresa", "/usuarios": "Usuários" };
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
+const isItemActive = (pathname: string, item: { href: string; activeHrefs?: string[] }) =>
+  (item.activeHrefs ?? [item.href]).some((h) => isActive(pathname, h));
 
 /** Celular: cabeçalho no topo + barra de abas embaixo + folha "Mais". Escondido no computador. */
 export function MobileNav({ name, cargo, initials, role, allowedModules = null, newLeads = 0, newTickets = 0 }: Props) {
@@ -25,11 +27,11 @@ export function MobileNav({ name, cargo, initials, role, allowedModules = null, 
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const items = NAV_ITEMS.filter((i) => can(i.module));
+  const items = NAV_ITEMS.map((i) => resolveNavItem(i, can)).filter((i): i is NonNullable<typeof i> => i !== null);
   const tabs = TABS.map((href) => items.find((i) => i.href === href)).filter((i): i is NonNullable<typeof i> => i !== undefined);
   const rest = items.filter((i) => !TABS.includes(i.href));
 
-  const current = items.find((i) => isActive(pathname, i.href));
+  const current = items.find((i) => isItemActive(pathname, i));
   const title =
     current?.label ??
     Object.entries(EXTRA_TITLES).find(([href]) => isActive(pathname, href))?.[1] ??
@@ -133,7 +135,7 @@ export function MobileNav({ name, cargo, initials, role, allowedModules = null, 
             <div className="grid grid-cols-3 gap-2 px-4 py-3">
               {rest.map((i) => {
                 const Icon = i.icon;
-                const active = isActive(pathname, i.href);
+                const active = isItemActive(pathname, i);
                 return (
                   <Link
                     key={i.href}
