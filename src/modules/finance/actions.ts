@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
-import { isDate, parseMoney, text, type FormState } from "@/lib/form";
+import { addMonths, isDate, parseMoney, text, type FormState } from "@/lib/form";
+import { EXPENSE_CATEGORIES, EXPENSE_PAYMENT_METHODS } from "./constants";
 import { todayISO } from "@/lib/utils";
 import { earlyDiscount, normalizePixKey, receiptNumberFor } from "@/lib/finance";
 
@@ -157,4 +158,117 @@ export async function markReminderSent(paymentId: string, stage: string) {
     { onConflict: "payment_id,stage", ignoreDuplicates: true },
   );
   revalidatePath("/finance");
+}
+
+// ───────── Contas a pagar / despesas ─────────
+
+const expenseCategory = (v: string | null) =>
+  EXPENSE_CATEGORIES.some((c) => c.value === v) ? v! : "outros";
+const expenseMethod = (v: string | null) =>
+  EXPENSE_PAYMENT_METHODS.some((m) => m.value === v) ? v : null;
+
+/** Cria ou edita uma conta a pagar. Somente administrador. */
+export async function saveExpense(_prev: FormState, fd: FormData): Promise<FormState> {
+  const profile = await requireAdmin();
+  const id = text(fd, "id");
+  const description = text(fd, "description");
+  const due = text(fd, "due_date");
+  const amount = parseMoney(text(fd, "amount"));
+  if (!description) return { error: "Informe a descrição da despesa. Exemplo: Internet do escritório" };
+  if (!amount) return { error: "Informe um valor válido maior que zero. Exemplo: 149,90" };
+  if (!isDate(due)) return { error: "Informe a data de vencimento." };
+
+  const payload = {
+    description,
+    supplier: text(fd, "supplier"),
+    category: expenseCategory(text(fd, "category")),
+    amount,
+    due_date: due,
+    recurring: fd.get("recurring") === "on",
+    notes: text(fd, "notes"),
+    updated_at: new Date().toISOString(),
+  };
+  const supabase = await createClient();
+  const { error } = id
+    ? await supabase.from("expenses").update(payload).eq("id", id)
+    : await supabase.from("expenses").insert({ ...payload, created_by: profile.id });
+  if (error) {
+    return { error: "Não foi possível salvar a despesa. Se a migration 0024 (contas a pagar) ainda não foi aplicada no Supabase, aplique-a e tente de novo." };
+  }
+  revalidatePath("/finance");
+  revalidatePath("/dashboard");
+  return { ok: id ? "Despesa atualizada." : "Despesa cadastrada." };
+}
+
+/**
+ * Marca a despesa como paga (data e forma do formulário). Se for recorrente
+ * mensal, gera a conta do mês seguinte uma única vez (índice único no banco
+ * impede duplicar em clique duplo ou reabertura).
+ */
+export async function markExpensePaid(id: string, fd: FormData) {
+  const profile = await requireAdmin();
+  const paidAt = text(fd, "paid_at");
+  const supabase = await createClient();
+  const { data: expense } = await supabase
+    .from("expenses")
+    .select("id, description, supplier, category, amount, due_date, status, recurring, notes")
+    .eq("id", id)
+    .single();
+  if (!expense || expense.status === "paid" || expense.status === "cancelled") return;
+
+  const { error } = await supabase.from("expenses").update({
+    status: "paid",
+    paid_at: isDate(paidAt) ? paidAt : todayISO(),
+    payment_method: expenseMethod(text(fd, "payment_method")),
+    updated_at: new Date().toISOString(),
+  }).eq("id", id);
+  if (error) return;
+
+  if (expense.recurring) {
+    await supabase.from("expenses").upsert(
+      {
+        description: expense.description,
+        supplier: expense.supplier,
+        category: expense.category,
+        amount: expense.amount,
+        due_date: addMonths(expense.due_date, 1),
+        status: "pending",
+        recurring: true,
+        recurrence_parent_id: expense.id,
+        notes: expense.notes,
+        created_by: profile.id,
+      },
+      { onConflict: "recurrence_parent_id,due_date", ignoreDuplicates: true },
+    );
+  }
+  revalidatePath("/finance");
+  revalidatePath("/dashboard");
+}
+
+export async function reopenExpense(id: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  await supabase.from("expenses")
+    .update({ status: "pending", paid_at: null, payment_method: null, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  revalidatePath("/finance");
+  revalidatePath("/dashboard");
+}
+
+export async function cancelExpense(id: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  await supabase.from("expenses")
+    .update({ status: "cancelled", paid_at: null, payment_method: null, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  revalidatePath("/finance");
+  revalidatePath("/dashboard");
+}
+
+export async function deleteExpense(id: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  await supabase.from("expenses").delete().eq("id", id);
+  revalidatePath("/finance");
+  revalidatePath("/dashboard");
 }

@@ -5,14 +5,21 @@ import { createClient } from "@/lib/supabase/server";
 import { Card, Badge } from "@/components/ui/card";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
-import { PAYMENT_STATUS, paymentStatus } from "@/modules/finance/constants";
-import { markPaid, markReminderSent, reopenPayment, cancelPayment } from "@/modules/finance/actions";
+import {
+  EXPENSE_CATEGORIES, EXPENSE_PAYMENT_METHODS, PAYMENT_STATUS,
+  expenseCategoryLabel, expenseMethodLabel, expenseStatus, paymentStatus,
+} from "@/modules/finance/constants";
+import {
+  cancelExpense, markExpensePaid, markPaid, markReminderSent,
+  reopenExpense, reopenPayment, cancelPayment,
+} from "@/modules/finance/actions";
+import { DeleteExpenseButton, ExpenseForm } from "@/modules/finance/expense-form";
 import { DeletePaymentButton } from "@/modules/finance/delete-payment-button";
 import { ChargeToolsToggle, FinanceSettingsForm, WhatsAppChargeLink } from "@/modules/finance/components";
 import { waNumber } from "@/lib/contacts";
 import {
   REMINDER_STEPS, cashFlow, chargeMessage, delinquencyRanking, diffDays,
-  earlyDiscount, pixPayload, pixTxid, recurringByClient, reminderStage,
+  earlyDiscount, expenseSummary, pixPayload, pixTxid, recurringByClient, reminderStage,
 } from "@/lib/finance";
 import { formatBRL, formatDate, monthRange, todayISO } from "@/lib/utils";
 
@@ -22,13 +29,28 @@ type PaymentRow = {
   paid_at: string | null; status: string; client_id?: string; clients: unknown;
 };
 
+type ExpenseRowDb = {
+  id: string; description: string; supplier: string | null; category: string;
+  amount: number; due_date: string; status: string; paid_at: string | null;
+  payment_method: string | null; recurring: boolean; notes: string | null;
+};
+
 export default async function FinancePage({
   searchParams,
-}: { searchParams: Promise<{ mes?: string; status?: string }> }) {
+}: {
+  searchParams: Promise<{
+    mes?: string; status?: string;
+    despesa_status?: string; categoria?: string; busca?: string;
+  }>;
+}) {
   await requireModule("finance");
   const sp = await searchParams;
   const { ym, startDate, endDate } = monthRange(sp.mes);
   const statusFilter = PAYMENT_STATUS.some((s) => s.value === sp.status) ? sp.status : "";
+  const expenseStatusFilter = ["pending", "overdue", "paid", "cancelled"].includes(sp.despesa_status ?? "")
+    ? sp.despesa_status! : "";
+  const categoryFilter = EXPENSE_CATEGORIES.some((c) => c.value === sp.categoria) ? sp.categoria! : "";
+  const searchFilter = (sp.busca ?? "").trim().toLowerCase();
   const today = todayISO();
 
   const supabase = await createClient();
@@ -45,7 +67,7 @@ export default async function FinancePage({
   const [
     { data: payments }, { data: dueInMonth }, { data: paidInMonth },
     { data: overdue }, { data: open }, { data: contracts }, { data: company },
-    { data: reminderLog },
+    { data: reminderLog }, expensesResult,
   ] = await Promise.all([
     listQuery,
     supabase.from("payments").select("id, amount, due_date, paid_at, status")
@@ -62,7 +84,16 @@ export default async function FinancePage({
     supabase.from("company_settings").select("*").eq("id", true).single(),
     // Antes da migration 0014 a tabela não existe: a régua funciona sem o registro.
     supabase.from("payment_reminder_log").select("payment_id, stage, sent_at"),
+    // Contas a pagar do mês, pagas no mês e todas as em aberto (vencidas e
+    // próximos vencimentos entram no resumo mesmo fora do mês filtrado).
+    // Antes da migration 0024 a tabela não existe: a tela avisa e segue.
+    supabase.from("expenses")
+      .select("id, description, supplier, category, amount, due_date, status, paid_at, payment_method, recurring, notes")
+      .or(`and(due_date.gte.${startDate},due_date.lt.${endDate}),and(paid_at.gte.${startDate},paid_at.lt.${endDate}),status.eq.pending`)
+      .order("due_date").limit(500),
   ]);
+  const expensesMissing = !!expensesResult.error;
+  const allExpenses = (expensesResult.data ?? []) as unknown as ExpenseRowDb[];
 
   // Desconto concedido e número do recibo (migration 0014), sem quebrar antes dela.
   const relevantIds = [...new Set([
@@ -107,7 +138,22 @@ export default async function FinancePage({
   const cashRows = withExtras([
     ...new Map([...(dueInMonth ?? []), ...(paidInMonth ?? [])].map((r) => [r.id, r])).values(),
   ]);
-  const flow = cashFlow(cashRows, ym);
+  const flow = cashFlow(cashRows, ym, allExpenses);
+  const expenses = expenseSummary(allExpenses, ym, today);
+  const monthExpenses = allExpenses.filter(
+    (e) => e.due_date >= startDate && e.due_date < endDate,
+  );
+  const visibleExpenses = monthExpenses.filter((e) => {
+    const key = expenseStatus(e.status, e.due_date, today).key;
+    if (expenseStatusFilter === "pending" && key !== "pending" && key !== "today") return false;
+    if (expenseStatusFilter && expenseStatusFilter !== "pending" && key !== expenseStatusFilter) return false;
+    if (categoryFilter && e.category !== categoryFilter) return false;
+    if (searchFilter) {
+      const hay = `${e.description} ${e.supplier ?? ""} ${expenseCategoryLabel(e.category)}`.toLowerCase();
+      if (!hay.includes(searchFilter)) return false;
+    }
+    return true;
+  });
   const overdueTotal = (overdue ?? []).reduce((s, r) => s + Number(r.amount), 0);
   const recurring = recurringByClient(
     (contracts ?? []).map((c) => ({
@@ -162,7 +208,7 @@ export default async function FinancePage({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Financeiro</h1>
-          <p className="text-sm text-ink-soft">Cobranças, pagamentos e vencimentos. Visível somente para administradores.</p>
+          <p className="text-sm text-ink-soft">Cobranças a receber, contas a pagar, fluxo de caixa e vencimentos. Visível somente para administradores.</p>
         </div>
         <Link href="/finance/new" className={linkButtonClass()}><Plus size={16} /> Nova cobrança</Link>
       </div>
@@ -185,6 +231,24 @@ export default async function FinancePage({
         ))}
       </div>
 
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {[
+          { label: "Contas a pagar no mês", value: expenses.aPagarMes },
+          { label: "Despesas pagas no mês", value: expenses.pagasMes },
+          { label: `Contas vencidas (${expenses.vencidasCount})`, value: expenses.vencidas, danger: true },
+          {
+            label: `Vence hoje e próximos 7 dias (${expenses.venceHojeCount + expenses.proximos7Count})`,
+            value: expenses.venceHoje + expenses.proximos7,
+          },
+          { label: "Saldo do mês (recebido − despesas pagas)", value: flow.saldoMes, danger: flow.saldoMes < 0 },
+        ].map((c) => (
+          <Card key={c.label} className="p-4">
+            <p className="text-xs text-ink-soft">{c.label}</p>
+            <p className={`mt-1 text-xl font-semibold ${c.danger && c.value !== 0 ? "text-danger" : ""}`}>{formatBRL(c.value)}</p>
+          </Card>
+        ))}
+      </div>
+
       <form className="mb-4 flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-xs text-ink-soft">Mês<Input type="month" name="mes" defaultValue={ym} /></label>
         <label className="flex flex-col gap-1 text-xs text-ink-soft">Situação
@@ -203,8 +267,10 @@ export default async function FinancePage({
           Previsto {formatBRL(flow.previsto)} · recebido {formatBRL(flow.recebido)}
           {flow.percentRecebido !== null && <> ({flow.percentRecebido}% do previsto)</>}
           {" "}· a receber {formatBRL(flow.aReceber)}
-          {flow.descontos > 0 && <> · descontos por antecipação {formatBRL(flow.descontos)}</>}.
-          O recebido conta pela data do pagamento; o previsto, pelo vencimento.
+          {flow.descontos > 0 && <> · descontos por antecipação {formatBRL(flow.descontos)}</>}
+          {" "}· despesas previstas {formatBRL(flow.despesasPrevistas)} · despesas pagas {formatBRL(flow.despesasPagas)}
+          {" "}· saldo do mês {formatBRL(flow.saldoMes)} · previsto líquido {formatBRL(flow.previstoLiquido)}.
+          O recebido e as despesas pagas contam pela data do pagamento; o previsto, pelo vencimento.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -213,6 +279,8 @@ export default async function FinancePage({
                 <th className="pb-2 font-medium">Período</th>
                 <th className="pb-2 text-right font-medium">Previsto (vencimentos)</th>
                 <th className="pb-2 text-right font-medium">Recebido</th>
+                <th className="pb-2 text-right font-medium">Despesas previstas</th>
+                <th className="pb-2 text-right font-medium">Despesas pagas</th>
                 <th className="pb-2 text-right font-medium">Saldo acumulado</th>
               </tr>
             </thead>
@@ -222,6 +290,8 @@ export default async function FinancePage({
                   <td className="py-2">{w.label}</td>
                   <td className="py-2 text-right">{formatBRL(w.previsto)}</td>
                   <td className="py-2 text-right">{formatBRL(w.recebido)}</td>
+                  <td className="py-2 text-right">{formatBRL(w.despesasPrevistas)}</td>
+                  <td className="py-2 text-right">{formatBRL(w.despesasPagas)}</td>
                   <td className={`py-2 text-right font-medium ${w.saldoAcumulado < 0 ? "text-danger" : ""}`}>
                     {formatBRL(w.saldoAcumulado)}
                   </td>
@@ -399,6 +469,126 @@ export default async function FinancePage({
             </div>
           );
         })}
+      </Card>
+
+      {/* Contas a pagar / despesas */}
+      <h2 id="contas-a-pagar" className="mb-3 scroll-mt-6 font-semibold">Contas a pagar</h2>
+      <Card className="mb-6 p-6">
+        <p className="mb-4 text-sm text-ink-soft">
+          Despesas da Garcia Digital: {formatBRL(expenses.previstasMes)} previstas no mês ·{" "}
+          {formatBRL(expenses.aPagarMes)} ainda a pagar · {formatBRL(expenses.pagasMes)} pagas no mês ·{" "}
+          {expenses.vencidasCount} vencida(s) somando {formatBRL(expenses.vencidas)} ·{" "}
+          {expenses.venceHojeCount} vence(m) hoje ({formatBRL(expenses.venceHoje)}) e{" "}
+          {expenses.proximos7Count} nos próximos 7 dias ({formatBRL(expenses.proximos7)}).
+          {expenses.byCategory.length > 0 && (
+            <> Por categoria no mês: {expenses.byCategory.map((c) => `${expenseCategoryLabel(c.category)} ${formatBRL(c.total)}`).join(" · ")}.</>
+          )}
+        </p>
+        {expensesMissing ? (
+          <p role="alert" className="rounded-md bg-warn-tint p-3 text-sm text-warn">
+            As contas a pagar ainda não estão ativas: aplique a migration 0024
+            (contas a pagar) no Supabase e recarregue esta tela.
+          </p>
+        ) : (
+          <>
+            <form className="mb-4 flex flex-wrap items-end gap-2">
+              <input type="hidden" name="mes" value={ym} />
+              <label className="flex flex-col gap-1 text-xs text-ink-soft">Buscar
+                <Input name="busca" defaultValue={sp.busca ?? ""} placeholder="Descrição ou fornecedor" />
+              </label>
+              <label className="flex flex-col gap-1 text-xs text-ink-soft">Situação
+                <Select name="despesa_status" defaultValue={expenseStatusFilter}>
+                  <option value="">Todas</option>
+                  <option value="pending">A vencer</option>
+                  <option value="overdue">Vencidas</option>
+                  <option value="paid">Pagas</option>
+                  <option value="cancelled">Canceladas</option>
+                </Select>
+              </label>
+              <label className="flex flex-col gap-1 text-xs text-ink-soft">Categoria
+                <Select name="categoria" defaultValue={categoryFilter}>
+                  <option value="">Todas</option>
+                  {EXPENSE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                </Select>
+              </label>
+              <Button type="submit" variant="outline">Filtrar despesas</Button>
+            </form>
+
+            <details className="mb-4 rounded-md border border-line p-4">
+              <summary className="cursor-pointer text-sm font-medium">Nova despesa</summary>
+              <div className="mt-4"><ExpenseForm /></div>
+            </details>
+
+            <div className="divide-y divide-line">
+              {visibleExpenses.length === 0 && (
+                <p className="py-4 text-sm text-ink-soft">Nenhuma despesa neste período.</p>
+              )}
+              {visibleExpenses.map((e) => {
+                const st = expenseStatus(e.status, e.due_date, today);
+                const openExpense = e.status === "pending";
+                return (
+                  <div key={e.id} className="py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                          {e.description}
+                          <Badge tone={st.tone}>{st.label}</Badge>
+                          {e.recurring && <Badge tone="accent">Mensal</Badge>}
+                        </p>
+                        <p className="text-sm text-ink-soft">
+                          {expenseCategoryLabel(e.category)}
+                          {e.supplier ? ` · ${e.supplier}` : ""} · vence {formatDate(e.due_date)}
+                          {e.paid_at ? ` · paga em ${formatDate(e.paid_at)}` : ""}
+                          {expenseMethodLabel(e.payment_method) ? ` · ${expenseMethodLabel(e.payment_method)}` : ""}
+                          {e.notes ? ` · ${e.notes}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-sm font-medium">{formatBRL(Number(e.amount))}</span>
+                        <div className="flex flex-wrap items-center gap-3 text-xs">
+                          {e.status === "paid" && (
+                            <form action={reopenExpense.bind(null, e.id)}>
+                              <button className="text-ink-soft hover:underline">Reabrir</button>
+                            </form>
+                          )}
+                          {openExpense && (
+                            <form action={cancelExpense.bind(null, e.id)}>
+                              <button className="text-ink-soft hover:underline">Cancelar</button>
+                            </form>
+                          )}
+                          <DeleteExpenseButton id={e.id} />
+                        </div>
+                      </div>
+                    </div>
+                    {openExpense && (
+                      <form action={markExpensePaid.bind(null, e.id)} className="mt-3 flex flex-wrap items-end gap-2">
+                        <label className="flex flex-col gap-1 text-xs text-ink-soft">Data do pagamento
+                          <Input type="date" name="paid_at" defaultValue={today} />
+                        </label>
+                        <label className="flex flex-col gap-1 text-xs text-ink-soft">Forma
+                          <Select name="payment_method" defaultValue="pix">
+                            {EXPENSE_PAYMENT_METHODS.map((m) => (
+                              <option key={m.value} value={m.value}>{m.label}</option>
+                            ))}
+                          </Select>
+                        </label>
+                        <Button type="submit" variant="outline">
+                          Marcar como paga{e.recurring ? " e gerar a do mês que vem" : ""}
+                        </Button>
+                      </form>
+                    )}
+                    <details className="mt-3">
+                      <summary className="cursor-pointer text-xs text-ink-soft hover:underline">Editar despesa</summary>
+                      <div className="mt-3">
+                        <ExpenseForm expense={{ ...e, amount: Number(e.amount) }} />
+                      </div>
+                    </details>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
       </Card>
 
       {/* Configuração do Pix e do desconto antecipado (56, 63) */}
