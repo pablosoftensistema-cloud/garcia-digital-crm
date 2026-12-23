@@ -1,5 +1,6 @@
 import { cutAtSentence, plainText } from "./text";
 import { cleanPcmTail, pcm16ToWav } from "./wav";
+import { recordFabrisiaVoiceEvent, type FabrisiaVoiceChannel } from "./voice-events";
 
 // Modelo e voz podem ser trocados pelas variáveis de ambiente, sem mexer no código.
 // Vozes femininas suaves: Achernar (suave), Vindemiatrix (gentil), Sulafat (calorosa), Aoede (leve).
@@ -19,7 +20,10 @@ export type VoiceResult =
 const cache = new Map<string, { wav: Buffer; at: number }>();
 const CACHE_TTL = 60 * 60 * 1000;
 
-export async function generateFabrisiaVoice(rawText: string): Promise<VoiceResult> {
+export async function generateFabrisiaVoice(
+  rawText: string,
+  channel: FabrisiaVoiceChannel = "crm",
+): Promise<VoiceResult> {
   const key = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY;
   if (!key) return { ok: false, status: 503, error: "Voz não configurada." };
 
@@ -55,6 +59,8 @@ export async function generateFabrisiaVoice(rawText: string): Promise<VoiceResul
         signal: AbortSignal.timeout(25000),
       });
     } catch {
+      // Sem resposta do provedor: conta como tentativa com erro (não é cota).
+      await recordFabrisiaVoiceEvent(channel, "error", "network_or_timeout");
       res = null;
       continue;
     }
@@ -63,7 +69,14 @@ export async function generateFabrisiaVoice(rawText: string): Promise<VoiceResul
   if (!res) return { ok: false, status: 504, error: "A voz demorou para responder." };
 
   if (!res.ok) {
-    console.error("[fabrisia] voz", res.status, (await res.text()).slice(0, 300));
+    const body = await res.text();
+    console.error("[fabrisia] voz", res.status, body.slice(0, 300));
+    const quota = res.status === 429 || /quota|resource_exhausted|rate.?limit/i.test(body);
+    await recordFabrisiaVoiceEvent(
+      channel,
+      quota ? "quota_refused" : "error",
+      quota ? "quota_429" : `http_${res.status}`,
+    );
     return { ok: false, status: res.status === 429 ? 429 : 502, error: "Voz indisponível." };
   }
 
@@ -71,7 +84,10 @@ export async function generateFabrisiaVoice(rawText: string): Promise<VoiceResul
     candidates?: { content?: { parts?: { inlineData?: { data?: string; mimeType?: string } }[] } }[];
   };
   const inline = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
-  if (!inline?.data) return { ok: false, status: 502, error: "Voz indisponível." };
+  if (!inline?.data) {
+    await recordFabrisiaVoiceEvent(channel, "error", "no_audio");
+    return { ok: false, status: 502, error: "Voz indisponível." };
+  }
 
   const rate = Number(/rate=(\d+)/.exec(inline.mimeType ?? "")?.[1]) || 24000;
   const pcm = Buffer.from(inline.data, "base64");
@@ -110,5 +126,6 @@ export async function generateFabrisiaVoice(rawText: string): Promise<VoiceResul
   const wav = pcm16ToWav(cleaned, rate, 1);
   if (cache.size >= 50) cache.delete(cache.keys().next().value as string);
   cache.set(text, { wav, at: Date.now() });
+  await recordFabrisiaVoiceEvent(channel, "success");
   return { ok: true, wav };
 }

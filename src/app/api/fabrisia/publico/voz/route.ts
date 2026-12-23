@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Pedido inválido." }, { status: 400 });
   }
 
-  const result = await generateFabrisiaVoice(text);
+  const result = await generateFabrisiaVoice(text, "publico");
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
 
   return new Response(new Uint8Array(result.wav), {
