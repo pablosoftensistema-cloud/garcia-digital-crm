@@ -209,27 +209,58 @@ export async function deleteClient(clientId: string, _prev: FormState, _fd: Form
   }
   if (!client) return { error: "Cliente não encontrado. Ele pode já ter sido excluído." };
 
-  const counts = await Promise.all(
-    CLIENT_LINKS.map(async (link) => {
-      const { count, error } = await supabase
-        .from(link.table)
-        .select(link.column, { count: "exact", head: true })
-        .eq(link.column, clientId);
-      if (error) {
-        // Log só com tabela/coluna/código, sem dados do cliente, para
-        // diagnosticar divergência entre migrations e banco de produção.
+  // Contagem por consulta comum (GET) da coluna FK com limite, contando
+  // as linhas retornadas. A forma anterior — HEAD com count exato, 27
+  // consultas em paralelo — falhou em produção em crm_tasks com erro
+  // sem código, mesmo com a tabela existindo e sendo usada nas telas.
+  // Buscar 1001 linhas permite exibir "1000+" quando passa de 1000.
+  const COUNT_LIMIT = 1000;
+  const countLink = async (link: (typeof CLIENT_LINKS)[number]) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const { data, error } = await supabase
+          .from(link.table)
+          .select(link.column)
+          .eq(link.column, clientId)
+          .limit(COUNT_LIMIT + 1);
+        if (!error) {
+          const rows = data?.length ?? 0;
+          return {
+            ...link,
+            count: Math.min(rows, COUNT_LIMIT),
+            capped: rows > COUNT_LIMIT,
+            errorCode: null as string | null,
+          };
+        }
+        // Log só com tabela/coluna/código/mensagem, sem dados do cliente.
         console.error(
-          `[deleteClient] falha ao conferir vínculos em ${link.table}.${link.column}: ${error.code ?? "?"} ${error.message}`,
+          `[deleteClient] falha ao conferir vínculos em ${link.table}.${link.column} (tentativa ${attempt + 1}): ${error.code ?? "?"} ${error.message}`,
         );
+        // Erro sem código é falha de rede/requisição: tenta mais uma vez
+        // antes de bloquear. Erro com código não se resolve repetindo.
+        if (!error.code && attempt === 0) continue;
         // Tabela/coluna inexistente no banco (migration não aplicada ou
         // schema cache desatualizado) não pode guardar vínculo nenhum,
         // então não bloqueia a exclusão; qualquer outro erro bloqueia.
         const missingSchema = ["42P01", "42703", "PGRST204", "PGRST205"].includes(error.code ?? "");
-        return { ...link, count: missingSchema ? 0 : -1, errorCode: error.code ?? "sem código" };
+        return { ...link, count: missingSchema ? 0 : -1, capped: false, errorCode: error.code ?? "sem código" };
+      } catch (err) {
+        // Exceção (rede) também ganha um retry antes de bloquear.
+        console.error(
+          `[deleteClient] exceção ao conferir vínculos em ${link.table}.${link.column} (tentativa ${attempt + 1}): ${err instanceof Error ? err.message : String(err)}`,
+        );
+        if (attempt === 0) continue;
+        return { ...link, count: -1, capped: false, errorCode: "sem código" };
       }
-      return { ...link, count: count ?? 0, errorCode: null as string | null };
-    }),
-  );
+    }
+    return { ...link, count: -1, capped: false, errorCode: "sem código" };
+  };
+
+  // Lotes pequenos em vez de 27 consultas em paralelo.
+  const counts: Awaited<ReturnType<typeof countLink>>[] = [];
+  for (let i = 0; i < CLIENT_LINKS.length; i += 5) {
+    counts.push(...(await Promise.all(CLIENT_LINKS.slice(i, i + 5).map(countLink))));
+  }
   const failures = counts.filter((c) => c.count < 0);
   if (failures.length > 0) {
     // Só administrador chega aqui (requireAdmin acima). Incluir tabela,
@@ -242,7 +273,7 @@ export async function deleteClient(clientId: string, _prev: FormState, _fd: Form
   }
   const blockers = counts.filter((c) => c.count > 0);
   if (blockers.length > 0) {
-    const list = blockers.map((b) => `${b.count} ${b.label}`).join(", ");
+    const list = blockers.map((b) => `${b.count}${b.capped ? "+" : ""} ${b.label}`).join(", ");
     return {
       error: `Não dá para excluir ${client.name}: existem registros vinculados (${list}). Para tirar o cliente da frente sem perder o histórico, inative o cadastro em Editar → Situação: Inativo.`,
     };
