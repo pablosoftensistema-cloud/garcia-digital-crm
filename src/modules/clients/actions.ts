@@ -194,7 +194,19 @@ export async function deleteClient(clientId: string, _prev: FormState, _fd: Form
   const supabase = createAdminClient();
   if (!supabase) return { error: "Falta configurar a chave SUPABASE_SERVICE_ROLE_KEY no servidor." };
 
-  const { data: client } = await supabase.from("clients").select("id, name").eq("id", clientId).maybeSingle();
+  const { data: client, error: clientError } = await supabase
+    .from("clients")
+    .select("id, name")
+    .eq("id", clientId)
+    .maybeSingle();
+  if (clientError) {
+    // Só administrador chega aqui (requireAdmin acima), então incluir o
+    // código do erro na mensagem ajuda a diagnosticar sem expor dado pessoal.
+    console.error(`[deleteClient] falha ao ler o cliente: ${clientError.code ?? "?"} ${clientError.message}`);
+    return {
+      error: `Não foi possível conferir este cliente (tabela clients, código ${clientError.code ?? "sem código"}). Nada foi excluído.`,
+    };
+  }
   if (!client) return { error: "Cliente não encontrado. Ele pode já ter sido excluído." };
 
   const counts = await Promise.all(
@@ -213,13 +225,20 @@ export async function deleteClient(clientId: string, _prev: FormState, _fd: Form
         // schema cache desatualizado) não pode guardar vínculo nenhum,
         // então não bloqueia a exclusão; qualquer outro erro bloqueia.
         const missingSchema = ["42P01", "42703", "PGRST204", "PGRST205"].includes(error.code ?? "");
-        return { ...link, count: missingSchema ? 0 : -1 };
+        return { ...link, count: missingSchema ? 0 : -1, errorCode: error.code ?? "sem código" };
       }
-      return { ...link, count: count ?? 0 };
+      return { ...link, count: count ?? 0, errorCode: null as string | null };
     }),
   );
-  if (counts.some((c) => c.count < 0)) {
-    return { error: "Não foi possível conferir os vínculos deste cliente. Nada foi excluído; tente novamente." };
+  const failures = counts.filter((c) => c.count < 0);
+  if (failures.length > 0) {
+    // Só administrador chega aqui (requireAdmin acima). Incluir tabela,
+    // coluna e código de cada falha na mensagem para diagnosticar sem
+    // acesso aos logs do servidor; sem dado pessoal nem mensagem crua.
+    const detail = failures.map((f) => `tabela ${f.table}.${f.column}, código ${f.errorCode}`).join("; ");
+    return {
+      error: `Não foi possível conferir os vínculos deste cliente (${detail}). Nada foi excluído.`,
+    };
   }
   const blockers = counts.filter((c) => c.count > 0);
   if (blockers.length > 0) {
@@ -231,11 +250,12 @@ export async function deleteClient(clientId: string, _prev: FormState, _fd: Form
 
   const { error } = await supabase.from("clients").delete().eq("id", clientId);
   if (error) {
+    console.error(`[deleteClient] falha ao excluir o cliente: ${error.code ?? "?"} ${error.message}`);
     return {
       error:
         error.code === "23503"
           ? `Não dá para excluir ${client.name}: ainda existem registros vinculados a ele. Inative o cadastro em Editar → Situação: Inativo.`
-          : "Não foi possível excluir o cliente. Tente novamente.",
+          : `Não foi possível excluir o cliente (tabela clients, código ${error.code ?? "sem código"}). Nada foi excluído.`,
     };
   }
 
