@@ -195,9 +195,21 @@ export async function deleteClient(clientId: string, _prev: FormState, _fd: Form
     CLIENT_LINKS.map(async (link) => {
       const { count, error } = await supabase
         .from(link.table)
-        .select("id", { count: "exact", head: true })
+        .select(link.column, { count: "exact", head: true })
         .eq(link.column, clientId);
-      return { ...link, count: error ? -1 : (count ?? 0) };
+      if (error) {
+        // Log só com tabela/coluna/código, sem dados do cliente, para
+        // diagnosticar divergência entre migrations e banco de produção.
+        console.error(
+          `[deleteClient] falha ao conferir vínculos em ${link.table}.${link.column}: ${error.code ?? "?"} ${error.message}`,
+        );
+        // Tabela/coluna inexistente no banco (migration não aplicada ou
+        // schema cache desatualizado) não pode guardar vínculo nenhum,
+        // então não bloqueia a exclusão; qualquer outro erro bloqueia.
+        const missingSchema = ["42P01", "42703", "PGRST204", "PGRST205"].includes(error.code ?? "");
+        return { ...link, count: missingSchema ? 0 : -1 };
+      }
+      return { ...link, count: count ?? 0 };
     }),
   );
   if (counts.some((c) => c.count < 0)) {
