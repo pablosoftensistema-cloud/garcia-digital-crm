@@ -139,3 +139,88 @@ export async function saveBooking(clientId: string, _prev: FormState, fd: FormDa
   revalidatePath(`/clients/${clientId}`);
   return { ok: "Agendamento salvo." };
 }
+
+/**
+ * Tabelas com FK para clients(id) que guardam histórico/negócio do cliente.
+ * Se qualquer uma tiver registro, a exclusão é bloqueada (o caminho é
+ * inativar). Linhas só de configuração (client_ratings,
+ * client_product_configs, client_loyalty_programs) não entram: são
+ * apagadas em cascata junto com o cadastro e não têm tela própria de
+ * exclusão, então bloquear nelas travaria o cliente para sempre.
+ */
+const CLIENT_LINKS: { table: string; column: string; label: string }[] = [
+  { table: "contracts", column: "client_id", label: "contrato(s)" },
+  { table: "payments", column: "client_id", label: "cobrança(s)" },
+  { table: "quotes", column: "client_id", label: "orçamento(s)" },
+  { table: "tickets", column: "client_id", label: "chamado(s)" },
+  { table: "documents", column: "client_id", label: "documento(s)" },
+  { table: "appointments", column: "client_id", label: "compromisso(s)/agendamento(s)" },
+  { table: "interactions", column: "client_id", label: "interação(ões) registrada(s)" },
+  { table: "leads", column: "client_id", label: "lead de origem" },
+  { table: "profiles", column: "client_id", label: "acesso ao portal" },
+  { table: "crm_tasks", column: "client_id", label: "tarefa(s)" },
+  { table: "portal_projects", column: "client_id", label: "projeto(s) do portal" },
+  { table: "portal_approvals", column: "client_id", label: "aprovação(ões) do portal" },
+  { table: "portal_messages", column: "client_id", label: "mensagem(ns) do portal" },
+  { table: "portal_referrals", column: "referrer_client_id", label: "indicação(ões) do portal" },
+  { table: "portal_satisfaction", column: "client_id", label: "avaliação(ões) do portal" },
+  { table: "portal_maintenance", column: "client_id", label: "manutenção(ões) do portal" },
+  { table: "booking_waitlist", column: "client_id", label: "registro(s) em lista de espera" },
+  { table: "booking_club_members", column: "client_id", label: "membro(s) do clube de agendamento" },
+  { table: "satisfaction_surveys", column: "client_id", label: "pesquisa(s) de satisfação" },
+  { table: "client_catalog_items", column: "client_id", label: "item(ns) de catálogo/loja" },
+  { table: "client_orders", column: "client_id", label: "pedido(s) da loja" },
+  { table: "client_service_orders", column: "client_id", label: "ordem(ns) de serviço" },
+  { table: "client_customer_records", column: "client_id", label: "cadastro(s) de clientes dele" },
+  { table: "client_inventory_items", column: "client_id", label: "item(ns) de estoque" },
+  { table: "client_loyalty_cards", column: "client_id", label: "cartão(ões) de fidelidade" },
+  { table: "client_polls", column: "client_id", label: "enquete(s)" },
+  { table: "client_gift_lists", column: "client_id", label: "lista(s) de presentes" },
+];
+
+/**
+ * Excluir cliente — somente administrador (requireAdmin no servidor e
+ * policy clients_delete is_admin() no banco). Cliente com qualquer
+ * registro vinculado não é excluído: a mensagem lista o que impede e
+ * sugere inativar, para não perder histórico nem deixar órfão.
+ */
+export async function deleteClient(clientId: string, _prev: FormState, _fd: FormData): Promise<FormState> {
+  await requireAdmin();
+
+  const supabase = await createClient();
+  const { data: client } = await supabase.from("clients").select("id, name").eq("id", clientId).maybeSingle();
+  if (!client) return { error: "Cliente não encontrado. Ele pode já ter sido excluído." };
+
+  const counts = await Promise.all(
+    CLIENT_LINKS.map(async (link) => {
+      const { count, error } = await supabase
+        .from(link.table)
+        .select("id", { count: "exact", head: true })
+        .eq(link.column, clientId);
+      return { ...link, count: error ? -1 : (count ?? 0) };
+    }),
+  );
+  if (counts.some((c) => c.count < 0)) {
+    return { error: "Não foi possível conferir os vínculos deste cliente. Nada foi excluído; tente novamente." };
+  }
+  const blockers = counts.filter((c) => c.count > 0);
+  if (blockers.length > 0) {
+    const list = blockers.map((b) => `${b.count} ${b.label}`).join(", ");
+    return {
+      error: `Não dá para excluir ${client.name}: existem registros vinculados (${list}). Para tirar o cliente da frente sem perder o histórico, inative o cadastro em Editar → Situação: Inativo.`,
+    };
+  }
+
+  const { error } = await supabase.from("clients").delete().eq("id", clientId);
+  if (error) {
+    return {
+      error:
+        error.code === "23503"
+          ? `Não dá para excluir ${client.name}: ainda existem registros vinculados a ele. Inative o cadastro em Editar → Situação: Inativo.`
+          : "Não foi possível excluir o cliente. Tente novamente.",
+    };
+  }
+
+  revalidatePath("/clients");
+  redirect("/clients?excluido=1");
+}

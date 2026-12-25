@@ -7,9 +7,9 @@ import { Input } from "@/components/ui/field";
 import { Button, linkButtonClass } from "@/components/ui/button";
 import { formatDocument } from "@/lib/utils";
 
-export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function ClientsPage({ searchParams }: { searchParams: Promise<{ q?: string; excluido?: string }> }) {
   await requireModule("clients");
-  const { q = "" } = await searchParams;
+  const { q = "", excluido } = await searchParams;
   const term = q.replace(/[,()%*]/g, " ").trim();
 
   const supabase = await createClient();
@@ -30,6 +30,10 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           <Link href="/clients/new" className={linkButtonClass()}><Plus size={16} /> Novo cliente</Link>
         </div>
       </div>
+
+      {excluido && (
+        <p className="mb-4 rounded-md border border-line bg-paper p-3 text-sm">Cliente excluído.</p>
+      )}
 
       <form className="mb-4 flex gap-2">
         <Input name="q" defaultValue={q} placeholder="Buscar por nome, e-mail ou CPF/CNPJ" className="max-w-sm" />
