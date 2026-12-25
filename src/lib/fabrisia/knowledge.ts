@@ -60,7 +60,8 @@ Quando chegam pedidos de orçamento pelo formulário do site ou do Instagram que
 Em Clientes ficam os cadastros e o histórico de cada cliente. Dá para buscar por nome, CPF ou CNPJ e e-mail, e filtrar por todos, ativos ou inativos. A lista mostra o cliente, o contato, o status e a ação de abrir a ficha.
 No cadastro de um novo cliente, escolhe-se pessoa física ou jurídica e o nome completo é obrigatório. Também podem ser preenchidos CPF ou CNPJ, e-mail, WhatsApp, data de nascimento, profissão ou segmento, empresa, cargo, endereço, cidade, UF, CEP, observações e o status ativo ou inativo.
 Para o cliente acessar o painel dele, abra a ficha do cliente e clique em "Criar acesso". O cliente precisa ter CPF ou CNPJ cadastrado. O sistema mostra o usuário, que é o CPF ou CNPJ, e uma senha provisória, uma única vez, com um botão para enviar pelo WhatsApp.
-Os contatos do celular, exportados em arquivo .vcf, podem ser importados como clientes ou como leads, na tela de importação.`,
+Os contatos do celular, exportados em arquivo .vcf, podem ser importados como clientes ou como leads, na tela de importação.
+Excluir um cliente é uma ação restrita a administradores: na ficha do cliente (Clientes, abrir o cliente), no cartão "Excluir cliente", botão Excluir e depois Confirmar exclusão na própria página. A exclusão é irreversível e só funciona se o cliente não tiver nenhum registro vinculado (contratos, cobranças, orçamentos, chamados, documentos, compromissos, projetos do portal, acesso ao portal etc.); se tiver, o sistema bloqueia, lista o que impede e orienta inativar o cadastro em Editar, Situação: Inativo, para não perder o histórico.`,
   },
   {
     title: "Leads",

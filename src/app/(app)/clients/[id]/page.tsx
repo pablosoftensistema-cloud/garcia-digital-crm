@@ -7,6 +7,7 @@ import { Card, Badge } from "@/components/ui/card";
 import { linkButtonClass } from "@/components/ui/button";
 import { RatingCard } from "@/modules/clients/rating-card";
 import { PortalAccessCard } from "@/modules/clients/portal-access-card";
+import { DeleteClientCard } from "@/modules/clients/delete-client-card";
 import { BookingCard } from "@/modules/clients/booking-card";
 import { getOrigin } from "@/lib/origin";
 import { formatBRL, formatDate, formatDocument } from "@/lib/utils";
@@ -247,6 +248,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               clientId={id} clientName={client.name} clientPhone={client.phone} origin={origin}
               hasAccess={!!portalRes.data} active={!!portalRes.data?.active}
             />
+            <DeleteClientCard clientId={id} clientName={client.name} />
           </>
         )}
         </div>
