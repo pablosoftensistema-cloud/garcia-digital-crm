@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, requireProfile } from "@/lib/auth";
 import { onlyDigits } from "@/lib/utils";
 
@@ -179,15 +180,20 @@ const CLIENT_LINKS: { table: string; column: string; label: string }[] = [
 ];
 
 /**
- * Excluir cliente — somente administrador (requireAdmin no servidor e
- * policy clients_delete is_admin() no banco). Cliente com qualquer
- * registro vinculado não é excluído: a mensagem lista o que impede e
- * sugere inativar, para não perder histórico nem deixar órfão.
+ * Excluir cliente — somente administrador (requireAdmin no servidor).
+ * Depois de confirmar o admin, a contagem de vínculos e a exclusão usam
+ * o client de serviço (ignora RLS): nem toda tabela vinculada tem policy
+ * de SELECT para admin, e com o client da sessão a conferência falhava
+ * por permissão mesmo sem vínculo nenhum. Cliente com qualquer registro
+ * vinculado não é excluído: a mensagem lista o que impede e sugere
+ * inativar, para não perder histórico nem deixar órfão.
  */
 export async function deleteClient(clientId: string, _prev: FormState, _fd: FormData): Promise<FormState> {
   await requireAdmin();
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
+  if (!supabase) return { error: "Falta configurar a chave SUPABASE_SERVICE_ROLE_KEY no servidor." };
+
   const { data: client } = await supabase.from("clients").select("id, name").eq("id", clientId).maybeSingle();
   if (!client) return { error: "Cliente não encontrado. Ele pode já ter sido excluído." };
 
