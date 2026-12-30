@@ -60,6 +60,9 @@ export async function updateSession(request: NextRequest) {
     path === "/checklist" ||
     path === "/feira" ||
     path === "/api/captacao" ||
+    // 12 ideias (item 12): vídeo de tela de 30s da demonstração/apresentação,
+    // público como as páginas de divulgação que o exibem.
+    path === "/api/demo-video" ||
     // Lote 7 (item 99): página pública do parceiro e sua captação,
     // com as mesmas proteções das outras páginas de cliente.
     path.startsWith("/parceiro/") ||
