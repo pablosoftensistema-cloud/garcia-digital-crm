@@ -201,6 +201,27 @@ export default async function PresentationPage({ searchParams }: { searchParams:
           >
             Site na Hora: veja o site do seu negócio antes de pagar
           </a>
+          {/* Carro de Som, Comercial na Hora e Fachada Nova (29/12/2026) */}
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <a
+              href={withChannel("/carro-de-som", channel)}
+              className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-black bg-white px-5 text-sm font-semibold hover:bg-paper"
+            >
+              Carro de Som Digital: ouça sua promoção
+            </a>
+            <a
+              href={withChannel("/comercial-na-hora", channel)}
+              className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-black bg-white px-5 text-sm font-semibold hover:bg-paper"
+            >
+              Comercial na Hora: vídeo de 15 segundos
+            </a>
+            <a
+              href={withChannel("/fachada-nova", channel)}
+              className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-black bg-white px-5 text-sm font-semibold hover:bg-paper"
+            >
+              Fachada Nova: antes e depois da loja
+            </a>
+          </div>
         </div>
         <div className="mt-8 grid gap-4 text-center sm:grid-cols-3">
           {t.benefits.map((b) => (
