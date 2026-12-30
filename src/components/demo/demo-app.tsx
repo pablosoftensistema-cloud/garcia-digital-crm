@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   CalendarCheck,
   Check,
@@ -12,11 +12,19 @@ import {
   Sparkles,
   Trash2,
   Bot,
+  Store as StoreIcon,
 } from "lucide-react";
 import { AskFabrisiaButton } from "@/components/fabrisia/ask-button";
 import { formatBRL } from "@/lib/utils";
+import type { DemoSegmento } from "./demo-segments";
+import { Vitrine } from "./vitrine";
+import { BeforeAfter } from "./before-after";
+import { LostOrdersSimulator } from "./lost-orders-simulator";
+import { GuidedTour } from "./guided-tour";
+import { PreviewForm } from "./preview-form";
+import { ShareDemo } from "./share-demo";
 
-type Tab = "agendamento" | "loja" | "landing" | "crm" | "agente";
+type Tab = "agendamento" | "vitrine" | "loja" | "landing" | "crm" | "agente";
 
 const SEGMENTS = {
   clinica: {
@@ -87,8 +95,8 @@ function Cta({ question }: { question: string }) {
   );
 }
 
-function Scheduling() {
-  const [segment, setSegment] = useState<SegmentKey>("clinica");
+function Scheduling({ initialSegment = "clinica" }: { initialSegment?: SegmentKey }) {
+  const [segment, setSegment] = useState<SegmentKey>(initialSegment);
   const [service, setService] = useState(0);
   const [professional, setProfessional] = useState(0);
   const [day, setDay] = useState(0);
@@ -500,14 +508,25 @@ function InstagramAgentDemo() {
 }
 
 const TABS: { key: Tab; label: string; icon: typeof CalendarCheck }[] = [
-  { key: "agendamento", label: "Agendamento", icon: CalendarCheck },
-  { key: "loja", label: "Loja virtual", icon: ShoppingBag },
-  { key: "landing", label: "Landing page", icon: LayoutTemplate },
-  { key: "crm", label: "Garcia CRM", icon: Sparkles },
-  { key: "agente", label: "Agente Instagram", icon: Bot },
+  { key: "agendamento", label: "Agendar", icon: CalendarCheck },
+  { key: "vitrine", label: "Vitrine", icon: StoreIcon },
+  { key: "loja", label: "Loja", icon: ShoppingBag },
+  { key: "landing", label: "Landing", icon: LayoutTemplate },
+  { key: "crm", label: "CRM", icon: Sparkles },
+  { key: "agente", label: "Agente", icon: Bot },
 ];
 
-export function DemoApp({ empresa, channel }: { empresa?: string; channel?: string | null }) {
+export function DemoApp({
+  empresa,
+  channel,
+  segmento,
+  whatsappNumber,
+}: {
+  empresa?: string;
+  channel?: string | null;
+  segmento?: DemoSegmento | null;
+  whatsappNumber?: string | null;
+}) {
   function openTab(key: Tab) {
     setTab(key);
     // Item 91: registra o clique na aba para o painel administrativo.
@@ -517,11 +536,22 @@ export function DemoApp({ empresa, channel }: { empresa?: string; channel?: stri
       body: JSON.stringify({ event: "demo_aba", detail: key, channel: channel ?? "demonstracao" }),
     }).catch(() => {});
   }
-  const [tab, setTab] = useState<Tab>("agendamento");
+  // Link com ?segmento= válido abre direto na Vitrine daquele segmento.
+  const [tab, setTab] = useState<Tab>(segmento ? "vitrine" : "agendamento");
+  const [tourStep, setTourStep] = useState<number | null>(null);
+  const handleTourStep = useCallback((step: number | null) => setTourStep(step), []);
+  const schedulingSegment: SegmentKey =
+    segmento === "oficina" ? "oficina" : segmento === "beleza" ? "barbearia" : "clinica";
   return (
     <div className="mx-auto w-full max-w-md px-4 pb-28">
       <div className="sticky top-0 z-30 -mx-4 bg-paper/95 px-4 py-3 backdrop-blur">
-        <div className="grid grid-cols-5 gap-1 rounded-2xl border border-line bg-white p-1 shadow-sm" role="tablist" aria-label="Demonstrações">
+        <div
+          className={`grid grid-cols-6 gap-1 rounded-2xl border border-line bg-white p-1 shadow-sm ${
+            tourStep === 0 ? "ring-2 ring-accent ring-offset-2 ring-offset-paper" : ""
+          }`}
+          role="tablist"
+          aria-label="Demonstrações"
+        >
           {TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -539,14 +569,23 @@ export function DemoApp({ empresa, channel }: { empresa?: string; channel?: stri
           ))}
         </div>
       </div>
+      <GuidedTour onStepChange={handleTourStep} />
       <p className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-center text-xs font-medium text-amber-900">
         Demonstração interativa — toque e teste como se fosse o seu cliente.
       </p>
-      {tab === "agendamento" && <Scheduling />}
+      {tab === "agendamento" && <Scheduling initialSegment={schedulingSegment} />}
+      {tab === "vitrine" && (
+        <Vitrine empresa={empresa} segmento={segmento} whatsappNumber={whatsappNumber} />
+      )}
       {tab === "loja" && <Store empresa={empresa} />}
       {tab === "landing" && <Landing empresa={empresa} />}
       {tab === "crm" && <CrmTour />}
       {tab === "agente" && <InstagramAgentDemo />}
+
+      <BeforeAfter />
+      <LostOrdersSimulator />
+      <PreviewForm empresa={empresa} channel={channel} segmento={segmento} />
+      <ShareDemo empresa={empresa} channel={channel} segmento={segmento} />
     </div>
   );
 }

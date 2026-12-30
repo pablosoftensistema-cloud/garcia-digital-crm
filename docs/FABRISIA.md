@@ -28,6 +28,9 @@ Opcionais: `GEMINI_TTS_VOICE` (Achernar, Vindemiatrix, Sulafat, Aoede), `GEMINI_
 ## Ensinar algo novo
 Edite `knowledge.ts`, salve e publique. Quanto mais exato o texto, menos ela erra.
 
+## Vitrine Garcia e degraus (12 ideias, 29/12/2026)
+A base (`knowledge.ts`, seção "Vitrine Garcia e os degraus da Garcia Digital", todos os perfis) ensina a Fabrisia sobre a Vitrine Garcia (vitrine interativa padrão celular, carrinho e pedido no WhatsApp do lojista, pagamento único sem mensalidade; sem painel/financeiro/agendamento) e os degraus seguintes (página de agendamento/landing e manutenção mensal com sistema completo). Nenhum valor fica fixo na base: o valor vigente é sempre o do catálogo ativo (`public_products`), então cadastrar/alterar o preço no catálogo atualiza apresentação, calculadora e Fabrisia. Ela informa e direciona a negociação à Garcia Digital; nunca fecha preço nem oferece desconto.
+
 ## Observações
 - Nenhuma dependência nova: tudo usa chamadas diretas à API do Google.
 - Cada pessoa tem limite de mensagens e de falas por 10 minutos, para proteger a cota gratuita.

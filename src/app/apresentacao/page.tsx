@@ -15,6 +15,10 @@ import { GrowthSections } from "@/components/presentation/growth-sections";
 import { FabrisiaOfferSection } from "@/components/fabrisia-offer-section";
 import { InstagramAgentSection } from "@/components/instagram-agent-section";
 import { Remarketing } from "@/components/remarketing";
+import { StepsCompare } from "@/components/presentation/steps-compare";
+import { FounderSpots } from "@/components/presentation/founder-spots";
+import { ObjectionsFaq } from "@/components/presentation/objections-faq";
+import { DemoVideo } from "@/components/demo-video";
 
 export const metadata = {
   title: "Garcia Digital · Sites, lojas, aplicativos e sistemas para o seu negócio",
@@ -155,6 +159,11 @@ export default async function PresentationPage({ searchParams }: { searchParams:
         </div>
       </section>
 
+      {/* 12 ideias (itens 2 e 11): comparativo de degraus com preços do
+          catálogo e vagas de fundador (oculta enquanto FOUNDER_SPOTS=null) */}
+      <StepsCompare catalog={catalog} channel={channel} />
+      <FounderSpots />
+
       {/* Lote 7: promoção, avaliações, depoimentos, trabalhos, antes/depois,
           vídeo e garantia — cada seção só existe com conteúdo real ativado */}
       <GrowthSections growth={growth} blocks={blocks} />
@@ -171,6 +180,11 @@ export default async function PresentationPage({ searchParams }: { searchParams:
               <p className="text-sm text-ink-soft">{ex.text}</p>
             </div>
           ))}
+        </div>
+        {/* 12 ideias (item 12): vídeo de tela de 30s, sem personagem */}
+        <div className="mt-10">
+          <h3 className="mb-4 text-center text-lg font-semibold">Veja em 30 segundos</h3>
+          <DemoVideo />
         </div>
         <div className="mt-8 text-center">
           <a
@@ -246,6 +260,8 @@ export default async function PresentationPage({ searchParams }: { searchParams:
             </details>
           ))}
         </div>
+        {/* 12 ideias (item 9): FAQ de objeções, só em PT, preços do catálogo */}
+        {lang === "pt" && <ObjectionsFaq catalog={catalog} />}
       </section>
 
       <section className="px-6 py-14 text-center">
