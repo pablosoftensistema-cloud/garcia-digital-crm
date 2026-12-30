@@ -194,6 +194,13 @@ export default async function PresentationPage({ searchParams }: { searchParams:
             {t.demoButton}
           </a>
           <p className="mt-2 text-xs text-ink-mute">{t.demoSub}</p>
+          {/* Site na Hora: prévia do site do negócio antes de pagar */}
+          <a
+            href={withChannel("/site-na-hora", channel)}
+            className="mt-4 inline-flex h-12 items-center justify-center rounded-xl border-2 border-black bg-white px-6 text-sm font-semibold hover:bg-paper"
+          >
+            Site na Hora: veja o site do seu negócio antes de pagar
+          </a>
         </div>
         <div className="mt-8 grid gap-4 text-center sm:grid-cols-3">
           {t.benefits.map((b) => (
