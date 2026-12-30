@@ -62,6 +62,9 @@ export async function updateSession(request: NextRequest) {
     path === "/api/agendamento" ||
     path === "/api/agendamento/publico" ||
     path.startsWith("/api/fabrisia/publico") ||
+    // Voz do locutor do Carro de Som: prévia pública sem login,
+    // com limite por IP na própria rota.
+    path === "/api/carro-de-som/voz" ||
     path === "/contato" ||
     path === "/privacidade" ||
     path === "/checklist" ||

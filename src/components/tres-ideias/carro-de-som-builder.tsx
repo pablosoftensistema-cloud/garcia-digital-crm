@@ -5,14 +5,31 @@ import { Copy, Download, Megaphone, MessageCircle, Mic, Play, Share2, Square, Vo
 
 /**
  * Carro de Som Digital: a pessoa escreve nome do negócio, cidade/bairro
- * e a promoção, e ouve a prévia com voz de locutor usando a voz do
- * próprio aparelho (speechSynthesis) — sem custo novo. Aviso técnico
- * de Pablo (29/12/2026): a voz do navegador não entra em arquivo
- * salvo; para arquivo, o dono grava a própria voz aqui mesmo (fica só
- * no aparelho dele) e sai com efeito de alto-falante de carro de som,
- * baixável em WAV. Quem posta no grupo é o dono do negócio,
- * respeitando as regras do grupo.
+ * e a promoção, e ouve a prévia com voz de locutor gerada pelo
+ * servidor (mesmo mecanismo da Fabrisia, outra voz: masculina e
+ * animada), já com efeito de alto-falante e baixável em WAV — Pablo
+ * achou a voz do navegador ruim em 29/12/2026 e pediu para trocar.
+ * Se a cota gratuita recusar, cai para a melhor voz pt-BR do aparelho
+ * (com seletor para trocar), que é só prévia e não entra em arquivo.
+ * O dono também pode gravar a própria voz aqui mesmo (fica só no
+ * aparelho dele) com o mesmo efeito. Quem posta no grupo é o dono do
+ * negócio, respeitando as regras do grupo.
  */
+
+/** Pontua as vozes do aparelho: pt-BR primeiro, masculina/grave e
+ * natural na frente; pt-PT e voz feminina por último. */
+function pontuarVoz(v: SpeechSynthesisVoice): number {
+  const nome = v.name.toLowerCase();
+  const lang = v.lang.toLowerCase().replace("_", "-");
+  let pontos = 0;
+  if (lang === "pt-br") pontos += 100;
+  else if (lang.startsWith("pt")) pontos += 40;
+  if (/daniel|ricardo|felipe|ant[oô]nio|fernando|jorge|carlos|paulo|male|masculin/.test(nome)) pontos += 30;
+  if (/maria|francisca|luciana|fernanda|vit[oó]ria|female|feminin|google portugu/.test(nome)) pontos -= 20;
+  if (/natural|neural|online|premium|enhanced/.test(nome)) pontos += 15;
+  if (v.localService) pontos += 5;
+  return pontos;
+}
 
 /** Codifica um AudioBuffer como WAV 16-bit para baixar/compartilhar. */
 function bufferParaWav(buffer: AudioBuffer): Blob {
@@ -103,6 +120,11 @@ export function CarroDeSomBuilder({ whatsappNumber }: { whatsappNumber: string }
   const [roteiro, setRoteiro] = useState(() => montarRoteiro("", "José Bonifácio", ""));
   const [editado, setEditado] = useState(false);
   const [falando, setFalando] = useState(false);
+  const [preparandoVoz, setPreparandoVoz] = useState(false);
+  const [audioLocutorUrl, setAudioLocutorUrl] = useState<string | null>(null);
+  const [usouVozAparelho, setUsouVozAparelho] = useState(false);
+  const [vozesAparelho, setVozesAparelho] = useState<SpeechSynthesisVoice[]>([]);
+  const [vozAparelhoNome, setVozAparelhoNome] = useState("");
   const [semVoz, setSemVoz] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const [gravandoVoz, setGravandoVoz] = useState(false);
@@ -110,6 +132,7 @@ export function CarroDeSomBuilder({ whatsappNumber }: { whatsappNumber: string }
   const [audioDonoUrl, setAudioDonoUrl] = useState<string | null>(null);
   const [erroMic, setErroMic] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const audioLocutorRef = useRef<HTMLAudioElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -118,9 +141,25 @@ export function CarroDeSomBuilder({ whatsappNumber }: { whatsappNumber: string }
   }, [nome, local, promocao, editado]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && !("speechSynthesis" in window)) setSemVoz(true);
+    if (typeof window === "undefined") return;
+    if (!("speechSynthesis" in window)) {
+      setSemVoz(true);
+      return;
+    }
+    const carregarVozes = () => {
+      const pt = window.speechSynthesis
+        .getVoices()
+        .filter((v) => v.lang.toLowerCase().startsWith("pt"))
+        .sort((a, b) => pontuarVoz(b) - pontuarVoz(a));
+      setVozesAparelho(pt);
+      setVozAparelhoNome((atual) => atual || pt[0]?.name || "");
+    };
+    carregarVozes();
+    window.speechSynthesis.addEventListener("voiceschanged", carregarVozes);
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      window.speechSynthesis.removeEventListener("voiceschanged", carregarVozes);
+      window.speechSynthesis.cancel();
+      audioLocutorRef.current?.pause();
     };
   }, []);
 
@@ -144,28 +183,80 @@ export function CarroDeSomBuilder({ whatsappNumber }: { whatsappNumber: string }
     }
   }
 
-  function ouvir() {
+  /** Reserva: melhor voz pt-BR do aparelho, frase por frase com pausa
+   * de locutor. Só prévia — não entra em arquivo salvo. */
+  function ouvirVozAparelho() {
     if (!("speechSynthesis" in window)) {
       setSemVoz(true);
       return;
     }
+    setUsouVozAparelho(true);
     window.speechSynthesis.cancel();
+    const voz =
+      vozesAparelho.find((v) => v.name === vozAparelhoNome) ??
+      window.speechSynthesis
+        .getVoices()
+        .filter((v) => v.lang.toLowerCase().startsWith("pt"))
+        .sort((a, b) => pontuarVoz(b) - pontuarVoz(a))[0];
+    const frases = roteiro.split(/(?<=[.!?])\s+/).filter(Boolean);
+    frases.forEach((frase, i) => {
+      const u = new SpeechSynthesisUtterance(frase);
+      u.lang = "pt-BR";
+      u.rate = 0.98;
+      u.pitch = 0.88;
+      if (voz) u.voice = voz;
+      if (i === 0) u.onstart = () => setFalando(true);
+      if (i === frases.length - 1) {
+        u.onend = () => setFalando(false);
+        u.onerror = () => setFalando(false);
+      }
+      utteranceRef.current = u;
+      window.speechSynthesis.speak(u);
+    });
+  }
+
+  /** Prévia principal: voz de locutor do servidor, com efeito de
+   * alto-falante e arquivo baixável. Se a cota recusar, voz do aparelho. */
+  async function ouvir() {
+    parar();
     vinheta();
-    const u = new SpeechSynthesisUtterance(roteiro);
-    u.lang = "pt-BR";
-    u.rate = 1.02;
-    u.pitch = 0.72;
-    const vozPt = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("pt"));
-    if (vozPt) u.voice = vozPt;
-    u.onstart = () => setFalando(true);
-    u.onend = () => setFalando(false);
-    u.onerror = () => setFalando(false);
-    utteranceRef.current = u;
-    window.setTimeout(() => window.speechSynthesis.speak(u), 550);
+    setPreparandoVoz(true);
+    try {
+      const res = await fetch("/api/carro-de-som/voz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: roteiro }),
+      });
+      if (!res.ok) throw new Error(`voz ${res.status}`);
+      const bruto = await res.blob();
+      let final = bruto;
+      try {
+        final = await efeitoAltoFalante(bruto);
+      } catch {
+        // Sem efeito neste aparelho: toca a voz limpa mesmo.
+      }
+      const url = URL.createObjectURL(final);
+      setAudioLocutorUrl((antiga) => {
+        if (antiga) URL.revokeObjectURL(antiga);
+        return url;
+      });
+      setUsouVozAparelho(false);
+      const audio = new Audio(url);
+      audioLocutorRef.current = audio;
+      audio.onplay = () => setFalando(true);
+      audio.onended = () => setFalando(false);
+      audio.onerror = () => setFalando(false);
+      await audio.play();
+    } catch {
+      ouvirVozAparelho();
+    } finally {
+      setPreparandoVoz(false);
+    }
   }
 
   function parar() {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    audioLocutorRef.current?.pause();
     setFalando(false);
   }
 
@@ -338,15 +429,43 @@ export function CarroDeSomBuilder({ whatsappNumber }: { whatsappNumber: string }
               <button
                 type="button"
                 onClick={ouvir}
-                className="mt-5 inline-flex h-12 items-center gap-2 rounded-full px-6 text-sm font-bold text-black"
+                disabled={preparandoVoz}
+                className="mt-5 inline-flex h-12 items-center gap-2 rounded-full px-6 text-sm font-bold text-black disabled:opacity-60"
                 style={{ backgroundColor: "#c9a227" }}
               >
-                <Play size={16} /> Ouvir a prévia
+                <Play size={16} /> {preparandoVoz ? "Preparando a voz do locutor..." : "Ouvir a prévia"}
               </button>
             )}
             <p className="mt-3 flex items-center justify-center gap-1 text-xs text-white/60">
-              <Volume2 size={13} /> Prévia só para ouvir aqui: a voz do navegador não entra em arquivo salvo.
+              <Volume2 size={13} /> Voz de locutor da Garcia Digital, já com efeito de alto-falante.
             </p>
+            {audioLocutorUrl && !usouVozAparelho && (
+              <a
+                href={audioLocutorUrl}
+                download="carro-de-som-digital.wav"
+                className="mt-3 inline-flex h-10 items-center gap-2 rounded-full border border-white/40 px-5 text-xs font-bold text-white"
+              >
+                <Download size={14} /> Baixar o áudio da prévia
+              </a>
+            )}
+            {usouVozAparelho && vozesAparelho.length > 1 && (
+              <label className="mt-3 block text-left">
+                <span className="mb-1 block text-xs font-semibold text-white/75">
+                  Voz do seu aparelho (a do locutor volta em instantes) — troque se quiser:
+                </span>
+                <select
+                  value={vozAparelhoNome}
+                  onChange={(e) => setVozAparelhoNome(e.target.value)}
+                  className="h-10 w-full rounded-md border border-white/30 bg-white px-2 text-sm text-black"
+                >
+                  {vozesAparelho.map((v) => (
+                    <option key={`${v.name}-${v.lang}`} value={v.name}>
+                      {v.name} ({v.lang})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
 
           {semVoz && (
@@ -356,8 +475,8 @@ export function CarroDeSomBuilder({ whatsappNumber }: { whatsappNumber: string }
             </p>
           )}
 
-          {/* Voz do próprio dono com efeito de alto-falante: é esta que
-              entra no arquivo salvo — a voz do navegador é só prévia. */}
+          {/* Voz do próprio dono com efeito de alto-falante, baixável
+              igual à prévia do locutor. */}
           <div className="mt-6 w-full max-w-sm rounded-lg border border-line bg-white p-5 text-center">
             <h3 className="font-semibold">Ou grave a sua própria voz</h3>
             <p className="mt-1 text-sm text-ink-soft">

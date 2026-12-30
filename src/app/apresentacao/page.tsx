@@ -19,6 +19,7 @@ import { StepsCompare } from "@/components/presentation/steps-compare";
 import { FounderSpots } from "@/components/presentation/founder-spots";
 import { ObjectionsFaq } from "@/components/presentation/objections-faq";
 import { DemoVideo } from "@/components/demo-video";
+import { NovosProdutos } from "@/components/presentation/novos-produtos";
 
 export const metadata = {
   title: "Garcia Digital · Sites, lojas, aplicativos e sistemas para o seu negócio",
@@ -194,34 +195,6 @@ export default async function PresentationPage({ searchParams }: { searchParams:
             {t.demoButton}
           </a>
           <p className="mt-2 text-xs text-ink-mute">{t.demoSub}</p>
-          {/* Site na Hora: prévia do site do negócio antes de pagar */}
-          <a
-            href={withChannel("/site-na-hora", channel)}
-            className="mt-4 inline-flex h-12 items-center justify-center rounded-xl border-2 border-black bg-white px-6 text-sm font-semibold hover:bg-paper"
-          >
-            Site na Hora: veja o site do seu negócio antes de pagar
-          </a>
-          {/* Carro de Som, Comercial na Hora e Fachada Nova (29/12/2026) */}
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <a
-              href={withChannel("/carro-de-som", channel)}
-              className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-black bg-white px-5 text-sm font-semibold hover:bg-paper"
-            >
-              Carro de Som Digital: ouça sua promoção
-            </a>
-            <a
-              href={withChannel("/comercial-na-hora", channel)}
-              className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-black bg-white px-5 text-sm font-semibold hover:bg-paper"
-            >
-              Comercial na Hora: vídeo de 15 segundos
-            </a>
-            <a
-              href={withChannel("/fachada-nova", channel)}
-              className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-black bg-white px-5 text-sm font-semibold hover:bg-paper"
-            >
-              Fachada Nova: antes e depois da loja
-            </a>
-          </div>
         </div>
         <div className="mt-8 grid gap-4 text-center sm:grid-cols-3">
           {t.benefits.map((b) => (
@@ -232,6 +205,9 @@ export default async function PresentationPage({ searchParams }: { searchParams:
           ))}
         </div>
       </section>
+
+      {/* Quatro produtos novos de 29/12/2026, a pedido de Pablo */}
+      <NovosProdutos channel={channel} identidadePreco={priceFrom("identidade")?.price ?? null} />
 
       <section className="bg-white px-6 py-14">
         <div className="mx-auto max-w-5xl">
