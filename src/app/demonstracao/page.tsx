@@ -2,14 +2,16 @@ import { createClient } from "@/lib/supabase/server";
 import { waNumber } from "@/lib/contacts";
 import { FabrisiaChat } from "@/components/fabrisia/fabrisia-chat";
 import { DemoApp } from "@/components/demo/demo-app";
+import { parseDemoSegmento } from "@/components/demo/demo-segments";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { parseChannel } from "@/lib/channel";
 import { VisitTracker } from "@/components/visit-tracker";
+import { DemoVideo } from "@/components/demo-video";
 
 export const metadata = {
-  title: "Demonstração Garcia Digital · Agendamento, loja, landing page, CRM e Agente Instagram",
+  title: "Demonstração Garcia Digital · Vitrine, agendamento, loja, landing page, CRM e Agente Instagram",
   description:
-    "Teste no celular como funciona uma página de agendamento, uma loja virtual, uma landing page, o Garcia CRM e o Agente Virtual do Instagram. Toque, agende, monte um pedido e fale com a Fabrisia.",
+    "Teste no celular como funciona uma vitrine com pedido no WhatsApp, uma página de agendamento, uma loja virtual, uma landing page, o Garcia CRM e o Agente Virtual do Instagram. Toque, agende, monte um pedido e fale com a Fabrisia.",
   openGraph: {
     title: "Demonstração Garcia Digital",
     description: "Veja e teste no celular o que a Garcia Digital cria para o seu negócio.",
@@ -18,10 +20,16 @@ export const metadata = {
   },
 };
 
-export default async function DemoPage({ searchParams }: { searchParams: Promise<{ empresa?: string; o?: string }> }) {
+export default async function DemoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ empresa?: string; o?: string; segmento?: string }>;
+}) {
   const sp = await searchParams;
   const empresa = (sp.empresa ?? "").replace(/[<>"']/g, "").trim().slice(0, 60);
   const channel = parseChannel(sp.o);
+  // ?segmento=bolos|beleza|oficina|loja — fora da lista fixa, ignora.
+  const segmento = parseDemoSegmento(sp.segmento);
   const supabase = await createClient();
   const { data: co } = await supabase.rpc("public_company");
   const wa = waNumber(co?.phone);
@@ -38,11 +46,18 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
           {empresa ? `${empresa}, veja como pode ficar o seu negócio` : "Veja funcionando, direto no seu celular"}
         </h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-white/70">
-          Agendamento, loja virtual, landing page, gestão e o Agente Virtual do Instagram — toque nas abas e teste como o seu cliente testaria.
+          Vitrine com pedido no WhatsApp, agendamento, loja virtual, landing page, gestão e o Agente Virtual do
+          Instagram — toque nas abas e teste como o seu cliente testaria.
         </p>
       </header>
 
-      <DemoApp empresa={empresa || undefined} channel={channel} />
+      <DemoApp empresa={empresa || undefined} channel={channel} segmento={segmento} whatsappNumber={wa} />
+
+      {/* 12 ideias (item 12): vídeo de tela de 30s, sem personagem */}
+      <section className="mx-auto w-full max-w-md px-4 pb-16">
+        <h2 className="mb-4 text-center text-lg font-semibold">Prefere só assistir? 30 segundos</h2>
+        <DemoVideo />
+      </section>
 
       <footer className="bg-black px-6 py-6 text-center text-xs text-white/60">
         Garcia Digital{co?.city ? ` · ${co.city}${co.state ? `/${co.state}` : ""}` : ""} · Gestão, relacionamento e

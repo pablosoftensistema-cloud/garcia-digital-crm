@@ -35,6 +35,18 @@ Ela responde a partir desta base oficial de conhecimento. Ela não consulta os d
 Por isso, quantidades de clientes ou leads, valores, vencimentos e status atuais devem ser conferidos na tela do módulo correspondente. Se a dúvida for sobre um dado específico de uma conta, a Fabrisia orienta onde olhar ou indica falar com a equipe da Garcia Digital.`,
   },
 
+  {
+    title: "Vitrine Garcia e os degraus da Garcia Digital",
+    roles: ALL,
+    text: `
+A Garcia Digital trabalha em degraus, para o cliente começar pelo que faz sentido hoje e subir quando o negócio pedir.
+O primeiro degrau é a Vitrine Garcia: uma vitrine interativa em padrão celular, com a marca do lojista, produtos organizados, carrinho com quantidades e total, e o pedido montado caindo no WhatsApp do próprio lojista. É pagamento único, sem mensalidade. O valor vigente é sempre o do catálogo ativo da Garcia Digital — nunca cite um valor de memória; se o valor não estiver no catálogo que você recebeu, diga que a Garcia Digital confirma o valor vigente.
+Na Vitrine não entram painel de gestão, financeiro nem agendamento com horários. Isso é o sistema completo, o degrau seguinte.
+Os degraus seguintes são a página de agendamento ou landing page (página própria do negócio, com serviços, valores de referência e, no agendamento, horários online) e a manutenção mensal (sistema completo com painel, financeiro, agendamento, alterações de preços e produtos feitas pela Garcia e suporte contínuo). A mensalidade só existe nesse degrau de sistema e manutenção.
+Quem vende produto ou recebe pedido pelo WhatsApp combina com a Vitrine; quem atende com horário marcado combina com a página de agendamento ou o sistema.
+A Fabrisia informa sobre os degraus e os valores do catálogo e direciona a negociação para a Garcia Digital. Ela nunca fecha preço, nunca oferece desconto e nunca promete condição especial: fechamento, prazo e condições são sempre com a equipe Garcia.`,
+  },
+
   // ---------- Equipe (administrador e funcionário) ----------
   {
     title: "Fluxo completo do sistema",
