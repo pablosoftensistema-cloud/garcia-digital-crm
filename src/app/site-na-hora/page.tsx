@@ -198,6 +198,17 @@ export default async function SiteNaHoraPage({
             <MessageCircle size={17} /> Falar no WhatsApp
           </a>
         </div>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <a href={withChannel("/carro-de-som", channel)} className="inline-flex h-11 items-center rounded-md border border-line bg-white px-5 text-sm font-semibold hover:bg-paper">
+            Carro de Som Digital
+          </a>
+          <a href={withChannel("/comercial-na-hora", channel)} className="inline-flex h-11 items-center rounded-md border border-line bg-white px-5 text-sm font-semibold hover:bg-paper">
+            Comercial na Hora
+          </a>
+          <a href={withChannel("/fachada-nova", channel)} className="inline-flex h-11 items-center rounded-md border border-line bg-white px-5 text-sm font-semibold hover:bg-paper">
+            Fachada Nova
+          </a>
+        </div>
       </section>
 
       <footer className="px-6 py-6 text-center text-xs text-white/60" style={{ backgroundColor: "#0a1e3c" }}>

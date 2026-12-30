@@ -46,6 +46,11 @@ export async function updateSession(request: NextRequest) {
     path === "/demonstracao" ||
     // Site na Hora: prévia pública do site do negócio, sem login.
     path === "/site-na-hora" ||
+    // Carro de Som Digital, Comercial na Hora e Fachada Nova:
+    // prévias públicas aprovadas por Pablo em 29/12/2026, sem login.
+    path === "/carro-de-som" ||
+    path === "/comercial-na-hora" ||
+    path === "/fachada-nova" ||
     path === "/cartao" ||
     path.startsWith("/agendar/") ||
     path.startsWith("/avaliar/") ||

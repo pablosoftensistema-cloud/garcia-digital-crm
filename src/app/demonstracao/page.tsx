@@ -65,6 +65,23 @@ export default async function DemoPage({
         >
           Montar minha prévia no Site na Hora
         </a>
+        {/* Carro de Som, Comercial na Hora e Fachada Nova (29/12/2026) */}
+        <div className="mt-6 grid gap-3 text-left">
+          {[
+            { href: "/carro-de-som", t: "Carro de Som Digital", d: "Sua promoção em voz de locutor para os grupos de WhatsApp." },
+            { href: "/comercial-na-hora", t: "Comercial na Hora", d: "Vídeo animado de 15 segundos para status e Reels." },
+            { href: "/fachada-nova", t: "Fachada Nova", d: "Antes e depois da frente da loja com letreiro novo." },
+          ].map((x) => (
+            <a
+              key={x.href}
+              href={`${x.href}${channel ? `?o=${channel}` : ""}`}
+              className="rounded-xl border border-line bg-white px-5 py-4 hover:bg-paper"
+            >
+              <span className="block font-semibold">{x.t}</span>
+              <span className="mt-0.5 block text-sm text-ink-soft">{x.d}</span>
+            </a>
+          ))}
+        </div>
       </section>
 
       {/* 12 ideias (item 12): vídeo de tela de 30s, sem personagem */}
