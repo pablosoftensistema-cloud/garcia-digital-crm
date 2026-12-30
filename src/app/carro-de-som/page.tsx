@@ -89,9 +89,9 @@ export default async function CarroDeSomPage({
           ))}
         </div>
         <p className="mx-auto mt-4 max-w-2xl text-center text-xs text-ink-mute">
-          A prévia usa a voz do navegador só para você ouvir na hora — ela não entra em arquivo salvo. Para o
-          arquivo, grave a sua própria voz aqui na página (sai com efeito de alto-falante) ou peça o áudio pronto
-          para a Garcia Digital. Condições finais combinadas antes de fechar.
+          A prévia já sai com voz de locutor e efeito de alto-falante, pronta para baixar. Você também pode
+          gravar a sua própria voz aqui na página, com o mesmo efeito, ou pedir o áudio pronto para a Garcia
+          Digital. Condições finais combinadas antes de fechar.
         </p>
       </section>
 
