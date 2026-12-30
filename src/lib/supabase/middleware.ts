@@ -44,6 +44,8 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/o/") ||
     path === "/apresentacao" ||
     path === "/demonstracao" ||
+    // Site na Hora: prévia pública do site do negócio, sem login.
+    path === "/site-na-hora" ||
     path === "/cartao" ||
     path.startsWith("/agendar/") ||
     path.startsWith("/avaliar/") ||

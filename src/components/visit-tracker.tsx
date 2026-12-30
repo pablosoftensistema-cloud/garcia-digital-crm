@@ -7,6 +7,7 @@ export type VisitPage =
   | "apresentacao"
   | "cartao"
   | "demonstracao"
+  | "site-na-hora"
   | "checklist"
   | "feira"
   | "agendamento"

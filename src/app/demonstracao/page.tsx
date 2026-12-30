@@ -53,6 +53,20 @@ export default async function DemoPage({
 
       <DemoApp empresa={empresa || undefined} channel={channel} segmento={segmento} whatsappNumber={wa} />
 
+      {/* Site na Hora: prévia do site do próprio negócio */}
+      <section className="mx-auto w-full max-w-md px-4 pb-10 text-center">
+        <h2 className="text-lg font-semibold">Quer ver o site do seu negócio?</h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          Escreva o nome, escolha o ramo e veja pronto no celular, antes de pagar.
+        </p>
+        <a
+          href={`/site-na-hora${channel ? `?o=${channel}` : ""}`}
+          className="mt-4 inline-flex h-12 items-center justify-center rounded-xl bg-black px-6 text-sm font-semibold text-white hover:bg-ink"
+        >
+          Montar minha prévia no Site na Hora
+        </a>
+      </section>
+
       {/* 12 ideias (item 12): vídeo de tela de 30s, sem personagem */}
       <section className="mx-auto w-full max-w-md px-4 pb-16">
         <h2 className="mb-4 text-center text-lg font-semibold">Prefere só assistir? 30 segundos</h2>
